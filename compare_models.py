@@ -1,0 +1,305 @@
+"""MLP vs LSTM multi-step forecasting of environmental variables (SOLETE weather station) for a
+Dual Prediction Scheme (DPS). Baselines: persistence, seasonal persistence (24 h) and, with --clock,
+climatology. --clock: the sensor node knows the timestamp -> inputs also get sin/cos hour and day-of-year.
+Without --clock the model sees only the last L samples of the variable (regular sampling assumed).
+
+This process: data prep, torch training, ONNX export, float evaluation.
+TF part (onnx2tf, TFLite int8, evaluation) runs in tf_convert.py as a separate process
+(torch + tensorflow in one process -> LLVM conflict). Torch is imported lazily so that
+tf_convert.py can import the numpy-only helpers from here.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+L, H = 24, 24                  # history length, forecast horizon [h]
+NF = 1                         # per-step features: z (+4 time features with --clock, see set_clock)
+EPS_LIST = (0.02, 0.05, 0.10)  # DPS threshold as fraction of the variable's range
+OUT = Path(__file__).with_name("out")
+# physically valid range per column; values outside are sensor errors -> NaN -> interpolated
+VALID = {"TEMPERATURE[degC]": (-30, 40), "HUMIDITY[%]": (0.05, 1.0), "Pressure[mbar]": (950, 1050),
+         "WIND_SPEED[m1s]": (0, 40), "GHI[kW1m2]": (0, 1.4)}
+TARGETS = list(VALID)
+BASELINES = ("persistence", "seasonal24")
+CLOCK = False
+
+
+def set_clock(on):
+    """Switch between value-only inputs and value + time features (sensor node has a timestamp)."""
+    global CLOCK, NF, BASELINES
+    CLOCK = on
+    NF = 5 if on else 1
+    BASELINES = ("persistence", "seasonal24", "climatology") if on else ("persistence", "seasonal24")
+
+
+# ---------------------------------------------------------------- data
+def load(path, col):
+    df = pd.read_hdf(path) if str(path).endswith(".h5") else pd.read_csv(path, index_col=0, parse_dates=True)
+    df = df.sort_index()                       # SOLETE h5: datetime index, rows NOT in time order
+    df = df[~df.index.duplicated()]
+    s = df[col].astype(float)
+    lo, hi = VALID.get(col, (-np.inf, np.inf))
+    s = s.where((s >= lo) & (s <= hi))
+    # enforce a regular hourly grid; gaps and invalid values are interpolated
+    return s.resample("1h").mean().interpolate(limit_direction="both")
+
+
+def unit(col):
+    return col[col.find("[") + 1:col.rfind("]")].replace("1", "/") if "[" in col else ""
+
+
+def prepare(path, col):
+    s = load(path, col)
+    idx = s.index
+    y = s.to_numpy(np.float32)
+    n = len(y)
+    n_tr, n_va = int(0.70 * n), int(0.15 * n)
+    split = (n_tr, n_tr + n_va)               # train [0,n_tr), val [n_tr,n_tr+n_va), test rest
+    # z = (y - lo) / scale, lo/hi = train 0.1/99.9th percentile (robust range, also the DPS eps unit)
+    lo, hi = (float(v) for v in np.percentile(y[:n_tr], [0.1, 99.9]))
+    scale = max(hi - lo, 1e-6)
+    z = ((y - lo) / scale).astype(np.float32)
+
+    h, doy, mon = idx.hour.to_numpy(), idx.day_of_year.to_numpy(), idx.month.to_numpy()
+    T = np.stack([np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24),
+                  np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)], 1).astype(np.float32)
+    # climatology: mean z per (month, hour) on train; months missing in train -> hour mean
+    cl = pd.DataFrame({"z": z[:n_tr], "m": mon[:n_tr], "h": h[:n_tr]})
+    tab = cl.groupby(["m", "h"]).z.mean().unstack().reindex(range(1, 13)).fillna(cl.groupby("h").z.mean())
+    clim = tab.to_numpy(np.float32)[mon - 1, h]
+    # F = per-step model input; without a clock the timestamp only orders the data / builds the grid
+    F = np.concatenate([z[:, None], T], 1) if CLOCK else z[:, None]
+    return dict(idx=idx, y=y, z=z, F=F, clim=clim, split=split, lo=lo, scale=scale, col=col, unit=unit(col))
+
+
+def windows(d, t_from, t_to):
+    """Samples whose forecast window t..t+H-1 lies in [t_from, t_to); X = last L input steps."""
+    z, F = d["z"], d["F"]
+    ts = np.arange(max(t_from, L), t_to - H + 1)
+    X = np.stack([F[t - L:t] for t in ts])
+    Y = np.stack([z[t:t + H] for t in ts])
+    return X, Y, ts
+
+
+def out_dir(col, seed):
+    return OUT / ("clock" if CLOCK else "noclock") / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
+
+
+# ---------------------------------------------------------------- metrics + baselines (numpy only)
+def mae(z_hat, ts, d):
+    """MAE in the variable's unit; returns (all horizons, h=1)."""
+    tt = ts[:, None] + np.arange(H)
+    err = np.abs(z_hat * d["scale"] + d["lo"] - d["y"][tt])
+    return float(err.mean()), float(err[:, 0].mean())
+
+
+def baseline(name, d):
+    """(batch predictor X, ts -> z_hat[N,H], one-step predictor x, t -> z_hat) for DPS."""
+    if name == "persistence":
+        return lambda X, ts: np.repeat(X[:, -1:, 0], H, 1), lambda x, t: x[-1, 0]
+    if name == "seasonal24":     # y(t+h-24); L == H == 24 -> exactly the history window
+        assert L == H == 24
+        return lambda X, ts: X[:, :, 0].copy(), lambda x, t: x[0, 0]
+    c = d["clim"]                # needs the timestamp (month, hour) -> only with --clock
+    return lambda X, ts: c[ts[:, None] + np.arange(H)], lambda x, t: c[t]
+
+
+def dps(predict1, d, t_from, t_to, eps):
+    """Simulate DPS: sensor and sink share a z buffer; sensor transmits when |y - y_hat| > eps*range.
+    predict1(x[L,NF], t) -> z_hat for hour t. Returns (tx %, reconstruction MAE in unit)."""
+    z, y, F = d["z"], d["y"], d["F"]
+    Fb = F.copy()                # shared buffer; column 0 = z, time columns are known to both sides
+    tx, err = 0, 0.0
+    for t in range(t_from, t_to):
+        x = Fb[t - L:t]
+        z_hat = float(predict1(x, t))
+        e = abs(y[t] - (z_hat * d["scale"] + d["lo"]))
+        if e > eps * d["scale"]:
+            tx += 1
+            Fb[t, 0] = z[t]
+        else:
+            Fb[t, 0] = z_hat
+            err += e
+    n = t_to - t_from
+    return 100.0 * tx / n, float(err / n)
+
+
+def macs(name):
+    hid = 32
+    if name == "mlp":
+        return L * NF * 64 + 64 * 64 + 64 * H
+    return L * 4 * hid * (NF + hid) + hid * H
+
+
+def eval_sets(d):
+    """Validation and test sets: (X, ts, t_from, t_to). Model choice is made on 'val' only."""
+    n_tr, n_va = d["split"]
+    out = {}
+    for split, (a, b) in {"val": (n_tr, n_va), "test": (n_va, len(d["y"]))}.items():
+        X, _, ts = windows(d, a, b)
+        out[split] = (X, ts, a, b)
+    return out
+
+
+def score(z_hat, predict1, d, ts, t_from, t_to):
+    return {"mae": mae(z_hat, ts, d), "dps": {str(e): dps(predict1, d, t_from, t_to, e) for e in EPS_LIST}}
+
+
+# ---------------------------------------------------------------- torch
+def build(name):
+    import torch.nn as nn
+
+    class MLP(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net = nn.Sequential(nn.Linear(L * NF, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(),
+                                     nn.Linear(64, H))
+
+        def forward(self, x):            # x: [B, L*NF] (flattened outside -> plain 2D graph)
+            return self.net(x)
+
+    class LSTM(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.lstm = nn.LSTM(NF, 32, batch_first=True)
+            self.fc = nn.Linear(32, H)
+
+        def forward(self, x):            # x: [B, L, NF]
+            return self.fc(self.lstm(x)[0][:, -1])
+
+    return MLP() if name == "mlp" else LSTM()
+
+
+def model_input(name, X):
+    return X.reshape(len(X), -1) if name == "mlp" else X
+
+
+def train(name, seed, Xtr, Ytr, Xva, Yva, epochs=300, patience=25):
+    import torch
+    dev = "cuda" if torch.cuda.is_available() else "cpu"   # train on GPU; eval/export on CPU (1-sample DPS calls)
+    torch.manual_seed(seed)
+    model = build(name).to(dev)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    tX, tY = torch.tensor(model_input(name, Xtr), device=dev), torch.tensor(Ytr, device=dev)
+    vX, vY = torch.tensor(model_input(name, Xva), device=dev), torch.tensor(Yva, device=dev)
+    loss_fn = lambda p, y: ((p - y) ** 2).mean()    # MSE in z (= unit / range)
+    best, best_state, bad, t0 = np.inf, None, 0, time.time()
+    for ep in range(epochs):
+        model.train()
+        for i in torch.randperm(len(tX), device=dev).split(128):
+            opt.zero_grad()
+            loss_fn(model(tX[i]), tY[i]).backward()
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            v = loss_fn(model(vX), vY).item()
+        if v < best:
+            best, best_state, bad = v, {kk: vv.clone() for kk, vv in model.state_dict().items()}, 0
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+    model.load_state_dict(best_state)
+    print(f"[seed {seed}] [{name}] epochs={ep + 1} best val loss={best:.5f} ({dev}, {time.time() - t0:.0f} s)", flush=True)
+    return model.cpu().eval()
+
+
+def run_seed(d, seed, out):
+    import torch
+    import onnx
+    import onnxsim
+    out.mkdir(parents=True, exist_ok=True)
+    n_tr, n_va = d["split"]
+    Xtr, Ytr, _ = windows(d, 0, n_tr)
+    Xva, Yva, _ = windows(d, n_tr, n_va)
+    sets = eval_sets(d)
+
+    res = {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF}
+    for b in BASELINES:
+        batch, one = baseline(b, d)
+        res[b] = {"torch": {s: score(batch(X, ts), one, d, ts, a, bb) for s, (X, ts, a, bb) in sets.items()}}
+    rng = np.random.default_rng(seed)
+    calib = Xtr[rng.choice(len(Xtr), 500, replace=False)]   # int8 calibration: train only
+
+    for name in ("mlp", "lstm"):
+        model = train(name, seed, Xtr, Ytr, Xva, Yva)
+        with torch.no_grad():
+            pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item()
+            res[name] = {"params": sum(p.numel() for p in model.parameters()), "macs": macs(name), "torch": {
+                s: score(model(torch.tensor(model_input(name, X))).numpy(), pred1, d, ts, a, b)
+                for s, (X, ts, a, b) in sets.items()}}
+        onnx_path = out / f"{name}.onnx"
+        torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+                          output_names=["output"], opset_version=17, dynamo=False)
+        # fold dynamic Shape/Expand of LSTM h0/c0 (onnx2tf cannot convert it)
+        onnx.save(onnxsim.simplify(onnx.load(onnx_path))[0], onnx_path)
+        np.save(out / f"calib_{name}.npy", model_input(name, calib))
+        if name == "lstm":   # weights for native Keras LSTM rebuild in tf_convert.py
+            sd = {kk: v.numpy() for kk, v in model.state_dict().items()}
+            np.savez(out / "lstm_weights.npz", **{kk.replace(".", "_"): v for kk, v in sd.items()})
+    (out / "torch_results.json").write_text(json.dumps(res, indent=1))
+
+
+def summarize(col, seeds):
+    R = [json.loads((out_dir(col, s) / "results.json").read_text()) for s in seeds]
+    u = R[0]["unit"]
+    rows = [(b, b, "torch") for b in BASELINES] + \
+           [(f"{m} {v}", m, v) for m in ("mlp", "lstm") for v in ("torch", "f32", "i8")]
+    print(f"\n##### {col}  range = {R[0]['scale']:.3f} {u} (eps unit)  clock={CLOCK}")
+    for split in ("val", "test"):
+        print(f"\n=== {split.upper()}: mean +- std over seeds {seeds} ===")
+        print(f"{'model':<15}{'MAE 24h ' + u:>18}{'MAE h=1 ' + u:>18}" +
+              "".join(f"{'tx% eps=' + str(round(e * 100)) + '%':>14}" for e in EPS_LIST))
+        for lbl, m, v in rows:
+            a = np.array([[r[m][v][split]["mae"][0], r[m][v][split]["mae"][1]] +
+                          [r[m][v][split]["dps"][str(e)][0] for e in EPS_LIST] for r in R])
+            mu, sd = a.mean(0), a.std(0)
+            print(f"{lbl:<15}" + "".join(f"{mu[i]:>11.3f}+-{sd[i]:.3f}" for i in range(2)) +
+                  "".join(f"{mu[i]:>9.1f}+-{sd[i]:.1f}" for i in range(2, a.shape[1])))
+        tx = lambda r, m, v, e: r[m][v][split]["dps"][str(e)][0]
+        best_b = lambda r, e: min(tx(r, b, "torch", e) for b in BASELINES)
+        print(f"best baseline in DPS (seed 0): " +
+              ", ".join(min(BASELINES, key=lambda b: tx(R[0], b, "torch", e)) for e in EPS_LIST))
+        for m in ("mlp", "lstm"):
+            beat = [sum(tx(r, m, "i8", e) < best_b(r, e) for r in R) for e in EPS_LIST]
+            print(f"{m.upper()} int8 lower tx than best baseline: {beat} of {len(R)} seeds (eps 2/5/10 %)")
+        wins = [sum(tx(r, "lstm", "i8", e) < tx(r, "mlp", "i8", e) for r in R) for e in EPS_LIST]
+        print(f"LSTM int8 lower tx than MLP int8: {wins} of {len(R)} seeds (eps 2/5/10 %)")
+    r = R[0]
+    print("\n=== Size / compute ===")
+    for m in ("mlp", "lstm"):
+        print(f"{m:<6} params={r[m]['params']} MACs={r[m]['macs']} f32={r[m]['f32']['kb']:.1f} kB "
+              f"int8={r[m]['i8']['kb']:.1f} kB ops={','.join(r[m]['i8']['ops'])}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True, help="SOLETE .h5 (datetime index) or CSV with time as first column")
+    ap.add_argument("--targets", nargs="+", default=TARGETS)
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0])
+    ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
+    args = ap.parse_args()
+    set_clock(args.clock)
+
+    for col in args.targets:
+        d = prepare(args.data, col)
+        n_tr, n_va = d["split"]
+        n = len(d["y"])
+        print(f"\n>>> target={col} rows={n} train/val/test={n_tr}/{n_va - n_tr}/{n - n_va}  "
+              f"lo={d['lo']:.3f} range={d['scale']:.3f} {d['unit']}", flush=True)
+        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", args.data, "--target", col] + (["--clock"] if args.clock else [])
+        for seed in args.seeds:
+            run_seed(d, seed, out_dir(col, seed))
+            subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
+    for col in args.targets:
+        summarize(col, args.seeds)
+
+
+if __name__ == "__main__":
+    main()

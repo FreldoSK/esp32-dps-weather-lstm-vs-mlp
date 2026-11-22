@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+# generated models / per-seed results (regenerate with compare_models.py)
+out/
+# obsolete logs (old PV-power experiment, superseded runs)
+out_run.log
+out_run_*.log
+out_env_withclock.log
