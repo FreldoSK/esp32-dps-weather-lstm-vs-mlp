@@ -1,0 +1,736 @@
+
+>>> target=TEMPERATURE[degC] rows=10969 train/val/test=7678/1645/1646  lo=-3.636 range=38.279 degC
+[seed 0] [mlp] epochs=56 best val loss=0.00442 (cpu, 9 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:278: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=178 best val loss=0.00433 (cpu, 101 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516552.128389    5520 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516555.800793    5520 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating mlp ...
+[seed 0] [tf] evaluating lstm ...
+[seed 1] [mlp] epochs=59 best val loss=0.00453 (cpu, 7 s)
+[seed 1] [lstm] epochs=140 best val loss=0.00436 (cpu, 57 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516664.391386    4800 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516667.505099    4800 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating mlp ...
+[seed 1] [tf] evaluating lstm ...
+[seed 2] [mlp] epochs=52 best val loss=0.00454 (cpu, 5 s)
+[seed 2] [lstm] epochs=175 best val loss=0.00426 (cpu, 65 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516778.482603   23696 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516781.614771   23696 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating mlp ...
+[seed 2] [tf] evaluating lstm ...
+[seed 3] [mlp] epochs=78 best val loss=0.00434 (cpu, 8 s)
+[seed 3] [lstm] epochs=125 best val loss=0.00440 (cpu, 58 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516885.377674    9876 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795516890.008221    9876 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating mlp ...
+[seed 3] [tf] evaluating lstm ...
+[seed 4] [mlp] epochs=37 best val loss=0.00460 (cpu, 4 s)
+[seed 4] [lstm] epochs=130 best val loss=0.00434 (cpu, 696 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517634.448428   26620 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517640.065134   26620 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating mlp ...
+[seed 4] [tf] evaluating lstm ...
+
+>>> target=HUMIDITY[%] rows=10969 train/val/test=7678/1645/1646  lo=0.305 range=0.695 %
+[seed 0] [mlp] epochs=47 best val loss=0.02593 (cpu, 7 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:278: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=45 best val loss=0.02763 (cpu, 27 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517733.475109   16112 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517737.733678   16112 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating mlp ...
+[seed 0] [tf] evaluating lstm ...
+[seed 1] [mlp] epochs=70 best val loss=0.02788 (cpu, 8 s)
+[seed 1] [lstm] epochs=64 best val loss=0.02630 (cpu, 36 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517838.091708   20040 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517844.064368   20040 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating mlp ...
+[seed 1] [tf] evaluating lstm ...
+[seed 2] [mlp] epochs=49 best val loss=0.02891 (cpu, 6 s)
+[seed 2] [lstm] epochs=48 best val loss=0.02897 (cpu, 22 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517923.165771   20632 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795517927.573243   20632 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating mlp ...
+[seed 2] [tf] evaluating lstm ...
+[seed 3] [mlp] epochs=61 best val loss=0.02605 (cpu, 7 s)
+[seed 3] [lstm] epochs=68 best val loss=0.02629 (cpu, 48 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518035.763240   27932 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518040.746893   27932 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating mlp ...
+[seed 3] [tf] evaluating lstm ...
+[seed 4] [mlp] epochs=50 best val loss=0.02750 (cpu, 4 s)
+[seed 4] [lstm] epochs=83 best val loss=0.02514 (cpu, 23 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518115.201312   24872 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518118.277712   24872 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating mlp ...
+[seed 4] [tf] evaluating lstm ...
+
+>>> target=WIND_SPEED[m1s] rows=10969 train/val/test=7678/1645/1646  lo=0.500 range=14.972 m/s
+[seed 0] [mlp] epochs=32 best val loss=0.01147 (cpu, 3 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:278: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=52 best val loss=0.01124 (cpu, 14 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518171.389239   21188 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518174.389171   21188 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating mlp ...
+[seed 0] [tf] evaluating lstm ...
+[seed 1] [mlp] epochs=40 best val loss=0.01126 (cpu, 4 s)
+[seed 1] [lstm] epochs=49 best val loss=0.01133 (cpu, 13 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518227.604325   13952 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518230.628733   13952 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating mlp ...
+[seed 1] [tf] evaluating lstm ...
+[seed 2] [mlp] epochs=30 best val loss=0.01175 (cpu, 3 s)
+[seed 2] [lstm] epochs=56 best val loss=0.01122 (cpu, 16 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518285.502869   30692 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518288.522485   30692 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating mlp ...
+[seed 2] [tf] evaluating lstm ...
+[seed 3] [mlp] epochs=33 best val loss=0.01155 (cpu, 3 s)
+[seed 3] [lstm] epochs=53 best val loss=0.01132 (cpu, 14 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518342.253491   28800 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518345.306674   28800 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating mlp ...
+[seed 3] [tf] evaluating lstm ...
+[seed 4] [mlp] epochs=36 best val loss=0.01160 (cpu, 3 s)
+[seed 4] [lstm] epochs=40 best val loss=0.01137 (cpu, 10 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518397.080004   24672 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518400.054314   24672 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating mlp ...
+[seed 4] [tf] evaluating lstm ...
+
+>>> target=GHI[kW1m2] rows=10969 train/val/test=7678/1645/1646  lo=0.000 range=0.776 kW/m2
+[seed 0] [mlp] epochs=66 best val loss=0.02335 (cpu, 5 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:278: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=83 best val loss=0.02320 (cpu, 22 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518461.792516   20396 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518464.708098   20396 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating mlp ...
+[seed 0] [tf] evaluating lstm ...
+[seed 1] [mlp] epochs=78 best val loss=0.02302 (cpu, 6 s)
+[seed 1] [lstm] epochs=117 best val loss=0.02275 (cpu, 30 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518536.037078   26688 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518539.012965   26688 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating mlp ...
+[seed 1] [tf] evaluating lstm ...
+[seed 2] [mlp] epochs=105 best val loss=0.02352 (cpu, 8 s)
+[seed 2] [lstm] epochs=69 best val loss=0.02300 (cpu, 18 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518600.071272   29436 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518603.093912   29436 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating mlp ...
+[seed 2] [tf] evaluating lstm ...
+[seed 3] [mlp] epochs=103 best val loss=0.02290 (cpu, 8 s)
+[seed 3] [lstm] epochs=100 best val loss=0.02288 (cpu, 26 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518671.670957    5020 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518674.615770    5020 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating mlp ...
+[seed 3] [tf] evaluating lstm ...
+[seed 4] [mlp] epochs=69 best val loss=0.02300 (cpu, 5 s)
+[seed 4] [lstm] epochs=82 best val loss=0.02292 (cpu, 21 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518736.350562   30352 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795518739.292904   30352 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating mlp ...
+[seed 4] [tf] evaluating lstm ...
+
+##### TEMPERATURE[degC]  range = 38.279 degC (eps unit)  clock=True
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                MAE 24h degC      MAE h=1 degC    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          3.325+-0.000      0.912+-0.000     47.3+-0.0     21.3+-0.0     10.1+-0.0
+seasonal24           2.354+-0.000      2.364+-0.000     79.8+-0.0     50.0+-0.0     23.4+-0.0
+climatology          3.179+-0.000      3.185+-0.000     82.7+-0.0     59.2+-0.0     33.1+-0.0
+mlp torch            1.926+-0.020      1.232+-0.069     61.7+-2.2     29.3+-2.6     10.5+-3.3
+mlp f32              1.926+-0.020      1.232+-0.069     61.7+-2.2     29.3+-2.6     10.5+-3.3
+mlp i8               1.927+-0.020      1.238+-0.068     61.9+-2.3     29.6+-2.7     10.5+-3.0
+lstm torch           1.856+-0.014      0.940+-0.009     50.7+-0.9     20.5+-2.0      6.6+-1.5
+lstm f32             1.856+-0.014      0.940+-0.009     50.7+-0.9     20.5+-2.0      6.6+-1.5
+lstm i8              1.858+-0.014      0.943+-0.019     50.7+-0.8     20.5+-2.3      6.6+-1.5
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 3] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 4, 5] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [5, 5, 4] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                MAE 24h degC      MAE h=1 degC    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          3.329+-0.000      1.052+-0.000     47.0+-0.0     22.2+-0.0     10.3+-0.0
+seasonal24           2.146+-0.000      2.140+-0.000     75.6+-0.0     42.1+-0.0     19.0+-0.0
+climatology          2.964+-0.000      2.953+-0.000     81.9+-0.0     59.8+-0.0     30.4+-0.0
+mlp torch            2.012+-0.063      1.385+-0.167     63.8+-5.5     33.3+-7.9     14.1+-5.5
+mlp f32              2.012+-0.063      1.385+-0.167     63.8+-5.5     33.3+-7.9     14.1+-5.5
+mlp i8               2.016+-0.067      1.390+-0.160     63.8+-5.5     34.0+-7.9     14.3+-5.4
+lstm torch           1.981+-0.045      1.121+-0.071     56.1+-3.7     26.1+-5.1      9.9+-3.1
+lstm f32             1.981+-0.045      1.121+-0.071     56.1+-3.7     26.1+-5.1      9.9+-3.1
+lstm i8              1.981+-0.036      1.109+-0.057     55.0+-2.0     25.4+-4.0      9.4+-2.5
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 2] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 1, 3] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [5, 5, 5] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+mlp    params=13464 MACs=13312 f32=54.4 kB int8=19.6 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE
+lstm   params=5784 MACs=114432 f32=25.1 kB int8=10.9 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### HUMIDITY[%]  range = 0.695 % (eps unit)  clock=True
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                   MAE 24h %         MAE h=1 %    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          0.146+-0.000      0.034+-0.000     57.4+-0.0     41.5+-0.0     27.0+-0.0
+seasonal24           0.105+-0.000      0.105+-0.000     83.3+-0.0     74.0+-0.0     59.5+-0.0
+climatology          0.112+-0.000      0.112+-0.000     93.3+-0.0     84.4+-0.0     62.3+-0.0
+mlp torch            0.088+-0.002      0.050+-0.005     82.2+-2.2     59.3+-4.9     34.9+-5.2
+mlp f32              0.088+-0.002      0.050+-0.005     82.2+-2.2     59.3+-4.9     34.9+-5.2
+mlp i8               0.088+-0.002      0.050+-0.005     82.0+-2.5     59.7+-5.0     35.3+-5.4
+lstm torch           0.086+-0.002      0.048+-0.008     80.0+-3.6     54.8+-6.2     30.3+-5.9
+lstm f32             0.086+-0.002      0.048+-0.008     80.0+-3.6     54.8+-6.2     30.3+-5.9
+lstm i8              0.086+-0.002      0.048+-0.008     80.4+-3.7     55.1+-6.0     30.4+-5.8
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 0, 2] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [4, 4, 4] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                   MAE 24h %         MAE h=1 %    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          0.144+-0.000      0.035+-0.000     59.2+-0.0     44.3+-0.0     28.0+-0.0
+seasonal24           0.094+-0.000      0.094+-0.000     81.5+-0.0     71.7+-0.0     57.0+-0.0
+climatology          0.087+-0.000      0.087+-0.000     89.6+-0.0     76.6+-0.0     49.0+-0.0
+mlp torch            0.074+-0.001      0.044+-0.005     79.7+-2.4     53.8+-4.4     28.9+-5.9
+mlp f32              0.074+-0.001      0.044+-0.005     79.7+-2.4     53.8+-4.4     28.9+-5.9
+mlp i8               0.074+-0.001      0.045+-0.005     79.9+-2.2     54.6+-4.5     29.6+-6.4
+lstm torch           0.073+-0.001      0.042+-0.007     78.0+-2.7     50.8+-5.8     24.3+-4.7
+lstm f32             0.073+-0.001      0.042+-0.007     78.0+-2.7     50.8+-5.8     24.3+-4.7
+lstm i8              0.073+-0.001      0.042+-0.007     77.9+-2.9     51.2+-5.6     24.7+-4.7
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 3] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 0, 3] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [3, 3, 3] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+mlp    params=13464 MACs=13312 f32=54.4 kB int8=19.6 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE
+lstm   params=5784 MACs=114432 f32=25.1 kB int8=10.9 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### WIND_SPEED[m1s]  range = 14.972 m/s (eps unit)  clock=True
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                 MAE 24h m/s       MAE h=1 m/s    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          1.530+-0.000      0.556+-0.000     60.9+-0.0     30.2+-0.0     13.3+-0.0
+seasonal24           1.590+-0.000      1.593+-0.000     83.5+-0.0     65.3+-0.0     44.4+-0.0
+climatology          1.420+-0.000      1.408+-0.000     87.8+-0.0     69.3+-0.0     39.0+-0.0
+mlp torch            1.224+-0.016      0.728+-0.064     72.7+-3.1     42.0+-5.4     18.1+-3.5
+mlp f32              1.224+-0.016      0.728+-0.064     72.7+-3.1     42.0+-5.4     18.1+-3.5
+mlp i8               1.225+-0.015      0.729+-0.061     72.5+-3.1     41.9+-5.1     18.1+-3.2
+lstm torch           1.221+-0.008      0.653+-0.023     69.6+-1.8     38.3+-2.4     15.5+-1.6
+lstm f32             1.221+-0.008      0.653+-0.023     69.6+-1.8     38.3+-2.4     15.5+-1.6
+lstm i8              1.222+-0.008      0.654+-0.023     69.5+-1.7     38.4+-2.4     15.6+-1.5
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [4, 3, 4] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                 MAE 24h m/s       MAE h=1 m/s    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          1.372+-0.000      0.492+-0.000     54.9+-0.0     26.2+-0.0     11.5+-0.0
+seasonal24           1.356+-0.000      1.367+-0.000     84.7+-0.0     65.0+-0.0     37.1+-0.0
+climatology          1.364+-0.000      1.360+-0.000     82.6+-0.0     60.8+-0.0     33.7+-0.0
+mlp torch            1.052+-0.027      0.645+-0.064     68.8+-4.4     38.2+-5.2     15.1+-3.8
+mlp f32              1.052+-0.027      0.645+-0.064     68.8+-4.4     38.2+-5.2     15.1+-3.8
+mlp i8               1.053+-0.027      0.647+-0.065     68.8+-4.4     38.5+-5.8     15.2+-4.1
+lstm torch           1.045+-0.009      0.552+-0.028     63.5+-2.6     31.7+-2.5     11.4+-1.7
+lstm f32             1.045+-0.009      0.552+-0.028     63.5+-2.6     31.7+-2.5     11.4+-1.7
+lstm i8              1.046+-0.011      0.554+-0.029     63.5+-2.8     31.5+-2.8     11.3+-1.7
+best baseline in DPS (seed 0): persistence, persistence, persistence
+MLP int8 lower tx than best baseline: [0, 0, 1] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 0, 3] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [5, 5, 4] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+mlp    params=13464 MACs=13312 f32=54.4 kB int8=19.6 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE
+lstm   params=5784 MACs=114432 f32=25.1 kB int8=10.9 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### GHI[kW1m2]  range = 0.776 kW/m2 (eps unit)  clock=True
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model               MAE 24h kW/m2     MAE h=1 kW/m2    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          0.266+-0.000      0.066+-0.000     61.3+-0.0     51.2+-0.0     39.2+-0.0
+seasonal24           0.089+-0.000      0.089+-0.000     51.4+-0.0     42.9+-0.0     32.2+-0.0
+climatology          0.089+-0.000      0.089+-0.000     57.6+-0.0     48.3+-0.0     39.0+-0.0
+mlp torch            0.073+-0.001      0.044+-0.001     57.3+-6.5     36.6+-1.5     21.9+-1.1
+mlp f32              0.073+-0.001      0.044+-0.001     57.3+-6.5     36.6+-1.5     21.9+-1.1
+mlp i8               0.073+-0.001      0.044+-0.001     56.7+-5.5     37.6+-1.2     22.5+-1.1
+lstm torch           0.073+-0.000      0.044+-0.002     63.0+-4.0     38.9+-1.7     22.7+-1.6
+lstm f32             0.073+-0.000      0.044+-0.002     63.0+-4.0     38.9+-1.7     22.7+-1.6
+lstm i8              0.073+-0.000      0.045+-0.002     62.2+-4.4     39.3+-1.7     23.3+-1.5
+best baseline in DPS (seed 0): seasonal24, seasonal24, seasonal24
+MLP int8 lower tx than best baseline: [0, 5, 5] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 5, 5] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [1, 1, 3] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model               MAE 24h kW/m2     MAE h=1 kW/m2    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence          0.255+-0.000      0.062+-0.000     61.7+-0.0     50.9+-0.0     36.0+-0.0
+seasonal24           0.073+-0.000      0.072+-0.000     51.9+-0.0     39.7+-0.0     29.8+-0.0
+climatology          0.064+-0.000      0.064+-0.000     53.8+-0.0     43.2+-0.0     31.2+-0.0
+mlp torch            0.064+-0.000      0.039+-0.001     56.1+-3.6     32.9+-1.5     18.1+-0.6
+mlp f32              0.064+-0.000      0.039+-0.001     56.1+-3.6     32.9+-1.5     18.1+-0.6
+mlp i8               0.064+-0.000      0.040+-0.001     56.8+-3.1     33.3+-1.2     18.7+-0.8
+lstm torch           0.065+-0.000      0.040+-0.002     61.2+-6.7     34.5+-1.8     18.8+-1.2
+lstm f32             0.065+-0.000      0.040+-0.002     61.2+-6.7     34.5+-1.8     18.8+-1.2
+lstm i8              0.065+-0.000      0.041+-0.001     61.5+-5.6     35.7+-1.5     19.6+-0.6
+best baseline in DPS (seed 0): seasonal24, seasonal24, seasonal24
+MLP int8 lower tx than best baseline: [0, 5, 5] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than best baseline: [0, 5, 5] of 5 seeds (eps 2/5/10 %)
+LSTM int8 lower tx than MLP int8: [1, 1, 1] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+mlp    params=13464 MACs=13312 f32=54.4 kB int8=19.6 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE
+lstm   params=5784 MACs=114432 f32=25.1 kB int8=10.9 kB ops=DEQUANTIZE,FULLY_CONNECTED,QUANTIZE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM

@@ -1,5 +1,6 @@
 """TF part, one seed: MLP via ONNX -> onnx2tf (-tb tf_converter) -> TFLite f32 / int8, LSTM via native
-Keras LSTM (UNIDIRECTIONAL_SEQUENCE_LSTM) rebuilt from the torch weights. Evaluates MAE + DPS on val/test.
+Keras LSTM (UNIDIRECTIONAL_SEQUENCE_LSTM) rebuilt from the torch weights; CNN-LSTM the same way with a
+Conv1D (PAD + CONV_2D) in front. Evaluates MAE + DPS on val/test.
 Run by compare_models.py in a separate process (never import torch here).
 
 Note: onnx2tf turns the ONNX LSTM into a WHILE loop and its int8 calibration segfaults (TF 2.19/2.20),
@@ -14,7 +15,7 @@ import numpy as np
 import tensorflow as tf
 
 import compare_models as cm
-from compare_models import H, L, eval_sets, out_dir, prepare, score
+from compare_models import H, eval_sets, out_dir, prepare, score
 
 
 class TFLite:
@@ -56,17 +57,25 @@ def onnx2tf(name, out):
     return TFLite(o / f"{name}_float32.tflite"), TFLite(o / f"{name}_integer_quant.tflite")
 
 
-def native_lstm(out):
+def native_lstm(out, name="lstm"):
     """Keras 2 (tf_keras) LSTM with torch weights -> TFLite fuses it into UNIDIRECTIONAL_SEQUENCE_LSTM.
-    Keras 3 LSTM becomes a WHILE loop instead (and int8 calibration of it segfaults)."""
+    Keras 3 LSTM becomes a WHILE loop instead (and int8 calibration of it segfaults).
+    name="cnn_lstm": ZeroPadding1D(1) + Conv1D(stride) + ReLU in front (== torch Conv1d padding=1)."""
     import tf_keras
-    w = np.load(out / "lstm_weights.npz")
-    calib = np.load(out / "calib_lstm.npy")
+    w = np.load(out / f"{name}_weights.npz")
+    calib = np.load(out / f"calib_{name}.npy")
     hid = w["lstm_weight_hh_l0"].shape[1]
-    inp = tf_keras.Input((L, cm.NF), batch_size=1)
+    inp = tf_keras.Input((cm.L, cm.NF), batch_size=1)
+    x = inp
+    conv = None
+    if name == "cnn_lstm":
+        conv = tf_keras.layers.Conv1D(cm.CNN_CH, cm.CNN_K, strides=cm.CNN_S, activation="relu")
+        x = conv(tf_keras.layers.ZeroPadding1D(1)(x))
     lstm = tf_keras.layers.LSTM(hid)              # gate order i,f,g(c),o == torch
     fc = tf_keras.layers.Dense(H)
-    model = tf_keras.Model(inp, fc(lstm(inp)))
+    model = tf_keras.Model(inp, fc(lstm(x)))
+    if conv is not None:                          # torch [out,in,k] -> keras [k,in,out]
+        conv.set_weights([w["conv_weight"].transpose(2, 1, 0), w["conv_bias"]])
     lstm.set_weights([w["lstm_weight_ih_l0"].T, w["lstm_weight_hh_l0"].T, w["lstm_bias_ih_l0"] + w["lstm_bias_hh_l0"]])
     fc.set_weights([w["fc_weight"].T, w["fc_bias"]])
 
@@ -77,7 +86,7 @@ def native_lstm(out):
             conv.optimizations = [tf.lite.Optimize.DEFAULT]
             conv.representative_dataset = lambda: ([c[None].astype(np.float32)] for c in calib)
             conv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
-        paths[kind] = out / f"lstm_native_{kind}.tflite"
+        paths[kind] = out / f"{name}_native_{kind}.tflite"
         paths[kind].write_bytes(conv.convert())
     return TFLite(paths["float32"]), TFLite(paths["integer_quant"])
 
@@ -88,8 +97,10 @@ def main():
     ap.add_argument("--target", required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--clock", action="store_true")
+    ap.add_argument("--hist", type=int, default=24)
     args = ap.parse_args()
     cm.set_clock(args.clock)
+    cm.set_hist(args.hist)
     out = out_dir(args.target, args.seed)
 
     res = json.loads((out / "torch_results.json").read_text())
@@ -97,7 +108,7 @@ def main():
     sets = eval_sets(d)
 
     print(f"[seed {args.seed}] [tf] converting ...", flush=True)
-    tfl = {"mlp": onnx2tf("mlp", out), "lstm": native_lstm(out)}
+    tfl = {"mlp": onnx2tf("mlp", out), "lstm": native_lstm(out), "cnn_lstm": native_lstm(out, "cnn_lstm")}
     for name, models in tfl.items():
         print(f"[seed {args.seed}] [tf] evaluating {name} ...", flush=True)
         for kind, m in zip(("f32", "i8"), models):

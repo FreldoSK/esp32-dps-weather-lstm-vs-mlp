@@ -1,0 +1,91 @@
+
+>>> target=TEMPERATURE[degC] rows=10969 train/val/test=7678/1645/1646  lo=-3.636 range=38.279 degC
+[seed 0] [mlp] epochs=61 best val loss=0.00461 (cpu, 8 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:311: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=76 best val loss=0.00461 (cpu, 42 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+[seed 0] [cnn_lstm] epochs=68 best val loss=0.00483 (cpu, 28 s)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795519460.420620   25416 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795519464.544849   25416 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+I0000 00:00:1795519483.926915   25416 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+W0000 00:00:1795519488.858351   25416 tf_tfl_flatbuffer_helpers.cc:364] Ignored output_format.
+W0000 00:00:1795519488.858425   25416 tf_tfl_flatbuffer_helpers.cc:367] Ignored drop_control_dependency.
+I0000 00:00:1795519488.862178   25416 reader.cc:83] Reading SavedModel from: C:\Users\PETERK~1\AppData\Local\Temp\tmpauf0jtjk
+I0000 00:00:1795519488.871807   25416 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1795519488.871871   25416 reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\PETERK~1\AppData\Local\Temp\tmpauf0jtjk
+I0000 00:00:1795519488.924554   25416 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+I0000 00:00:1795519489.008679   25416 loader.cc:236] Restoring SavedModel bundle.
+I0000 00:00:1795519489.140988   25416 loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\PETERK~1\AppData\Local\Temp\tmpauf0jtjk
+I0000 00:00:1795519489.190234   25416 loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 328090 microseconds.
+I0000 00:00:1795519489.335753   25416 dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+I0000 00:00:1795519489.448712   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 1560  ops, equivalently 780  MACs
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795519494.075157   25416 tf_tfl_flatbuffer_helpers.cc:364] Ignored output_format.
+W0000 00:00:1795519494.075235   25416 tf_tfl_flatbuffer_helpers.cc:367] Ignored drop_control_dependency.
+I0000 00:00:1795519494.075821   25416 reader.cc:83] Reading SavedModel from: C:\Users\PETERK~1\AppData\Local\Temp\tmpn46scu_9
+I0000 00:00:1795519494.085466   25416 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1795519494.085541   25416 reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\PETERK~1\AppData\Local\Temp\tmpn46scu_9
+I0000 00:00:1795519494.147861   25416 loader.cc:236] Restoring SavedModel bundle.
+I0000 00:00:1795519494.206094   25416 loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\PETERK~1\AppData\Local\Temp\tmpn46scu_9
+I0000 00:00:1795519494.253455   25416 loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 177641 microseconds.
+I0000 00:00:1795519494.514209   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 1560  ops, equivalently 780  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+I0000 00:00:1795519494.615403   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 1560  ops, equivalently 780  MACs
+W0000 00:00:1795519494.615467   25416 flatbuffer_export.cc:3851] Skipping runtime version metadata in the model. This will be generated by the exporter.
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+W0000 00:00:1795519500.234679   25416 tf_tfl_flatbuffer_helpers.cc:364] Ignored output_format.
+W0000 00:00:1795519500.234756   25416 tf_tfl_flatbuffer_helpers.cc:367] Ignored drop_control_dependency.
+I0000 00:00:1795519500.235258   25416 reader.cc:83] Reading SavedModel from: C:\Users\PETERK~1\AppData\Local\Temp\tmp16fhq7ja
+I0000 00:00:1795519500.243975   25416 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1795519500.244038   25416 reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\PETERK~1\AppData\Local\Temp\tmp16fhq7ja
+I0000 00:00:1795519500.296181   25416 loader.cc:236] Restoring SavedModel bundle.
+I0000 00:00:1795519500.360392   25416 loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\PETERK~1\AppData\Local\Temp\tmp16fhq7ja
+I0000 00:00:1795519500.405129   25416 loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 169879 microseconds.
+I0000 00:00:1795519500.684394   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 0.013 M  ops, equivalently 0.007 M  MACs
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:846: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795519505.247704   25416 tf_tfl_flatbuffer_helpers.cc:364] Ignored output_format.
+W0000 00:00:1795519505.247785   25416 tf_tfl_flatbuffer_helpers.cc:367] Ignored drop_control_dependency.
+I0000 00:00:1795519505.248273   25416 reader.cc:83] Reading SavedModel from: C:\Users\PETERK~1\AppData\Local\Temp\tmpyy93k3k4
+I0000 00:00:1795519505.260452   25416 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1795519505.260521   25416 reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\PETERK~1\AppData\Local\Temp\tmpyy93k3k4
+I0000 00:00:1795519505.309961   25416 loader.cc:236] Restoring SavedModel bundle.
+I0000 00:00:1795519505.372256   25416 loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\PETERK~1\AppData\Local\Temp\tmpyy93k3k4
+I0000 00:00:1795519505.420277   25416 loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 172018 microseconds.
+I0000 00:00:1795519505.677082   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 0.013 M  ops, equivalently 0.007 M  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+I0000 00:00:1795519505.748771   25416 flatbuffer_export.cc:4302] Estimated count of arithmetic ops: 0.013 M  ops, equivalently 0.007 M  MACs
+W0000 00:00:1795519505.748842   25416 flatbuffer_export.cc:3851] Skipping runtime version metadata in the model. This will be generated by the exporter.
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating mlp ...
+[seed 0] [tf] evaluating lstm ...
+[seed 0] [tf] evaluating cnn_lstm ...
+[seed 1] [mlp] epochs=60 best val loss=0.00494 (cpu, 6 s)
+[seed 1] [lstm] epochs=115 best val loss=0.00444 (cpu, 67 s)

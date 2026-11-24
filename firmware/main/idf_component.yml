@@ -1,0 +1,3 @@
+dependencies:
+  espressif/esp-tflite-micro: "^1.4.3"
+  espressif/mqtt: "^1.1.0"   # moved out of ESP-IDF core in v6
