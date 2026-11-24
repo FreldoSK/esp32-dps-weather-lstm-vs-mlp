@@ -1,0 +1,29 @@
+menu "DPS sensor"
+    config DPS_WIFI_SSID
+        string "WiFi SSID"
+        default "myssid"
+    config DPS_WIFI_PASSWORD
+        string "WiFi password"
+        default ""
+    config DPS_BROKER_URI
+        string "MQTT broker URI (PC running mosquitto)"
+        default "mqtt://192.168.1.10:1883"
+    config DPS_NODE
+        string "Node id (MQTT topic dps/<node>/...)"
+        default "esp32s3"
+    config DPS_EPS_PCT
+        int "DPS threshold eps in % of the variable range"
+        range 1 50
+        default 10
+    config DPS_HOUR_MS
+        int "Replay speed: ms of wall clock per data hour"
+        range 1 3600000
+        default 1000
+    config DPS_SYNC_HOURS
+        int "Send buffer CRC every N hours (0 = off)"
+        range 0 1000
+        default 24
+    config DPS_ARENA_KB
+        int "TFLM tensor arena per model [kB]"
+        default 16
+endmenu

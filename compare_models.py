@@ -1,4 +1,4 @@
-"""MLP vs LSTM multi-step forecasting of environmental variables (SOLETE weather station) for a
+"""MLP vs LSTM vs CNN-LSTM multi-step forecasting of environmental variables (SOLETE weather station) for a
 Dual Prediction Scheme (DPS). Baselines: persistence, seasonal persistence (24 h) and, with --clock,
 climatology. --clock: the sensor node knows the timestamp -> inputs also get sin/cos hour and day-of-year.
 Without --clock the model sees only the last L samples of the variable (regular sampling assumed).
@@ -9,10 +9,12 @@ TF part (onnx2tf, TFLite int8, evaluation) runs in tf_convert.py as a separate p
 tf_convert.py can import the numpy-only helpers from here.
 """
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -26,8 +28,28 @@ OUT = Path(__file__).with_name("out")
 VALID = {"TEMPERATURE[degC]": (-30, 40), "HUMIDITY[%]": (0.05, 1.0), "Pressure[mbar]": (950, 1050),
          "WIND_SPEED[m1s]": (0, 40), "GHI[kW1m2]": (0, 1.4)}
 TARGETS = list(VALID)
+# SOLETE_Pombo_60min.h5 from DTU Data (doi:10.11583/DTU.17040767), downloaded on first use into data/.
+# v3 (current) has a broken pressure column (almost always exactly 1000 mbar); v2 still has the real
+# pressure signal, so pressure is taken from v2 and everything else from v3.
+DATA = Path(__file__).with_name("data")
+DATASETS = {"v3": ("https://ndownloader.figshare.com/files/40097800", "c0795d19ea933fec892271d90f6cedb4"),
+            "v2": ("https://ndownloader.figshare.com/files/33953186", "b03926291f956b3d40d9799802679c5e")}
+SOURCE = {"Pressure[mbar]": "v2"}   # default v3
+# exact placeholder values the logger writes instead of a measurement -> NaN -> interpolated
+# (v2 pressure: 1000 = no reading, 2000/3000 = same with a +1000 offset at 00:00)
+MISSING = {"Pressure[mbar]": (1000.0, 2000.0, 3000.0)}
+# max |value - centred 5 h median|; larger = 1 h spike (hour partly filled with a placeholder) -> NaN
+SPIKE = {"Pressure[mbar]": 3.0}
 BASELINES = ("persistence", "seasonal24")
 CLOCK = False
+MODELS = ("mlp", "lstm", "cnn_lstm")
+CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
+
+
+def set_hist(n):
+    """History length L [h] (--hist). L != 24 -> separate output tree (out/<clock>_L<n>)."""
+    global L
+    L = n
 
 
 def set_clock(on):
@@ -39,13 +61,39 @@ def set_clock(on):
 
 
 # ---------------------------------------------------------------- data
+def fetch(version):
+    """Path to SOLETE_Pombo_60min.h5 of the given DTU Data version; downloads it once (md5-checked)."""
+    url, md5 = DATASETS[version]
+    path = DATA / f"SOLETE_Pombo_60min_{version}.h5"
+    if not path.exists():
+        DATA.mkdir(exist_ok=True)
+        print(f"downloading SOLETE {version} -> {path}", flush=True)
+        req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read()
+        if hashlib.md5(raw).hexdigest() != md5:
+            raise SystemExit(f"md5 mismatch for {url}")
+        path.write_bytes(raw)
+    return path
+
+
+def data_path(col, data=None):
+    """--data overrides the download (same file for every column)."""
+    return Path(data) if data else fetch(SOURCE.get(col, "v3"))
+
+
 def load(path, col):
     df = pd.read_hdf(path) if str(path).endswith(".h5") else pd.read_csv(path, index_col=0, parse_dates=True)
     df = df.sort_index()                       # SOLETE h5: datetime index, rows NOT in time order
     df = df[~df.index.duplicated()]
     s = df[col].astype(float)
+    if col in MISSING:   # hourly means: the hour before/after a placeholder run is a blend -> drop it too
+        bad = s.isin(MISSING[col])
+        s = s.mask(bad | bad.shift(1, fill_value=False) | bad.shift(-1, fill_value=False))
     lo, hi = VALID.get(col, (-np.inf, np.inf))
     s = s.where((s >= lo) & (s <= hi))
+    if col in SPIKE:
+        s = s.mask((s - s.rolling(5, center=True, min_periods=3).median()).abs() > SPIKE[col])
     # enforce a regular hourly grid; gaps and invalid values are interpolated
     return s.resample("1h").mean().interpolate(limit_direction="both")
 
@@ -88,7 +136,7 @@ def windows(d, t_from, t_to):
 
 
 def out_dir(col, seed):
-    return OUT / ("clock" if CLOCK else "noclock") / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
+    return OUT / (("clock" if CLOCK else "noclock") + ("" if L == 24 else f"_L{L}")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
 
 
 # ---------------------------------------------------------------- metrics + baselines (numpy only)
@@ -103,9 +151,9 @@ def baseline(name, d):
     """(batch predictor X, ts -> z_hat[N,H], one-step predictor x, t -> z_hat) for DPS."""
     if name == "persistence":
         return lambda X, ts: np.repeat(X[:, -1:, 0], H, 1), lambda x, t: x[-1, 0]
-    if name == "seasonal24":     # y(t+h-24); L == H == 24 -> exactly the history window
-        assert L == H == 24
-        return lambda X, ts: X[:, :, 0].copy(), lambda x, t: x[0, 0]
+    if name == "seasonal24":     # y(t+h-24) = last 24 h of the history window (needs H == 24 <= L)
+        assert H == 24 <= L
+        return lambda X, ts: X[:, L - 24:, 0].copy(), lambda x, t: x[L - 24, 0]
     c = d["clim"]                # needs the timestamp (month, hour) -> only with --clock
     return lambda X, ts: c[ts[:, None] + np.arange(H)], lambda x, t: c[t]
 
@@ -130,10 +178,17 @@ def dps(predict1, d, t_from, t_to, eps):
     return 100.0 * tx / n, float(err / n)
 
 
+def cnn_steps():
+    return (L + 2 - CNN_K) // CNN_S + 1
+
+
 def macs(name):
     hid = 32
     if name == "mlp":
         return L * NF * 64 + 64 * 64 + 64 * H
+    if name == "cnn_lstm":
+        T = cnn_steps()
+        return T * CNN_K * NF * CNN_CH + T * 4 * hid * (CNN_CH + hid) + hid * H
     return L * 4 * hid * (NF + hid) + hid * H
 
 
@@ -173,7 +228,19 @@ def build(name):
         def forward(self, x):            # x: [B, L, NF]
             return self.fc(self.lstm(x)[0][:, -1])
 
-    return MLP() if name == "mlp" else LSTM()
+    class CNNLSTM(nn.Module):
+        """Conv1d (stride 2 -> L/2 steps) + ReLU in front of the LSTM: local patterns, half the LSTM steps."""
+        def __init__(self):
+            super().__init__()
+            self.conv = nn.Conv1d(NF, CNN_CH, CNN_K, stride=CNN_S, padding=1)
+            self.lstm = nn.LSTM(CNN_CH, 32, batch_first=True)
+            self.fc = nn.Linear(32, H)
+
+        def forward(self, x):            # x: [B, L, NF]
+            c = self.conv(x.transpose(1, 2)).relu().transpose(1, 2)
+            return self.fc(self.lstm(c)[0][:, -1])
+
+    return {"mlp": MLP, "lstm": LSTM, "cnn_lstm": CNNLSTM}[name]()
 
 
 def model_input(name, X):
@@ -227,73 +294,82 @@ def run_seed(d, seed, out):
     rng = np.random.default_rng(seed)
     calib = Xtr[rng.choice(len(Xtr), 500, replace=False)]   # int8 calibration: train only
 
-    for name in ("mlp", "lstm"):
+    for name in MODELS:
         model = train(name, seed, Xtr, Ytr, Xva, Yva)
         with torch.no_grad():
             pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item()
             res[name] = {"params": sum(p.numel() for p in model.parameters()), "macs": macs(name), "torch": {
                 s: score(model(torch.tensor(model_input(name, X))).numpy(), pred1, d, ts, a, b)
                 for s, (X, ts, a, b) in sets.items()}}
+        np.save(out / f"calib_{name}.npy", model_input(name, calib))
+        if name != "mlp":    # weights for native Keras rebuild in tf_convert.py
+            sd = {kk: v.numpy() for kk, v in model.state_dict().items()}
+            np.savez(out / f"{name}_weights.npz", **{kk.replace(".", "_"): v for kk, v in sd.items()})
+        if name == "cnn_lstm":
+            continue
         onnx_path = out / f"{name}.onnx"
         torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
                           output_names=["output"], opset_version=17, dynamo=False)
         # fold dynamic Shape/Expand of LSTM h0/c0 (onnx2tf cannot convert it)
         onnx.save(onnxsim.simplify(onnx.load(onnx_path))[0], onnx_path)
-        np.save(out / f"calib_{name}.npy", model_input(name, calib))
-        if name == "lstm":   # weights for native Keras LSTM rebuild in tf_convert.py
-            sd = {kk: v.numpy() for kk, v in model.state_dict().items()}
-            np.savez(out / "lstm_weights.npz", **{kk.replace(".", "_"): v for kk, v in sd.items()})
     (out / "torch_results.json").write_text(json.dumps(res, indent=1))
 
 
 def summarize(col, seeds):
     R = [json.loads((out_dir(col, s) / "results.json").read_text()) for s in seeds]
     u = R[0]["unit"]
+    models = [m for m in MODELS if m in R[0]]
     rows = [(b, b, "torch") for b in BASELINES] + \
-           [(f"{m} {v}", m, v) for m in ("mlp", "lstm") for v in ("torch", "f32", "i8")]
-    print(f"\n##### {col}  range = {R[0]['scale']:.3f} {u} (eps unit)  clock={CLOCK}")
+           [(f"{m} {v}", m, v) for m in models for v in ("torch", "f32", "i8")]
+    print(f"\n##### {col}  range = {R[0]['scale']:.3f} {u} (eps unit)  clock={CLOCK}  L={L} h")
     for split in ("val", "test"):
         print(f"\n=== {split.upper()}: mean +- std over seeds {seeds} ===")
-        print(f"{'model':<15}{'MAE 24h ' + u:>18}{'MAE h=1 ' + u:>18}" +
+        print(f"{'model':<17}{'MAE 24h ' + u:>18}{'MAE h=1 ' + u:>18}" +
               "".join(f"{'tx% eps=' + str(round(e * 100)) + '%':>14}" for e in EPS_LIST))
         for lbl, m, v in rows:
             a = np.array([[r[m][v][split]["mae"][0], r[m][v][split]["mae"][1]] +
                           [r[m][v][split]["dps"][str(e)][0] for e in EPS_LIST] for r in R])
             mu, sd = a.mean(0), a.std(0)
-            print(f"{lbl:<15}" + "".join(f"{mu[i]:>11.3f}+-{sd[i]:.3f}" for i in range(2)) +
+            print(f"{lbl:<17}" + "".join(f"{mu[i]:>11.3f}+-{sd[i]:.3f}" for i in range(2)) +
                   "".join(f"{mu[i]:>9.1f}+-{sd[i]:.1f}" for i in range(2, a.shape[1])))
         tx = lambda r, m, v, e: r[m][v][split]["dps"][str(e)][0]
         best_b = lambda r, e: min(tx(r, b, "torch", e) for b in BASELINES)
         print(f"best baseline in DPS (seed 0): " +
               ", ".join(min(BASELINES, key=lambda b: tx(R[0], b, "torch", e)) for e in EPS_LIST))
-        for m in ("mlp", "lstm"):
+        for m in models:
             beat = [sum(tx(r, m, "i8", e) < best_b(r, e) for r in R) for e in EPS_LIST]
             print(f"{m.upper()} int8 lower tx than best baseline: {beat} of {len(R)} seeds (eps 2/5/10 %)")
-        wins = [sum(tx(r, "lstm", "i8", e) < tx(r, "mlp", "i8", e) for r in R) for e in EPS_LIST]
-        print(f"LSTM int8 lower tx than MLP int8: {wins} of {len(R)} seeds (eps 2/5/10 %)")
+        for i, a in enumerate(models):
+            for b in models[:i]:
+                wins = [sum(tx(r, a, "i8", e) < tx(r, b, "i8", e) for r in R) for e in EPS_LIST]
+                print(f"{a.upper()} int8 lower tx than {b.upper()} int8: {wins} of {len(R)} seeds (eps 2/5/10 %)")
     r = R[0]
     print("\n=== Size / compute ===")
-    for m in ("mlp", "lstm"):
-        print(f"{m:<6} params={r[m]['params']} MACs={r[m]['macs']} f32={r[m]['f32']['kb']:.1f} kB "
+    for m in models:
+        print(f"{m:<9} params={r[m]['params']} MACs={r[m]['macs']} f32={r[m]['f32']['kb']:.1f} kB "
               f"int8={r[m]['i8']['kb']:.1f} kB ops={','.join(r[m]['i8']['ops'])}")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True, help="SOLETE .h5 (datetime index) or CSV with time as first column")
+    ap.add_argument("--data", help="local SOLETE .h5 (datetime index) or CSV with time as first column; "
+                                   "default: download from DTU Data into data/")
     ap.add_argument("--targets", nargs="+", default=TARGETS)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
+    ap.add_argument("--hist", type=int, default=24, help="history length L [h] (default 24)")
     args = ap.parse_args()
     set_clock(args.clock)
+    set_hist(args.hist)
 
     for col in args.targets:
-        d = prepare(args.data, col)
+        path = str(data_path(col, args.data))
+        d = prepare(path, col)
         n_tr, n_va = d["split"]
         n = len(d["y"])
         print(f"\n>>> target={col} rows={n} train/val/test={n_tr}/{n_va - n_tr}/{n - n_va}  "
               f"lo={d['lo']:.3f} range={d['scale']:.3f} {d['unit']}", flush=True)
-        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", args.data, "--target", col] + (["--clock"] if args.clock else [])
+        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L)]
         for seed in args.seeds:
             run_seed(d, seed, out_dir(col, seed))
             subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
