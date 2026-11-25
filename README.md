@@ -61,6 +61,49 @@ tx % = podiel hodín, kedy senzor vysiela (menej je lepšie). Logy: `out_env4_cl
 
 Ďalší krok: reziduálny výstup (predikcia zmeny oproti poslednej hodnote) + scheduled sampling (tréning konzistentný s DPS).
 
+## História 48 h: MLP vs LSTM vs CNN-LSTM (s časom, int8, 5 seedov, ε = 10 %)
+
+`compare_models.py --seeds 0 1 2 3 4 --clock --hist 48` → `out_L48_clock.log`, výstupy v `out/clock_L48/`
+(GPU RTX 3060, cca 30 min). CNN-LSTM = Conv1d (16 kanálov, k = 3, stride 2 → 24 krokov) + ReLU pred LSTM(32).
+Nové baseline: **AR(6)** (najmenšie štvorce na train, h = 1) a **NLMS** (rád 6, μ = 0.03 vybrané na VAL,
+štartuje ako persistence, adaptuje sa online na zdieľanom buffri, takže senzor a server zostanú synchrónne).
+
+| veličina | najlepšia baseline (VAL) | base | MLP | LSTM | CNN-LSTM | | base TEST | MLP TEST | LSTM TEST | CNN-LSTM TEST |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Teplota | persistence | 10.1 | 9.8 | **7.0** | 8.3 | | **10.3** | 13.9 | 13.3 | 11.8 |
+| Vlhkosť | AR(6) | **21.6** | 35.1 | 29.5 | 30.4 | | **21.2** | 29.1 | 25.2 | 26.0 |
+| Tlak | persistence | **2.0** | 8.0 | 5.9 | 8.0 | | **1.2** | 11.6 | 2.7 | 6.8 |
+| Vietor | persistence | **13.3** | 21.2 | 15.8 | 17.0 | | **11.5** | 15.7 | 12.3 | 13.1 |
+| GHI | sezónna 24 h | 32.2 | 22.7 | 23.2 | **22.3** | | 29.8 | 19.3 | 19.1 | **18.6** |
+| **priemer** | | **15.8** | 19.4 | 16.3 | 17.2 | | 14.8 | 17.9 | **14.5** | 15.3 |
+
+| model (L = 48) | parametre | MAC / predikcia | int8 |
+|---|---|---|---|
+| MLP | 21 144 | 21 k | 27.0 kB |
+| LSTM | 5 784 | 228 k | 10.9 kB |
+| CNN-LSTM | 7 448 | 154 k | 14.4 kB |
+
+**Štatistika** (log, sekcie „paired tests“): Wilcoxon cez seedy (pri n = 5 je najmenšie možné p = 0.0625, takže
+sám nikdy nevyjde významný) a 24h moving-block bootstrap cez hodiny priemerného tx indikátora (zachytáva len
+variabilitu hodín, nie seedov). Pri ε = 10 %:
+- **LSTM < MLP** pri teplote, vlhkosti, tlaku a vetre na VAL aj TEST (vo väčšine 5/5 alebo 4/5 seedov, bootstrap
+  p < 0.001, okrem teploty na TEST). Pri GHI sú všetky tri modely rovnaké.
+- **CNN-LSTM vs LSTM:** na VAL je CNN-LSTM horší pri teplote, tlaku a vetre (+0.8 až +4 b.), na TEST pri tlaku
+  a vetre horší, pri teplote lepší (−1.5 b.). Pri GHI a vlhkosti nie je rozdiel významný. Má o 1/3 menej MAC
+  ako LSTM, ale o 1/3 väčší model.
+- **Neurónka vs baseline:** jasne vyhráva len pri GHI (−9 až −11 b. proti sezónnej persistence, 5/5 seedov).
+  Pri teplote je LSTM lepšie na VAL (−3.1 b., 5/5 seedov), ale na TEST je horšie (+3.0 b.). Pri tlaku, vlhkosti
+  a vetre sú baseline lepšie.
+
+**48 h vs 24 h:** dlhšia história nepomohla. LSTM má v priemere 16.3 / 14.5 % (VAL / TEST) proti 16.1 / 14.0 %
+pri 24 h, MLP sa zhoršilo (18.4 → 19.4 % VAL), pretože má 2× viac parametrov. Výpočet LSTM sa zdvojnásobí
+(114k → 228k MAC).
+
+**AR(6) a DPS spätná väzba:** AR(6) má pri tlaku najlepšiu MAE na h = 1 (0.17 mbar vs 0.30 pri persistence),
+ale v DPS je najhoršia (38 % tx pri ε = 10 %). Keď sa buffer naplní vlastnými predikciami, rekurzia sa sťahuje
+k dlhodobému priemeru. Presnosť na jeden krok teda nepredpovedá počet prenosov v DPS, čo je argument pre
+tréning konzistentný s DPS (TODO bod 1).
+
 ## Živá ukážka: ESP32-S3 → MQTT → server (prehrávanie SOLETE)
 
 ESP32-S3 prehráva TEST časť SOLETE (24 h warm-up + 1646 h). Každú dátovú hodinu spustí int8 LSTM (s časom)
