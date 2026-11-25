@@ -20,3 +20,12 @@ firmware/main/dps_data.cc
 # editor settings with machine-specific COM port / IDF path
 .vscode/
 firmware/.vscode/
+# benchmark build (copy of sdkconfig with CONFIG_DPS_BENCH=y, holds the WiFi password) and generated bench data
+firmware/sdkconfig.bench
+firmware/build_bench/
+firmware/main/dps_bench.h
+firmware/main/dps_bench.cc
+firmware/sdkconfig.bench2
+firmware/build_bench2/
+# logs of the Jena Climate runs (results live in out/jena/)
+out_jena_*.log

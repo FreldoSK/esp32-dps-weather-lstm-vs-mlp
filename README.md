@@ -110,6 +110,7 @@ Arena 3448 B na model, model 11.1 kB. Výstup: `out/live.sqlite`.
 | `export_firmware.py` | vygeneruje `firmware/main/dps_data.{h,cc}` (modely, tabuľky, replay dáta, self-test vektory) |
 | `firmware/` | ESP-IDF 6 projekt (TFLite Micro, WiFi, MQTT) |
 | `mosquitto.conf` | broker počúvajúci na sieti (pre ESP32) |
+| `energy_model.py` | energetický model DPS (datasheet ESP32-S3 / SX1262): Wi-Fi, BLE, LoRa → `out/energy.json` |
 
 Postup:
 
@@ -134,3 +135,128 @@ idf.py set-target esp32s3
 idf.py menuconfig
 idf.py -p COM36 flash monitor
 ```
+
+## Energetický model: oplatí sa inferencia na senzore?
+
+`energy_model.py` → `out/energy.json`, `out/energy_model.log`. Prúdy sú **z datasheetov**, nie sú namerané:
+ESP32-S3 Datasheet v2.2, sekcia 5.6, tabuľky 5-7 až 5-10 (3.3 V, 25 °C), a SX1261/2 Data Sheet Rev. 1.2,
+tabuľky 3-5 a 3-6, Time-on-Air podľa sekcie 6.1.4. Namerané je len trvanie inferencie int8 LSTM na ESP32-S3
+(11.0 ms pri 240 MHz s ESP-NN).
+
+Senzor sa v každej schéme raz za hodinu zobudí z deep sleep a zmeria hodnotu. Táto časť je všade rovnaká,
+preto ju model vynecháva. Líši sa len toto:
+
+- bez DPS (periodicky): `E = E_tx`
+- DPS s modelom: `E = E_inf + p · E_tx`, kde `p` je podiel hodín, v ktorých sa prenáša
+- DPS s persistence: `E = p_pers · E_tx` (bez inferencie)
+
+LSTM sa teda oplatí oproti persistence len vtedy, keď ušetrí aspoň `E_inf / E_tx` prenosov.
+
+| udalosť | predpoklad | energia |
+|---|---|---|
+| inferencia LSTM | 11.0 ms × 87.9 mA (240 MHz, 1 jadro, 128-bit, Typ2) | 3.19 mJ |
+| inferencia MLP | 1.28 ms (**odhad** podľa MAC, MLP nie je vo firmvéri) | 0.37 mJ |
+| Wi-Fi správa | pripojenie z deep sleep 1.5 s (0.5–3 s): 95 % RX 88 mA, 5 % TX 340 mA | 498 mJ (166–996) |
+| BLE správa | štart stacku 0.1 s (0.03–0.3) pri 54.6 mA + 3× advertising na 3 kanáloch, TX 0 dBm 176 mA | 19.7 mJ (7.1–55.8) |
+| LoRaWAN SF7 | 17 B, ToA 51.5 ms × 45 mA (+14 dBm), okná RX1/RX2, ESP32 v light sleep | 12.3 mJ |
+| LoRaWAN SF12 | 17 B, ToA 1319 ms × 45 mA, okná RX1/RX2 | 204 mJ |
+
+Časy pripojenia Wi-Fi a štartu BLE stacku v datasheete nie sú, ide o predpoklady s rozsahom. Pre Wi-Fi
+je opora v logu z ESP32-S3: od autentifikácie po pridelenie IP (WPA2, DHCP) to trvalo 1.16 s.
+
+**Minimálny pokles prenosov, pri ktorom sa LSTM oplatí oproti persistence:** Wi-Fi 0.64 p. b. (0.32–1.92),
+LoRa SF12 1.6 p. b., BLE 16 p. b. (5.7–45), LoRa SF7 26 p. b. Pri drahom rádiu je inferencia zanedbateľná.
+Pri lacnom rádiu stojí jedna inferencia toľko ako štvrtina až šestina prenosu.
+
+**Po veličinách** (TEST, int8, priemer 5 seedov, kde „+“ znamená, že LSTM spotrebuje menej energie ako
+persistence; poradie ε = 2 / 5 / 10 %):
+
+| veličina | Wi-Fi | BLE | LoRa SF7 | LoRa SF12 |
+|---|---|---|---|---|
+| teplota | − − + | − − − | − − − | − − − |
+| vlhkosť | − − + | − − − | − − − | − − + |
+| tlak | − − − | − − − | − − − | − − − |
+| vietor | − − − | − − − | − − − | − − − |
+| GHI | − + + | − − + | − − − | − + + |
+
+**Uzol s 5 veličinami** (jeden paket za hodinu s hodnotami, ktoré treba poslať; replay TEST 1646 h,
+nasadené int8 LSTM bitovo zhodné s ESP32, 5 inferencií za hodinu). Hodnoty sú v mJ za hodinu:
+
+| ε | schéma | hodiny s paketom | Wi-Fi | BLE | LoRa SF7 | LoRa SF12 |
+|---|---|---|---|---|---|---|
+| 10 % | periodicky | 100 % | 498.0 | 19.9 | 13.1 | 204.5 |
+| 10 % | persistence | 61.1 % | 304.1 | 12.1 | 7.5 | 124.8 |
+| 10 % | LSTM | 44.5 % | **237.7** | 24.7 | 21.5 | **107.0** |
+| 5 % | persistence | 79.8 % | 397.5 | 15.8 | 9.9 | 163.2 |
+| 5 % | LSTM | 79.8 % | 413.2 | 31.7 | 25.8 | 179.1 |
+| 2 % | persistence | 93.9 % | 467.7 | 18.6 | 11.6 | 192.0 |
+| 2 % | LSTM | 98.1 % | 504.6 | 35.4 | 28.1 | 216.6 |
+
+Pre porovnanie: samotný deep sleep ESP32-S3 (7 µA) stojí 83.2 mJ/h. Tento základ v tabuľke nie je
+a pri reálnej doske (regulátor, senzor) je vyšší.
+
+Závery:
+
+- DPS s LSTM sa energeticky oplatí len pri drahom prenose (Wi-Fi s pripájaním z deep sleep, LoRa SF12) a pri
+  ε = 10 %. Uzol vtedy spotrebuje o 52 % menej ako pri periodickom posielaní cez Wi-Fi a o 22 % menej ako
+  DPS s persistence (pri LoRa SF12 o 48 % a 14 %).
+- Pri BLE a LoRa SF7 stojí 5 inferencií za hodinu (16 mJ) viac, ako DPS ušetrí. LSTM je tam horšie aj
+  ako periodické posielanie a lepšia je persistence bez modelu.
+- Pri ε = 2 % a 5 % je v uzle aspoň jedna z piatich veličín skoro každú hodinu mimo tolerancie. Počet
+  paketov tak klesá málo a DPS takmer nič nešetrí.
+- Pri trvalom pripojení k Wi-Fi (modem sleep, ako vo firmvéri teraz) je jeden paket lacný a spotrebu
+  určuje udržiavanie spojenia. DPS má zmysel len s rádiom, ktoré sa medzi prenosmi vypína.
+- Lacnejší model (MLP, odhadom 0.37 mJ) posúva hranicu výrazne nadol. Pri lacných rádiách preto viac
+  záleží na cene inferencie ako na tom, o koľko percent menej sa prenáša.
+
+Obmedzenia: prúdy sú typické hodnoty z datasheetov, nie merania dosky. Neuvažuje sa reinicializácia
+TFLM po prebudení (`AllocateTensors`), meranie senzora, straty v regulátore ani opakované prenosy
+pri strate paketu.
+
+## Dlhý horizont: ukotvené DPS a benchmark na ESP32-S3
+
+**Ukotvené (plan-based) DPS:** po každom prenose obe strany raz spočítajú celý 24h plán. V ďalších hodinách
+senzor iba porovnáva meranie s `plan[k]`, čo je priama predikcia na k+1 hodín, presne ako bol model
+natrénovaný. Pri prekročení ε prenesie meranie a obe strany spočítajú nový plán. Po 24 tichých hodinách sa
+plán prepočíta bez prenosu. Inferencia teda beží iba pri udalostiach.
+
+Na úrovni uzla (jedna MQTT správa za hodinu) sú dva režimy:
+- **independent:** správa nesie iba veličiny mimo ε,
+- **piggyback:** správa nesie všetky veličiny a všetky sa ukotvia na skutočných hodnotách.
+
+Ďalšia baseline je **lineárny AR-X** (ridge, priamy 24h výstup, rovnaké vstupy ako siete).
+
+| skript | čo robí |
+|---|---|
+| `long_horizon.py` | predikcia (MAE podľa h, block bootstrap), DPS hodinové vs ukotvené, uzly so 4 / 5 veličinami → `out/long_horizon.json` |
+| `export_bench.py` | int8 LSTM + MLP a očakávané výsledky (počty, CRC všetkých výstupov) → `firmware/main/dps_bench.{h,cc}` |
+| `firmware/main/bench.cc` | benchmark na čipe (`CONFIG_DPS_BENCH`): replay všetkých experimentov, latencia, init, pamäť, cykly deep sleep, Wi-Fi + MQTT správa |
+| `bench_capture.py` | zachytí výstup benchmarku → `out/esp32_bench.json` |
+| `energy_model.py --reference-only` | energia referenčného uzla (SHT40, LPS22HB, BH1750, Wi-Fi + MQTT) z nameraných časov → `out/energy_reference.json` |
+| `make_tables.py` | všetky tabuľky kapitoly → `out/chapter_tables.md` |
+| `chapter/experimental_validation.md` | návrh kapitoly (EN) |
+
+```
+.venv\Scripts\python long_horizon.py
+.venv\Scripts\python export_bench.py
+cd firmware
+# sdkconfig.bench = sdkconfig + CONFIG_DPS_BENCH=y (watchdog úloh vypnutý);
+# sdkconfig.bench2 = rýchly boot (SKIP_VALIDATE_IN_DEEP_SLEEP, bez logov) + CONFIG_DPS_BENCH_SKIP_REPLAY=y
+idf.py -B build_bench -D SDKCONFIG=sdkconfig.bench -p COM36 build flash
+C:\Espressif\tools\python\v6.0.2\venv\Scripts\python.exe ..\bench_capture.py --port COM36
+cd ..
+.venv\Scripts\python energy_model.py --reference-only
+.venv\Scripts\python make_tables.py
+```
+
+Výsledok na ESP32-S3:
+- **Bitová zhoda:** 96 / 96 behov (5 veličín × LSTM/MLP × 3 ε × 2 režimy + 36 scenárov uzla) je bitovo
+  zhodných s `long_horizon.py`.
+- **Latencia a inicializácia:** LSTM 10.55 ms, MLP 0.79 ms; init (AllocateTensors) 1.6 / 1.4 ms.
+- **Prebudenie z deep sleep:** 498 ms (predvolený boot), 42.6 ms (rýchly boot).
+- **MQTT správa z deep sleep:** 1.79 s (medián cez hotspot).
+- **Uzol so 4 veličinami, ε = 10 %, LSTM ukotvené + piggyback:**
+  - 33.5 % hodín so správou (−66.5 % oproti periodickému posielaniu),
+  - energia −55.9 % oproti periodickému posielaniu a −30.8 % oproti DPS s persistence.
+- **Lineárny AR-X** je pri predikcii teploty a tlaku presnejší ako siete. Na úrovni uzla je rozdiel medzi
+  LSTM, MLP a AR-X ≤ 1.3 p. b.

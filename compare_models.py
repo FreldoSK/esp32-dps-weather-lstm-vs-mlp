@@ -11,6 +11,7 @@ tf_convert.py can import the numpy-only helpers from here.
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -43,6 +44,25 @@ SPIKE = {"Pressure[mbar]": 3.0}
 BASELINES = ("persistence", "seasonal24")
 CLOCK = False
 MODELS = ("mlp", "lstm", "cnn_lstm")
+
+# Second dataset (generalisation check): DPS_DATASET=jena -> Jena Climate 2009-2016 (Max Planck Institute for
+# Biogeochemistry, Jena, DE; 10 min, here hourly means). No GHI. Results go to out/jena/. Set as an environment
+# variable so that the tf_convert.py subprocess and the multiprocessing workers see the same dataset.
+DATASET = os.environ.get("DPS_DATASET", "solete")
+JENA_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip"
+# Jena column -> SOLETE column name (so dps_live.VARS / long_horizon work unchanged); rh in % -> fraction
+JENA_COLS = {"T (degC)": "TEMPERATURE[degC]", "rh (%)": "HUMIDITY[%]", "p (mbar)": "Pressure[mbar]",
+             "wv (m/s)": "WIND_SPEED[m1s]"}
+if DATASET == "jena":
+    OUT = OUT / "jena"
+    # station at ~155 m a.s.l. -> station pressure ~990 mbar; 1000.0 is a real value here (no placeholders)
+    VALID = {"TEMPERATURE[degC]": (-30, 40), "HUMIDITY[%]": (0.05, 1.0), "Pressure[mbar]": (900, 1050),
+             "WIND_SPEED[m1s]": (0, 40)}
+    TARGETS = list(VALID)
+    MISSING, SPIKE = {}, {}
+    MODELS = ("mlp", "lstm")      # CNN-LSTM is not part of the chapter
+elif DATASET != "solete":
+    raise SystemExit(f"unknown DPS_DATASET={DATASET!r} (solete | jena)")
 CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
 
 
@@ -77,9 +97,35 @@ def fetch(version):
     return path
 
 
+def fetch_jena():
+    """Hourly CSV of Jena Climate 2009-2016 (columns renamed to the SOLETE names); built once from the zip."""
+    path = DATA / "jena_climate_hourly.csv"
+    if not path.exists():
+        import io
+        import zipfile
+        DATA.mkdir(exist_ok=True)
+        print(f"downloading Jena Climate -> {path}", flush=True)
+        req = urllib.request.Request(JENA_URL, headers={"User-Agent": "python-urllib"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            raw = r.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            df = pd.read_csv(z.open("jena_climate_2009_2016.csv"))
+        df.index = pd.to_datetime(df.pop("Date Time"), format="%d.%m.%Y %H:%M:%S")
+        df = df[list(JENA_COLS)].rename(columns=JENA_COLS)
+        df["HUMIDITY[%]"] /= 100.0
+        df["WIND_SPEED[m1s]"] = df["WIND_SPEED[m1s]"].where(df["WIND_SPEED[m1s]"] >= 0)   # -9999 = no reading
+        df = df.sort_index()
+        df = df[~df.index.duplicated()]
+        # a 10 min stamp belongs to the interval ending at it -> hourly mean of (t-1h, t], labelled t
+        df.resample("1h", closed="right", label="right").mean().to_csv(path)
+    return path
+
+
 def data_path(col, data=None):
     """--data overrides the download (same file for every column)."""
-    return Path(data) if data else fetch(SOURCE.get(col, "v3"))
+    if data:
+        return Path(data)
+    return fetch_jena() if DATASET == "jena" else fetch(SOURCE.get(col, "v3"))
 
 
 def load(path, col):
