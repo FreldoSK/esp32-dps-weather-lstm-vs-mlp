@@ -10,6 +10,8 @@ Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
       s `tflm_int8.py`, aj so zapnutým ESP-NN.
 - [x] Rozhodnutie o prenose ide na senzore aj na serveri vo float64 cez rovnakú tabuľku `val[256]`
       (predtým `float` na ESP32 a float32 v Pythone kvôli NEP 50).
+- [x] História 48 h, MLP vs LSTM vs CNN-LSTM, 5 seedov, GPU (`out_L48_clock.log`, README sekcia „História 48 h“).
+      48 h nepomohla, LSTM je stále najlepšia sieť, CNN-LSTM je zväčša medzi LSTM a MLP.
 
 ## Pred pokračovaním doma (setup)
 
@@ -30,10 +32,14 @@ Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
        - reziduálny výstup (predikcia zmeny oproti poslednej hodnote, persistence je potom „nulový model“),
        - scheduled sampling / tréning na trajektóriách DPS (vstupný buffer obsahuje predikcie podľa ε).
        Cieľ: poraziť persistence aj pri tlaku, vlhkosti a vetre.
-2. [ ] **Klasická DPS baseline: LMS / NLMS filter** (Santini & Römer, 2006) a AR(p). Oponent sa spýta,
+2. [x] **Klasická DPS baseline: LMS / NLMS filter** (Santini & Römer, 2006) a AR(p). Oponent sa spýta,
        či sa neurónka oplatí proti filtru s pár parametrami. Pridať do `compare_models.py` vedľa persistence.
-3. [ ] **Štatistika.** Párový test cez seedy (Wilcoxon, prípadne bootstrap cez hodiny) pre LSTM vs persistence
+       → Hotovo: `ar` (AR(6)) a `nlms` (μ = 0.03). AR vyhráva pri vlhkosti (21.6 % tx), pri tlaku je v DPS
+       najhoršia napriek najlepšej MAE h = 1. Zatiaľ len pri L = 48, pre L = 24 treba pretrénovať.
+3. [x] **Štatistika.** Párový test cez seedy (Wilcoxon, prípadne bootstrap cez hodiny) pre LSTM vs persistence
        a LSTM vs MLP. Závery v texte formulovať podľa toho (dnes je rozdiel často v rámci rozptylu seedov).
+       → Hotovo: Wilcoxon cez seedy + 24h block bootstrap cez hodiny (`stats()` v `compare_models.py`).
+       Pozor: pri 5 seedoch je min. p Wilcoxona 0.0625. Na skutočný test cez seedy treba ≥ 6 seedov (ideálne 10).
 4. [ ] **Energetický model.** Menej prenosov ešte neznamená menšiu spotrebu. Energia inferencie
        (~11 ms × 5 modelov pri 240 MHz, namerané) proti energii jedného prenosu pri WiFi (vrátane
        pripojenia / modem sleep), BLE a LoRa. Ukázať, od akého tx % sa DPS oplatí. Ideálne zmerať prúd
@@ -48,4 +54,4 @@ Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
       senzora, žiadny mechanizmus na resynchronizáciu po strate správy (len detekcia cez CRC).
 - [ ] Budúca práca: resync protokol (server si pri CRC chybe vyžiada buffer), reálny senzor (BME280),
       viac staníc / sezón.
-- [ ] `out_L48_clock.log` (história 48 h) zatiaľ nie je spomenutý v README ani v texte. Doplniť alebo vyhodiť.
+- [x] `out_L48_clock.log` (história 48 h) je v README. Do textu ešte treba doplniť porovnanie 24 vs 48 h.

@@ -40,7 +40,8 @@ SOURCE = {"Pressure[mbar]": "v2"}   # default v3
 MISSING = {"Pressure[mbar]": (1000.0, 2000.0, 3000.0)}
 # max |value - centred 5 h median|; larger = 1 h spike (hour partly filled with a placeholder) -> NaN
 SPIKE = {"Pressure[mbar]": 3.0}
-BASELINES = ("persistence", "seasonal24")
+BASELINES = ("persistence", "seasonal24", "ar", "nlms")
+AR_P, NLMS_MU = 6, 0.03          # AR(p)/NLMS order, NLMS step size (picked on VAL; Santini & Römer 2006 style adaptive filter)
 CLOCK = False
 MODELS = ("mlp", "lstm", "cnn_lstm")
 CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
@@ -57,7 +58,7 @@ def set_clock(on):
     global CLOCK, NF, BASELINES
     CLOCK = on
     NF = 5 if on else 1
-    BASELINES = ("persistence", "seasonal24", "climatology") if on else ("persistence", "seasonal24")
+    BASELINES = ("persistence", "seasonal24", "ar", "nlms") + (("climatology",) if on else ())
 
 
 # ---------------------------------------------------------------- data
@@ -154,28 +155,83 @@ def baseline(name, d):
     if name == "seasonal24":     # y(t+h-24) = last 24 h of the history window (needs H == 24 <= L)
         assert H == 24 <= L
         return lambda X, ts: X[:, L - 24:, 0].copy(), lambda x, t: x[L - 24, 0]
+    if name == "ar":
+        return ar_baseline(d)
+    if name == "nlms":
+        return nlms_baseline(d)
     c = d["clim"]                # needs the timestamp (month, hour) -> only with --clock
     return lambda X, ts: c[ts[:, None] + np.arange(H)], lambda x, t: c[t]
 
 
+def ar_fit(d, p=AR_P):
+    """AR(p) with intercept, least squares on train z (one-step = what DPS uses)."""
+    z = d["z"][:d["split"][0]]
+    A = np.stack([z[i:len(z) - p + i] for i in range(p)] + [np.ones(len(z) - p, np.float32)], 1)
+    return np.linalg.lstsq(A, z[p:], rcond=None)[0]          # [w_1..w_p (oldest..newest), c]
+
+
+def ar_baseline(d, p=AR_P):
+    w = ar_fit(d, p)
+
+    def batch(X, ts):            # recursive H-step forecast
+        buf = X[:, -p:, 0].astype(np.float64).copy()
+        out = np.empty((len(X), H), np.float32)
+        for h in range(H):
+            out[:, h] = buf @ w[:p] + w[p]
+            buf = np.concatenate([buf[:, 1:], out[:, h:h + 1]], 1)
+        return out
+    return batch, lambda x, t: float(x[-p:, 0] @ w[:p] + w[p])
+
+
+def nlms_step(w, u, target, mu=NLMS_MU):
+    return w + mu * (target - u @ w) * u / (1e-6 + u @ u)
+
+
+def nlms_baseline(d, p=AR_P):
+    """NLMS adaptive linear predictor, starts as persistence (w = e_p) and adapts online.
+    In DPS it adapts on the shared buffer (known to sensor and sink alike) -> both sides stay in sync."""
+    w0 = np.zeros(p)
+    w0[-1] = 1.0
+
+    def batch(X, ts):            # ts consecutive: adapt on the true history, then recursive H-step forecast
+        w, out = w0.copy(), np.empty((len(X), H), np.float32)
+        for i, x in enumerate(X):
+            w = nlms_step(w, x[-p - 1:-1, 0].astype(np.float64), float(x[-1, 0]))
+            buf = list(x[-p:, 0])
+            for h in range(H):
+                out[i, h] = np.clip(np.dot(buf[-p:], w), -1.0, 2.0)   # keep the recursion bounded
+                buf.append(out[i, h])
+        return out
+
+    state = {"w": w0.copy()}
+
+    def one(x, t):
+        state["w"] = nlms_step(state["w"], x[-p - 1:-1, 0].astype(np.float64), float(x[-1, 0]))
+        return float(x[-p:, 0] @ state["w"])
+    one.reset = lambda: state.update(w=w0.copy())
+    return batch, one
+
+
 def dps(predict1, d, t_from, t_to, eps):
     """Simulate DPS: sensor and sink share a z buffer; sensor transmits when |y - y_hat| > eps*range.
-    predict1(x[L,NF], t) -> z_hat for hour t. Returns (tx %, reconstruction MAE in unit)."""
+    predict1(x[L,NF], t) -> z_hat for hour t. Returns (tx %, reconstruction MAE in unit, tx hours
+    relative to t_from - for the block bootstrap in summarize)."""
+    getattr(predict1, "reset", lambda: None)()   # stateful predictors (NLMS) start fresh
     z, y, F = d["z"], d["y"], d["F"]
     Fb = F.copy()                # shared buffer; column 0 = z, time columns are known to both sides
-    tx, err = 0, 0.0
+    tx, err = [], 0.0
     for t in range(t_from, t_to):
         x = Fb[t - L:t]
         z_hat = float(predict1(x, t))
         e = abs(y[t] - (z_hat * d["scale"] + d["lo"]))
         if e > eps * d["scale"]:
-            tx += 1
+            tx.append(t - t_from)
             Fb[t, 0] = z[t]
         else:
             Fb[t, 0] = z_hat
             err += e
     n = t_to - t_from
-    return 100.0 * tx / n, float(err / n)
+    return 100.0 * len(tx) / n, float(err / n), tx
 
 
 def cnn_steps():
@@ -287,7 +343,8 @@ def run_seed(d, seed, out):
     Xva, Yva, _ = windows(d, n_tr, n_va)
     sets = eval_sets(d)
 
-    res = {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF}
+    res = {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF,
+           "L": L, "n_tr": n_tr, "n_va": n_va, "n": len(d["y"])}
     for b in BASELINES:
         batch, one = baseline(b, d)
         res[b] = {"torch": {s: score(batch(X, ts), one, d, ts, a, bb) for s, (X, ts, a, bb) in sets.items()}}
@@ -343,11 +400,82 @@ def summarize(col, seeds):
             for b in models[:i]:
                 wins = [sum(tx(r, a, "i8", e) < tx(r, b, "i8", e) for r in R) for e in EPS_LIST]
                 print(f"{a.upper()} int8 lower tx than {b.upper()} int8: {wins} of {len(R)} seeds (eps 2/5/10 %)")
+    stats(R, seeds)
     r = R[0]
     print("\n=== Size / compute ===")
     for m in models:
         print(f"{m:<9} params={r[m]['params']} MACs={r[m]['macs']} f32={r[m]['f32']['kb']:.1f} kB "
               f"int8={r[m]['i8']['kb']:.1f} kB ops={','.join(r[m]['i8']['ops'])}")
+
+
+def tx_mask(r, m, v, split, e):
+    """0/1 per DPS hour of split (needs tx hours stored by dps())."""
+    a, b = (r["n_tr"], r["n_va"]) if split == "val" else (r["n_va"], r["n"])
+    mk = np.zeros(b - a)
+    mk[r[m][v][split]["dps"][str(e)][2]] = 1
+    return mk
+
+
+def block_bootstrap(diff, block=24, reps=2000, seed=0):
+    """Moving-block bootstrap of mean(diff) over hours (autocorrelated). Returns (lo, hi) 95 % CI, two-sided p."""
+    rng = np.random.default_rng(seed)
+    n = len(diff)
+    nb = -(-n // block)
+    starts = rng.integers(0, n - block + 1, (reps, nb))
+    idx = (starts[:, :, None] + np.arange(block)).reshape(reps, -1)[:, :n]
+    bs = diff[idx].mean(1)
+    p = min(1.0, 2 * min((bs <= 0).mean(), (bs >= 0).mean()))
+    return np.percentile(bs, 2.5), np.percentile(bs, 97.5), p
+
+
+def best_baseline(R, e):
+    """Baseline with the lowest mean VAL tx (chosen on val, then also used on test)."""
+    return min(BASELINES, key=lambda b: np.mean([r[b]["torch"]["val"]["dps"][str(e)][0] for r in R]))
+
+
+def stats(R, seeds):
+    """Paired comparisons of int8 models vs best baseline and vs each other, eps 2/5/10 %.
+    Wilcoxon signed-rank over seeds (n=5 -> min two-sided p = 0.0625!) and a 24 h moving-block bootstrap
+    over hours of the seed-averaged tx indicator (difference in percentage points, A - B < 0 = A better)."""
+    from scipy.stats import wilcoxon
+    if len(R[0]["persistence"]["torch"]["val"]["dps"][str(EPS_LIST[0])]) < 3:
+        return
+    models = [m for m in MODELS if m in R[0]]
+    for split in ("val", "test"):
+        print(f"\n=== {split.upper()}: paired tests, tx(A) - tx(B) [p.b.], Wilcoxon over seeds, 24h block bootstrap ===")
+        for e in EPS_LIST:
+            bb = best_baseline(R, e)
+            pairs = [(m, "i8", bb, "torch") for m in models] + \
+                    [(a, "i8", b, "i8") for i, a in enumerate(models) for b in models[:i]]
+            for A, va, B, vb in pairs:
+                da = np.array([r[A][va][split]["dps"][str(e)][0] - r[B][vb][split]["dps"][str(e)][0] for r in R])
+                pw = wilcoxon(da).pvalue if len(R) > 1 and np.any(da != 0) else float("nan")
+                ma = np.mean([tx_mask(r, A, va, split, e) for r in R], 0)
+                mb = np.mean([tx_mask(r, B, vb, split, e) for r in R], 0)
+                lo, hi, pb = block_bootstrap(100 * (ma - mb))
+                print(f"eps={round(e * 100):>2}%  {A + ' ' + va:<13} vs {B + ' ' + vb:<18} "
+                      f"diff={da.mean():+6.2f} (seeds A<B {int((da < 0).sum())}/{len(R)}, Wilcoxon p={pw:.3f})  "
+                      f"bootstrap 95% CI [{lo:+.2f}, {hi:+.2f}] p={pb:.3f}")
+
+
+def overview(cols, seeds, e=0.10):
+    """One table across targets: mean int8 tx % at eps (VAL picks the baseline; TEST for checking)."""
+    print(f"\n##### OVERVIEW  L={L} h clock={CLOCK} seeds={seeds}  tx % (int8, mean over seeds), eps={round(e * 100)} %")
+    rows = []
+    for col in cols:
+        R = [json.loads((out_dir(col, s) / "results.json").read_text()) for s in seeds]
+        bb = best_baseline(R, e)
+        g = lambda m, v, sp: np.mean([r[m][v][sp]["dps"][str(e)][0] for r in R])
+        models = [m for m in MODELS if m in R[0]]
+        rows.append([col.split("[")[0], bb] + [g(bb, "torch", sp) for sp in ("val", "test")] +
+                    [g(m, "i8", sp) for sp in ("val", "test") for m in models])
+    hdr = ["target", "best baseline", "base VAL", "base TEST"] + \
+          [f"{m} {sp}" for sp in ("VAL", "TEST") for m in models]
+    print("".join(f"{h:>14}" for h in hdr))
+    for row in rows:
+        print(f"{row[0]:>14}{row[1]:>14}" + "".join(f"{v:>14.1f}" for v in row[2:]))
+    mu = np.mean([row[2:] for row in rows], 0)
+    print(f"{'mean':>14}{'':>14}" + "".join(f"{v:>14.1f}" for v in mu))
 
 
 def main():
@@ -375,6 +503,7 @@ def main():
             subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
     for col in args.targets:
         summarize(col, args.seeds)
+    overview(args.targets, args.seeds)
 
 
 if __name__ == "__main__":
