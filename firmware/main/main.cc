@@ -290,7 +290,13 @@ static void replay() {
   publish("end", msg);
 }
 
+void dps_bench();  // bench.cc (CONFIG_DPS_BENCH)
+
 extern "C" void app_main() {
+#if CONFIG_DPS_BENCH
+  dps_bench();
+  return;
+#endif
   esp_err_t err = nvs_flash_init();
   if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
     ESP_ERROR_CHECK(nvs_flash_erase());

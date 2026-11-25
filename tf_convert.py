@@ -108,7 +108,9 @@ def main():
     sets = eval_sets(d)
 
     print(f"[seed {args.seed}] [tf] converting ...", flush=True)
-    tfl = {"mlp": onnx2tf("mlp", out), "lstm": native_lstm(out), "cnn_lstm": native_lstm(out, "cnn_lstm")}
+    conv = {"mlp": lambda: onnx2tf("mlp", out), "lstm": lambda: native_lstm(out),
+            "cnn_lstm": lambda: native_lstm(out, "cnn_lstm")}
+    tfl = {name: conv[name]() for name in cm.MODELS}
     for name, models in tfl.items():
         print(f"[seed {args.seed}] [tf] evaluating {name} ...", flush=True)
         for kind, m in zip(("f32", "i8"), models):

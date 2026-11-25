@@ -2,6 +2,26 @@
 
 Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
 
+## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-25)
+
+Návrh: `chapter/experimental_validation.md`, tabuľky: `make_tables.py` → `out/chapter_tables.md`.
+Ukotvené DPS, benchmark na ESP32-S3 (96/96 bitovo zhodných), Wi-Fi + MQTT z deep sleep a energia
+referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
+
+Ďalej (rozhodnuté, ešte neurobené):
+- [ ] V kapitole aj v tabuľkách premenovať „persistence“ na **send-on-delta (persistence DPS)**, sú identické.
+      Verdikt oproti send-on-delta formulovať ako hranicu: pri ε = 10 % LSTM vyhráva (uzol −42 % správ,
+      −30.8 % energie), pri ε = 5 % ešte vyhráva (−8.1 % energie), pri ε = 2 % je lepší send-on-delta (+9.6 %).
+- [ ] Pridať baseline **NLMS adaptívny filter** (Santini & Römer 2006) a **send-on-delta s lineárnou
+      extrapoláciou** do `long_horizon.py` (single var + uzol) a do `make_tables.py`.
+- [ ] Vo verdikte oproti lineárnemu AR-X uviesť poctivo: v predikcii nie je sieť jednoznačne lepšia
+      (AR-X lepší pri teplote a tlaku, MLP pri GHI, inak remíza); hlavný prínos je protokol (ukotvené DPS + piggyback).
+- [ ] Formulácia „out of scope“: meranie na doske v kapitole je, mimo rozsahu je iba terénne nasadenie
+      s reálnymi senzormi a meraním prúdu (energia = časy namerané na čipe × prúdy z datasheetov).
+- [ ] Na ESP32 je teraz benchmark firmvér; živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
+- [ ] Commitnúť nové skripty (`long_horizon.py`, `export_bench.py`, `bench_capture.py`, `make_tables.py`,
+      `energy_model.py`, `firmware/main/bench.cc`, `chapter/`); `sdkconfig.bench*` obsahujú heslo k Wi-Fi a sú v .gitignore.
+
 ## Hotovo
 
 - [x] Beh na ESP32-S3 overený end-to-end: 0 porušení ε, 345/345 CRC sync OK, tx zhodné s `sensor_sim.py --offline`
@@ -34,7 +54,7 @@ Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
        či sa neurónka oplatí proti filtru s pár parametrami. Pridať do `compare_models.py` vedľa persistence.
 3. [ ] **Štatistika.** Párový test cez seedy (Wilcoxon, prípadne bootstrap cez hodiny) pre LSTM vs persistence
        a LSTM vs MLP. Závery v texte formulovať podľa toho (dnes je rozdiel často v rámci rozptylu seedov).
-4. [ ] **Energetický model.** Menej prenosov ešte neznamená menšiu spotrebu. Energia inferencie
+4. [x] **Energetický model.** (hotovo z datasheetov: `energy_model.py`, sekcia v README; meranie prúdu INA219/PPK2 zostáva voliteľné) Menej prenosov ešte neznamená menšiu spotrebu. Energia inferencie
        (~11 ms × 5 modelov pri 240 MHz, namerané) proti energii jedného prenosu pri WiFi (vrátane
        pripojenia / modem sleep), BLE a LoRa. Ukázať, od akého tx % sa DPS oplatí. Ideálne zmerať prúd
        (INA219 / PPK2), inak z datasheetu.

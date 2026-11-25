@@ -26,4 +26,20 @@ menu "DPS sensor"
     config DPS_ARENA_KB
         int "TFLM tensor arena per model [kB]"
         default 16
+    config DPS_BENCH
+        bool "Benchmark mode: replay experiments + deep-sleep cycles, results on the console (bench.cc)"
+        default n
+    config DPS_BENCH_SKIP_REPLAY
+        bool "Benchmark: skip the replay experiments (only deep-sleep / Wi-Fi cycles)"
+        depends on DPS_BENCH
+        default n
+    config DPS_BENCH_WIFI
+        bool "Benchmark: measure one Wi-Fi + MQTT message from deep sleep"
+        depends on DPS_BENCH
+        default y
+    config DPS_BENCH_WIFI_CYCLES
+        int "Benchmark: number of Wi-Fi message cycles"
+        depends on DPS_BENCH_WIFI
+        range 1 20
+        default 5
 endmenu
