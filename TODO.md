@@ -69,3 +69,14 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
 - [ ] Budúca práca: resync protokol (server si pri CRC chybe vyžiada buffer), reálny senzor (BME280),
       viac staníc / sezón.
 - [ ] `out_L48_clock.log` (história 48 h) zatiaľ nie je spomenutý v README ani v texte. Doplniť alebo vyhodiť.
+
+## Druhý dataset: Jena Climate (rozpracované 2026-11-25)
+- [ ] Výsledky nie sú v gite (`out/` je ignorované). Doma treba spustiť znova (~1–2 h na 4 jadrách, bez GPU):
+      ```
+      $env:DPS_DATASET="jena"
+      .venv\Scripts\python compare_models.py --clock --seeds 0 1 2 3 4   # stiahne dataset do data/
+      .venv\Scripts\python long_horizon.py                               # -> out/jena/long_horizon.json
+      ```
+- [ ] Porovnať LSTM / MLP / SoD (persistence) / AR-X so SOLETE. Uzly: node5 = T, RH, p, vietor; node3 = T, RH, p.
+- Prvé čísla (teplota, seed 0, hourly DPS, test): LSTM int8 24.8 / 10.4 / 5.3 % správ pri ε = 2 / 5 / 10 %,
+  SoD 33.9 / 13.6 / 5.1 %. Na rozdiel od SOLETE tu LSTM vyhráva aj pri ε = 2 %, pri 10 % je to remíza.
