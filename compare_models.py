@@ -404,9 +404,21 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
     ap.add_argument("--hist", type=int, default=24, help="history length L [h] (default 24)")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4),
+                    help="parallel TF conversion/eval processes (CPU); torch training stays sequential on the GPU")
     args = ap.parse_args()
     set_clock(args.clock)
     set_hist(args.hist)
+
+    # tf_convert.py is CPU-bound (1-sample TFLite DPS loop) and writes only into its own seed dir, so the
+    # next seed trains on the GPU while up to --jobs TF processes run; threads are split between them.
+    tf_env = os.environ | {"TF_NUM_INTRAOP_THREADS": str(max(1, (os.cpu_count() or 4) // args.jobs)),
+                           "TF_NUM_INTEROP_THREADS": "1"}
+    jobs = []                                    # (Popen, "target seed n")
+
+    def wait_jobs(limit):
+        while sum(p.poll() is None for p, _ in jobs) >= limit:
+            time.sleep(0.5)
 
     for col in args.targets:
         path = str(data_path(col, args.data))
@@ -418,7 +430,12 @@ def main():
         tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L)]
         for seed in args.seeds:
             run_seed(d, seed, out_dir(col, seed))
-            subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
+            wait_jobs(args.jobs)
+            jobs.append((subprocess.Popen(tf_cmd + ["--seed", str(seed)], env=tf_env), f"{col} seed {seed}"))   # TF in its own process
+    wait_jobs(1)
+    failed = [name for p, name in jobs if p.returncode]
+    if failed:
+        raise SystemExit(f"tf_convert.py failed for: {', '.join(failed)}")
     for col in args.targets:
         summarize(col, args.seeds)
 

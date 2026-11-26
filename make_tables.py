@@ -1,6 +1,7 @@
 """Chapter tables (Markdown) from the experiment outputs, so every number in the text is reproducible:
 
-  out/long_horizon.json      long_horizon.py   forecasting + DPS (bit-exact int8, TEST replay)
+  out/long_horizon.json      long_horizon.py   forecasting + DPS (bit-exact int8, TEST replay), SOLETE
+  out/jena/long_horizon.json DPS_DATASET=jena long_horizon.py   the same for Jena Climate (no GHI)
   out/esp32_bench.json       bench_capture.py  measured on the ESP32-S3 (benchmark firmware)
   out/size.json, comp.json   idf.py size       flash / RAM of the DPS node firmware
   out/energy_reference.json  energy_model.py --reference-only
@@ -15,9 +16,11 @@ import numpy as np
 OUT = Path(__file__).with_name("out")
 NAMES = {"temp": "Temperature", "hum": "Humidity", "pres": "Pressure", "wind": "Wind speed", "ghi": "GHI"}
 UNITS = {"temp": "°C", "hum": "–", "pres": "hPa", "wind": "m/s", "ghi": "kW/m²"}
-BASE = ("persistence", "seasonal24", "climatology", "linear")
-BNAME = {"persistence": "Persistence", "seasonal24": "Seasonal (24 h)", "climatology": "Climatology",
-         "linear": "Linear AR-X"}
+BASE = ("persistence",)          # the only baseline; as a DPS it is send-on-delta (SoD)
+BNAME = {"persistence": "Persistence"}
+DNAME = {"persistence": "SoD", "mlp": "MLP", "lstm": "LSTM"}     # names in the DPS / node tables
+COMMON = ("temp", "hum", "pres", "wind")                          # hourly variables in both datasets
+DATASETS = (("SOLETE", "long_horizon.json"), ("Jena Climate", "jena/long_horizon.json"))
 
 
 def load(name):
@@ -29,13 +32,18 @@ def fmt(x, d=3):
     return f"{x:.{d}f}"
 
 
-def t_forecast(LH, md):
+def test_hours(LH):
+    r = next(iter(LH["per_var"].values()))
+    return r["dps"]["test"]["persistence"][str(LH["eps"][0])]["anchored"]["hours"]
+
+
+def t_forecast(LH, md, ds):
     seeds = LH["seeds"]
-    md.append("### Table A. Forecasting accuracy, 24 h horizon (TEST, MAE over h = 1…24)\n")
+    md.append(f"### Table A ({ds}). Forecasting accuracy, 24 h horizon (TEST, MAE over h = 1…24)\n")
     md.append("int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. "
-              "Δ = network − best baseline (block bootstrap, 168 h blocks, 95 % CI).\n")
+              "Δ = network − persistence (block bootstrap, 168 h blocks, 95 % CI).\n")
     md.append("| Target | " + " | ".join(BNAME[b] for b in BASE) + " | MLP (int8) | LSTM (int8) | best (VAL) | "
-              "Δ best net vs best baseline [95 % CI] |")
+              "Δ best net vs persistence [95 % CI] |")
     md.append("|" + "---|" * (len(BASE) + 5))
     best = {}
     for v, r in LH["per_var"].items():
@@ -52,7 +60,7 @@ def t_forecast(LH, md):
         md.append(f"| {NAMES[v]} [{UNITS[v]}] | " + " | ".join(cells) + f" | {bv} | {bnet.upper()} vs {BNAME[bb]}: "
                   f"{mu:+.3f} [{lo:+.3f}, {hi:+.3f}] |")
     md.append("")
-    md.append("### Table B. MAE by forecast horizon (TEST, deployed seeds)\n")
+    md.append(f"### Table B ({ds}). MAE by forecast horizon (TEST, deployed seeds)\n")
     md.append("| Target | Model | h = 1 | h = 6 | h = 12 | h = 24 |")
     md.append("|---|---|---|---|---|---|")
     for v, r in LH["per_var"].items():
@@ -66,18 +74,18 @@ def t_forecast(LH, md):
     return best
 
 
-def t_dps(LH, md):
-    md.append("### Table C. Transmitted messages per variable (TEST replay, 1646 h, deployed int8 models)\n")
+def t_dps(LH, md, ds):
+    md.append(f"### Table C ({ds}). Transmitted messages per variable (TEST replay, {test_hours(LH)} h, "
+              "deployed int8 models)\n")
     md.append("Messages in % of hours (reduction vs periodic sending = 100 % − value). Inferences per day in "
-              "parentheses. Best baseline chosen on VAL (anchored = same protocol, no inference).\n")
+              "parentheses. SoD = send-on-delta (persistence DPS, no inference).\n")
     for e in map(str, LH["eps"]):
         md.append(f"**ε = {float(e):.0%} of the range**\n")
-        md.append("| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |")
+        md.append("| Target | SoD | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |")
         md.append("|---|---|---|---|---|---|")
         for v, r in LH["per_var"].items():
-            D, Vd = r["dps"]["test"], r["dps"]["val"]
-            bb = min(BASE, key=lambda b: Vd[b][e]["anchored"]["tx"])
-            cells = [f"{100 * D[bb][e]['anchored']['tx']:.1f} ({BNAME[bb]})"]
+            D = r["dps"]["test"]
+            cells = [f"{100 * D['persistence'][e]['anchored']['tx']:.1f}"]
             for m in ("mlp", "lstm"):
                 for mode in ("hourly", "anchored"):
                     x = D[f"{m}/{r['deployed_seed'][m]}"][e][mode]
@@ -98,17 +106,63 @@ def t_dps(LH, md):
     md.append("")
 
 
-def t_node(LH, md):
+def t_node(LH, md, ds):
     for lbl in LH["node"]:
         vs = ", ".join(NAMES[v] for v in LH["node_vars"][lbl])
-        md.append(f"### Table D ({lbl}). Node with {len(LH['node_vars'][lbl])} variables ({vs}), one message per hour\n")
+        md.append(f"### Table D ({ds}, {lbl}). Node with {len(LH['node_vars'][lbl])} variables ({vs}), "
+                  "one message per hour\n")
         md.append("| ε | Model | Mode | Messages % | Reduction vs periodic | Values / h | Inferences / h |")
         md.append("|---|---|---|---|---|---|---|")
         for e, by_m in LH["node"][lbl].items():
             for m, by_mode in by_m.items():
                 for mode, x in by_mode.items():
-                    md.append(f"| {float(e):.0%} | {m} | {mode} | {100 * x['packets']:.1f} | "
+                    md.append(f"| {float(e):.0%} | {DNAME.get(m, m)} | {mode} | {100 * x['packets']:.1f} | "
                               f"{100 * (1 - x['packets']):.1f} % | {x['values']:.2f} | {x['inf_per_h']:.2f} |")
+        md.append("")
+
+
+def t_compare(runs, md):
+    """SOLETE vs Jena on the same hourly variables: SoD vs anchored MLP / LSTM (deployed seeds), and the
+    nodes that exist in both datasets (piggyback for the networks, the better SoD mode)."""
+    if len(runs) < 2:
+        return
+    names = [ds for ds, _ in runs]
+    md.append("### Table G. SOLETE vs Jena Climate, same hourly variables (TEST, messages %)\n")
+    md.append("SoD = send-on-delta; networks = anchored DPS, deployed int8 seed. "
+              f"TEST: {' / '.join(f'{ds} {test_hours(LH)} h' for ds, LH in runs)}.\n")
+    md.append("| Target | ε | " + " | ".join(f"{ds} {k}" for ds in names for k in ("SoD", "MLP", "LSTM")) + " |")
+    md.append("|---|---|" + "---|" * (3 * len(runs)))
+    for v in COMMON:
+        for e in map(str, runs[0][1]["eps"]):
+            cells = []
+            for _, LH in runs:
+                r = LH["per_var"].get(v)
+                if r is None:
+                    cells += ["–"] * 3
+                    continue
+                D = r["dps"]["test"]
+                vals = [D["persistence"][e]["anchored"]["tx"]] + \
+                       [D[f"{m}/{r['deployed_seed'][m]}"][e]["anchored"]["tx"] for m in ("mlp", "lstm")]
+                best = min(vals)
+                cells += [f"**{100 * x:.1f}**" if x == best else f"{100 * x:.1f}" for x in vals]
+            md.append(f"| {NAMES[v]} | {float(e):.0%} | " + " | ".join(cells) + " |")
+    md.append("")
+    for lbl in ("node3", "node4w"):
+        if not all(lbl in LH["node"] for _, LH in runs):
+            continue
+        vs = ", ".join(NAMES[v] for v in runs[0][1]["node_vars"][lbl])
+        md.append(f"**Node {lbl} ({vs}), packets %** (SoD: better of independent / piggyback; networks: piggyback)\n")
+        md.append("| ε | " + " | ".join(f"{ds} {k}" for ds in names for k in ("SoD", "MLP", "LSTM")) + " |")
+        md.append("|---|" + "---|" * (3 * len(runs)))
+        for e in map(str, runs[0][1]["eps"]):
+            cells = []
+            for _, LH in runs:
+                N = LH["node"][lbl][e]
+                vals = [min(x["packets"] for x in N["persistence"].values()),
+                        N["mlp"]["piggyback"]["packets"], N["lstm"]["piggyback"]["packets"]]
+                best = min(vals)
+                cells += [f"**{100 * x:.1f}**" if x == best else f"{100 * x:.1f}" for x in vals]
+            md.append(f"| {float(e):.0%} | " + " | ".join(cells) + " |")
         md.append("")
 
 
@@ -184,22 +238,26 @@ def t_energy(E, md):
               f"(LSTM {1e3 * E['E_inf_event']['lstm']:.2f} mJ, MLP {1e3 * E['E_inf_event']['mlp']:.2f} mJ), "
               f"one MQTT message {1e3 * E['E_msg']:.0f} mJ ({E['wifi_source']}). Times measured on the chip, currents "
               "from datasheets.\n")
-    md.append("| ε | Scheme | Messages % | Inferences / h | Energy [mJ/h] | Saving vs periodic | Saving vs persistence DPS |")
+    md.append("| ε | Scheme | Messages % | Inferences / h | Energy [mJ/h] | Saving vs periodic | Saving vs SoD |")
     md.append("|---|---|---|---|---|---|---|")
     for e, rows in E["rows"].items():
         for k, x in rows.items():
+            k = " ".join(DNAME.get(w, w) for w in k.split())
             md.append(f"| {float(e):.0%} | {k} | {100 * x['messages']:.1f} | {x['inf_per_h']:.2f} | {x['mJ_per_h']:.1f} | "
                       f"{100 * x['saving_vs_periodic']:.1f} % | {100 * x['saving_vs_persistence']:.1f} % |")
     md.append("")
 
 
 def main():
-    LH, B = load("long_horizon.json"), load("esp32_bench.json")
+    B = load("esp32_bench.json")
     md = ["# Results tables (generated by make_tables.py)\n"]
-    if LH:
-        t_forecast(LH, md)
-        t_dps(LH, md)
-        t_node(LH, md)
+    runs = [(ds, LH) for ds, f in DATASETS if (LH := load(f))]
+    for ds, LH in runs:
+        md.append(f"## {ds}\n")
+        t_forecast(LH, md, ds)
+        t_dps(LH, md, ds)
+        t_node(LH, md, ds)
+    t_compare(runs, md)
     t_esp32(B, load("size.json"), load("comp.json"), md)
     t_energy(load("energy_reference.json"), md)
     p = OUT / "chapter_tables.md"

@@ -1,26 +1,30 @@
 # TODO – DP: ESP32 DPS, LSTM vs MLP
 
-Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
+Stav k 2026-11-26. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
 
-## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-25)
+## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-26)
 
 Návrh: `chapter/experimental_validation.md`, tabuľky: `make_tables.py` → `out/chapter_tables.md`.
 Ukotvené DPS, benchmark na ESP32-S3 (96/96 bitovo zhodných), Wi-Fi + MQTT z deep sleep a energia
 referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
 
-Ďalej (rozhodnuté, ešte neurobené):
-- [ ] V kapitole aj v tabuľkách premenovať „persistence“ na **send-on-delta (persistence DPS)**, sú identické.
-      Verdikt oproti send-on-delta formulovať ako hranicu: pri ε = 10 % LSTM vyhráva (uzol −42 % správ,
-      −30.8 % energie), pri ε = 5 % ešte vyhráva (−8.1 % energie), pri ε = 2 % je lepší send-on-delta (+9.6 %).
-- [ ] Pridať baseline **NLMS adaptívny filter** (Santini & Römer 2006) a **send-on-delta s lineárnou
-      extrapoláciou** do `long_horizon.py` (single var + uzol) a do `make_tables.py`.
-- [ ] Vo verdikte oproti lineárnemu AR-X uviesť poctivo: v predikcii nie je sieť jednoznačne lepšia
-      (AR-X lepší pri teplote a tlaku, MLP pri GHI, inak remíza); hlavný prínos je protokol (ukotvené DPS + piggyback).
+**Rozhodnutie 2026-11-26: porovnávame len s persistence a send-on-delta (SoD), nič viac.**
+AR-X, sezónna persistence a klimatológia sú z `long_horizon.py` aj `make_tables.py` odstránené,
+NLMS ani SoD s extrapoláciou sa nepridávajú.
+
+Ďalej:
+- [ ] **Prepísať text kapitoly bez AR-X** (sekcia baselines, tabuľky v texte, verdikt, sumárna tabuľka,
+      „margins are small“, „AR-X on the chip“). Čísla brať z novo vygenerovaného `out/chapter_tables.md`.
+- [ ] **Doplniť do kapitoly Jena Climate** ako overenie na druhom datasete (Tabuľka G: rovnaké hodinové
+      veličiny T, RH, p, vietor; uzly node3 a node4w).
+- [ ] Verdikt oproti SoD formulovať ako hranicu podľa ε (SOLETE: pri 10 % a 5 % vyhráva LSTM, pri 2 % SoD;
+      Jena: siete vyhrávajú pri T a RH aj pri 2 %, vietor ≈ SoD, LSTM slabé pri tlaku pri 5/10 %).
+      Čísla po prepočte skontrolovať (modely tlaku doma pretrénované, energia sa mení).
 - [ ] Formulácia „out of scope“: meranie na doske v kapitole je, mimo rozsahu je iba terénne nasadenie
       s reálnymi senzormi a meraním prúdu (energia = časy namerané na čipe × prúdy z datasheetov).
-- [ ] Na ESP32 je teraz benchmark firmvér; živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
-- [ ] Commitnúť nové skripty (`long_horizon.py`, `export_bench.py`, `bench_capture.py`, `make_tables.py`,
-      `energy_model.py`, `firmware/main/bench.cc`, `chapter/`); `sdkconfig.bench*` obsahujú heslo k Wi-Fi a sú v .gitignore.
+- [ ] Benchmark ESP32 a energia (`out/esp32_bench.json`, `out/energy_reference.json`, `size.json`) sú len
+      na pracovnom PC; po zmene `long_horizon.py` znova `energy_model.py --reference-only` a `make_tables.py`.
+- [ ] Na pracovnom ESP32 je benchmark firmvér; živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
 
 ## Hotovo
 
@@ -31,16 +35,15 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
 - [x] Rozhodnutie o prenose ide na senzore aj na serveri vo float64 cez rovnakú tabuľku `val[256]`
       (predtým `float` na ESP32 a float32 v Pythone kvôli NEP 50).
 
-## Pred pokračovaním doma (setup)
+## Domáci PC (setup hotový 2026-11-25)
 
-- [ ] `out/` nie je v gite (modely, výsledky seedov, `live.sqlite`). Buď skopírovať `out/clock/` z tohto PC,
-      alebo pretrénovať: `compare_models.py --seeds 0 1 2 3 4 --clock` (výsledky sa môžu mierne líšiť,
-      potom znova `export_firmware.py` a flash).
-- [ ] `firmware/sdkconfig` nie je v gite (je v ňom heslo k WiFi). Doma: `idf.py set-target esp32s3`,
-      `idf.py menuconfig` → „DPS sensor“: SSID, heslo, broker, ε = 10, rýchlosť 1000 ms/h (alebo 200 na test).
-- [ ] Broker: radšej lokálny Mosquitto (`mosquitto.conf`, firewall TCP 1883) ako `test.mosquitto.org`.
-- [ ] **Server spúšťať skôr ako ESP32**, inak zmešká správu `start` (import torch trvá pár sekúnd).
-- [ ] COM port bude doma iný (`idf.py -p COMx flash monitor`).
+- [x] Mosquitto 2.1.4 (služba na Manual, firewall TCP 1883 len LocalSubnet), `paho-mqtt` v `.venv`.
+- [x] ESP32-S3 na COM3, Wi-Fi + broker `mqtt://192.168.0.21:1883`, živý beh: 0 porušení ε, 69/69 CRC OK.
+- [x] Modely tlaku (`out/clock`, `out/noclock`) boli zastarané (tréning pred opravou v2 tlaku, rozsah 3.38
+      namiesto 64.55 mbar → 100 % tx). Pretrénované; ostatné veličiny a `clock_L48` overené.
+- Pozn.: `out/` nie je v gite, modely sa medzi PC líšia (iné TF, iný tréning) → aj počty tx.
+- Pozn.: ESP-IDF 6.1 cez EIM: po `Microsoft.v6.1.PowerShell_profile.ps1` treba znova nastaviť PATH
+  (profil ho prepíše, chýba `cmake`). **Server spúšťať skôr ako ESP32.**
 
 ## Výskum (to, čo posunie prácu na A)
 
@@ -50,10 +53,9 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
        - reziduálny výstup (predikcia zmeny oproti poslednej hodnote, persistence je potom „nulový model“),
        - scheduled sampling / tréning na trajektóriách DPS (vstupný buffer obsahuje predikcie podľa ε).
        Cieľ: poraziť persistence aj pri tlaku, vlhkosti a vetre.
-2. [ ] **Klasická DPS baseline: LMS / NLMS filter** (Santini & Römer, 2006) a AR(p). Oponent sa spýta,
-       či sa neurónka oplatí proti filtru s pár parametrami. Pridať do `compare_models.py` vedľa persistence.
-3. [ ] **Štatistika.** Párový test cez seedy (Wilcoxon, prípadne bootstrap cez hodiny) pre LSTM vs persistence
-       a LSTM vs MLP. Závery v texte formulovať podľa toho (dnes je rozdiel často v rámci rozptylu seedov).
+2. [–] ~~Klasická DPS baseline NLMS / AR(p)~~ – zrušené rozhodnutím 2026-11-26 (len persistence + SoD).
+3. [ ] **Štatistika.** `long_horizon.py` počíta block bootstrap sieť vs persistence a LSTM vs MLP;
+       závery v texte formulovať podľa CI (n = 5 seedov → Wilcoxon min. p = 0.0625, prípadne ≥ 6 seedov).
 4. [x] **Energetický model.** (hotovo z datasheetov: `energy_model.py`, sekcia v README; meranie prúdu INA219/PPK2 zostáva voliteľné) Menej prenosov ešte neznamená menšiu spotrebu. Energia inferencie
        (~11 ms × 5 modelov pri 240 MHz, namerané) proti energii jedného prenosu pri WiFi (vrátane
        pripojenia / modem sleep), BLE a LoRa. Ukázať, od akého tx % sa DPS oplatí. Ideálne zmerať prúd
@@ -70,13 +72,17 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
       viac staníc / sezón.
 - [ ] `out_L48_clock.log` (história 48 h) zatiaľ nie je spomenutý v README ani v texte. Doplniť alebo vyhodiť.
 
-## Druhý dataset: Jena Climate (rozpracované 2026-11-25)
-- [ ] Výsledky nie sú v gite (`out/` je ignorované). Doma treba spustiť znova (~1–2 h na 4 jadrách, bez GPU):
+## Druhý dataset: Jena Climate
+- [x] Natrénované doma 2026-11-26 (5 seedov, MLP + LSTM, GPU, ~29 min s paralelným TF):
       ```
       $env:DPS_DATASET="jena"
       .venv\Scripts\python compare_models.py --clock --seeds 0 1 2 3 4   # stiahne dataset do data/
       .venv\Scripts\python long_horizon.py                               # -> out/jena/long_horizon.json
       ```
-- [ ] Porovnať LSTM / MLP / SoD (persistence) / AR-X so SOLETE. Uzly: node5 = T, RH, p, vietor; node3 = T, RH, p.
-- Prvé čísla (teplota, seed 0, hourly DPS, test): LSTM int8 24.8 / 10.4 / 5.3 % správ pri ε = 2 / 5 / 10 %,
-  SoD 33.9 / 13.6 / 5.1 %. Na rozdiel od SOLETE tu LSTM vyhráva aj pri ε = 2 %, pri 10 % je to remíza.
+      Hodinové priemery 10 min dát (SOLETE 60 min sú tiež priemery), rovnaké veličiny T, RH, p, vietor
+      (bez GHI), rovnaké jednotky. TEST 10 520 h (SOLETE 1646 h).
+- [ ] Po dobehnutí `long_horizon.py` (SOLETE aj Jena, nová verzia bez AR-X) spustiť `make_tables.py`
+      a skontrolovať Tabuľku G.
+- Prvé čísla (ukotvené DPS, ε = 2 / 5 / 10 %, SoD vs LSTM): teplota 33.9 / 13.6 / 5.1 vs 20.8 / 7.4 / 1.9 %,
+  vlhkosť 62.3 / 37.0 / 20.1 vs 53.2 / 25.1 / 11.6 %, tlak 16.9 / 6.4 / 2.6 vs 15.6 / 13.5 / 9.9 %,
+  vietor 67.4 / 37.7 / 17.9 vs 69.2 / 38.7 / 16.4 %. Uzol T, RH, p, vietor pri 10 %: SoD 37.5 → LSTM 25.8 %.
