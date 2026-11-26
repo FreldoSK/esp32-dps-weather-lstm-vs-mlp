@@ -478,14 +478,18 @@ def main():
 
     dep = {v: per_var[v]["deployed_seed"] for v in args.vars}
     res = {"per_var": per_var, "eps": list(EPS), "L": L, "H": H, "seeds": seeds}
-    node_sets = {"node5": list(args.vars)}
-    if "ghi" not in args.vars and all(v in args.vars for v in ("temp", "hum", "pres")):
-        node_sets["node3"] = ["temp", "hum", "pres"]   # reference node without BH1750 (SHT40 + LPS22HB)
-    if all(v in args.vars for v in NODE4):
-        node_sets["node4"] = list(NODE4)
+    # node3 / node4w exist in every dataset (same variables -> datasets comparable); node4 = reference node with
+    # BH1750 (energy model), node5 = all five variables (SOLETE, NREL). Names follow the content, not the count.
+    node_sets = {}
+    for lbl, vs in (("node3", ["temp", "hum", "pres"]), ("node4w", ["temp", "hum", "pres", "wind"]),
+                    ("node4", list(NODE4)), ("node5", ["temp", "hum", "pres", "wind", "ghi"])):
+        if all(v in args.vars for v in vs):
+            node_sets[lbl] = vs
     node_jobs = [(lbl, vs) for lbl, vs in node_sets.items()]
-    with Pool(len(node_jobs)) as p:
-        outs = p.starmap(run_node, [({v: None for v in vs}, lbl, {v: dep[v] for v in vs}) for lbl, vs in node_jobs])
+    outs = []
+    if node_jobs:          # at most --jobs workers: 16 GB RAM is not enough for 4 node workers + other runs
+        with Pool(min(args.jobs, len(node_jobs))) as p:
+            outs = p.starmap(run_node, [({v: None for v in vs}, lbl, {v: dep[v] for v in vs}) for lbl, vs in node_jobs])
     res["node"] = {lbl: o for (lbl, _), o in zip(node_jobs, outs)}
     res["node_vars"] = node_sets
     p = cm.OUT / "long_horizon.json"
