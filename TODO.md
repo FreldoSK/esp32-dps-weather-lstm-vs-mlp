@@ -6,8 +6,11 @@ Stav k 2026-11-26. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
 
 Doma bežala nová verzia `long_horizon.py` (len persistence/SoD, uzly node3/node4w) pre SOLETE aj Jenu.
 Výsledky sú v gite v `results/` (priečinok `out/` je ignorovaný, modely v gite nie sú):
-- `results/solete_long_horizon.json`, `results/jena_long_horizon.json` (domáce modely; tlak pretrénovaný),
-- `results/chapter_tables.md` (výstup `make_tables.py` z nich).
+- `results/solete_long_horizon.json` (domáce modely; tlak pretrénovaný),
+- `results/chapter_tables.md` (výstup `make_tables.py`, **zatiaľ len SOLETE**).
+- **Jena: nová verzia `long_horizon.py` doma nedobehla pred odchodom.** Ak ju session doma dokončí,
+  pribudne `results/jena_long_horizon.json` (skontroluj `git pull`). Inak v práci Jenu prepočítať
+  (najprv `compare_models.py` s `DPS_DATASET=jena`, ak tam nie sú Jena modely; potom `long_horizon.py`, ~35 min).
 
 V práci:
 1. `git switch chapter-results-jena; git pull`
