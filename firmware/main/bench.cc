@@ -311,13 +311,22 @@ RTC_DATA_ATTR static int64_t rtc_t_sleep;
 RTC_DATA_ATTR static int32_t rtc_boot[kCyc], rtc_work[kCyc], rtc_ip[kCyc], rtc_conn[kCyc], rtc_pub[kCyc], rtc_reason[kCyc];
 static volatile int32_t s_reason = 0;  // last WIFI_EVENT_STA_DISCONNECTED reason
 RTC_DATA_ATTR static int8_t rtc_hist[4][DPS_L], rtc_plan[4][DPS_NOUT];
+RTC_DATA_ATTR static int32_t rtc_fast[kCyc];          // 1 = Wi-Fi cycle with fast reconnect
+// learned in a normal (DHCP) Wi-Fi cycle, reused by the fast cycles
+RTC_DATA_ATTR static bool rtc_have_ap = false;
+RTC_DATA_ATTR static esp_netif_ip_info_t rtc_ipinfo;
+RTC_DATA_ATTR static esp_netif_dns_info_t rtc_dns;
+RTC_DATA_ATTR static uint8_t rtc_bssid[6], rtc_chan;
 
 static EventGroupHandle_t s_ev;
 static constexpr EventBits_t B_IP = BIT0, B_CONN = BIT1, B_PUB = BIT2;
 
+static bool s_fast = false;
+
 static void on_event(void *, esp_event_base_t base, int32_t id, void *data) {
   if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED)
     s_reason = static_cast<wifi_event_sta_disconnected_t *>(data)->reason;
+  if (s_fast && base == WIFI_EVENT && id == WIFI_EVENT_STA_CONNECTED) xEventGroupSetBits(s_ev, B_IP);  // static IP
   if (base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED)) esp_wifi_connect();
   else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) xEventGroupSetBits(s_ev, B_IP);
 }
@@ -328,7 +337,9 @@ static void on_mqtt(void *, esp_event_base_t, int32_t id, void *) {
 }
 
 // One DPS message from deep sleep: -> times [us] from the start of Wi-Fi init to IP, MQTT CONNACK, PUBACK (-1 = timeout)
-static void wifi_message(int32_t &t_ip, int32_t &t_conn, int32_t &t_pub) {
+// fast: static IP + stored channel/BSSID + binary payload (needs a previous normal cycle, see DPS_BENCH_WIFI_FAST)
+static void wifi_message(int32_t &t_ip, int32_t &t_conn, int32_t &t_pub, bool fast) {
+  s_fast = fast = fast && rtc_have_ap;
   t_ip = t_conn = t_pub = -1;
   int64_t t0 = esp_timer_get_time();
   esp_err_t err = nvs_flash_init();
@@ -339,7 +350,12 @@ static void wifi_message(int32_t &t_ip, int32_t &t_conn, int32_t &t_pub) {
   s_ev = xEventGroupCreate();
   esp_netif_init();
   esp_event_loop_create_default();
-  esp_netif_create_default_wifi_sta();
+  esp_netif_t *sta = esp_netif_create_default_wifi_sta();
+  if (fast) {
+    esp_netif_dhcpc_stop(sta);
+    esp_netif_set_ip_info(sta, &rtc_ipinfo);
+    esp_netif_set_dns_info(sta, ESP_NETIF_DNS_MAIN, &rtc_dns);
+  }
   wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
   esp_wifi_init(&init);
   esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, nullptr);
@@ -347,11 +363,26 @@ static void wifi_message(int32_t &t_ip, int32_t &t_conn, int32_t &t_pub) {
   wifi_config_t cfg = {};
   strlcpy(reinterpret_cast<char *>(cfg.sta.ssid), CONFIG_DPS_WIFI_SSID, sizeof(cfg.sta.ssid));
   strlcpy(reinterpret_cast<char *>(cfg.sta.password), CONFIG_DPS_WIFI_PASSWORD, sizeof(cfg.sta.password));
+  if (fast) {
+    cfg.sta.channel = rtc_chan;
+    cfg.sta.bssid_set = true;
+    memcpy(cfg.sta.bssid, rtc_bssid, 6);
+    cfg.sta.scan_method = WIFI_FAST_SCAN;
+  }
   esp_wifi_set_mode(WIFI_MODE_STA);
   esp_wifi_set_config(WIFI_IF_STA, &cfg);
   esp_wifi_start();
   if (!(xEventGroupWaitBits(s_ev, B_IP, pdFALSE, pdTRUE, pdMS_TO_TICKS(20000)) & B_IP)) goto done;
   t_ip = esp_timer_get_time() - t0;
+  if (!fast) {  // remember the lease and the AP for the fast cycles
+    wifi_ap_record_t ap;
+    if (esp_netif_get_ip_info(sta, &rtc_ipinfo) == ESP_OK && esp_netif_get_dns_info(sta, ESP_NETIF_DNS_MAIN, &rtc_dns) == ESP_OK &&
+        esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
+      memcpy(rtc_bssid, ap.bssid, 6);
+      rtc_chan = ap.primary;
+      rtc_have_ap = true;
+    }
+  }
   {
     esp_mqtt_client_config_t mc = {};
     mc.broker.address.uri = CONFIG_DPS_BROKER_URI;
@@ -361,7 +392,12 @@ static void wifi_message(int32_t &t_ip, int32_t &t_conn, int32_t &t_pub) {
     esp_mqtt_client_start(cli);
     if (xEventGroupWaitBits(s_ev, B_CONN, pdFALSE, pdTRUE, pdMS_TO_TICKS(15000)) & B_CONN) {
       t_conn = esp_timer_get_time() - t0;
-      esp_mqtt_client_publish(cli, "dps/" CONFIG_DPS_NODE "/bench", "{\"t\":1,\"v\":[1,2,3,4]}", 0, 1, 0);
+      if (fast) {
+        static const char bin[5] = {0x0f, 1, 2, 3, 4};  // mask of the variables in the packet + 4 x int8 values
+        esp_mqtt_client_publish(cli, "d/b", bin, sizeof(bin), 1, 0);
+      } else {
+        esp_mqtt_client_publish(cli, "dps/" CONFIG_DPS_NODE "/bench", "{\"t\":1,\"v\":[1,2,3,4]}", 0, 1, 0);
+      }
       if (xEventGroupWaitBits(s_ev, B_PUB, pdFALSE, pdTRUE, pdMS_TO_TICKS(15000)) & B_PUB)
         t_pub = esp_timer_get_time() - t0;
     }
@@ -419,7 +455,14 @@ static void phase2_cycle() {
     }
     heap_caps_free(arena);
   } else {
-    wifi_message(rtc_ip[c], rtc_conn[c], rtc_pub[c]);
+    int w = c - kCycSilent - kCycReplan;  // index of the Wi-Fi cycle
+#if CONFIG_DPS_BENCH_WIFI_FAST
+    bool fast = w >= kCycWifi / 2;
+#else
+    bool fast = false;
+#endif
+    wifi_message(rtc_ip[c], rtc_conn[c], rtc_pub[c], fast);
+    rtc_fast[c] = s_fast;
     rtc_reason[c] = s_reason;
   }
   rtc_work[c] = static_cast<int32_t>(esp_timer_get_time() - t0);
@@ -440,6 +483,8 @@ static void phase2_cycle() {
     for (int i = 0; i < kCyc; i++) printf("%s%ld", i ? "," : "", (long)rtc_conn[i]);
     printf("],\"mqtt_puback_us\":[");
     for (int i = 0; i < kCyc; i++) printf("%s%ld", i ? "," : "", (long)rtc_pub[i]);
+    printf("],\"wifi_fast\":[");
+    for (int i = 0; i < kCyc; i++) printf("%s%ld", i ? "," : "", (long)rtc_fast[i]);
     printf("],\"wifi_disconnect_reason\":[");
     for (int i = 0; i < kCyc; i++) printf("%s%ld", i ? "," : "", (long)rtc_reason[i]);
     printf("],\"boot_cfg\":\"%s\"}\nBENCH {\"type\":\"done\"}\n",

@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 # generated models / per-seed results (regenerate with compare_models.py); only the summaries the chapter
-# tables are built from are tracked (top-level JSON / MD / logs in out/ and out/jena/)
+# tables are built from are tracked (top-level JSON / MD / logs in out/, out/jena/ and out/nrel/)
 out/*
 !out/*.json
 !out/*.md
@@ -11,6 +11,10 @@ out/*
 out/jena/*
 !out/jena/*.json
 !out/jena/*.log
+!out/nrel/
+out/nrel/*
+!out/nrel/*.json
+!out/nrel/*.log
 # obsolete logs (old PV-power experiment, superseded runs)
 out_run.log
 out_run_*.log
@@ -30,10 +34,14 @@ firmware/main/dps_data.cc
 firmware/.vscode/
 # benchmark build (copy of sdkconfig with CONFIG_DPS_BENCH=y, holds the WiFi password) and generated bench data
 firmware/sdkconfig.bench
+firmware/sdkconfig.bench*
 firmware/build_bench/
 firmware/main/dps_bench.h
 firmware/main/dps_bench.cc
 firmware/sdkconfig.bench2
 firmware/build_bench2/
+firmware/build_bench_lan/
+firmware/build_bench_lan.log
+firmware/flash_lan.log
 # logs of the Jena Climate runs (results live in out/jena/)
 out_jena_*.log

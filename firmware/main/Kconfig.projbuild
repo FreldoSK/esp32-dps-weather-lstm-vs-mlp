@@ -42,4 +42,13 @@ menu "DPS sensor"
         depends on DPS_BENCH_WIFI
         range 1 20
         default 5
+    config DPS_BENCH_WIFI_FAST
+        bool "Benchmark: second half of the Wi-Fi cycles with fast reconnect (static IP, stored channel/BSSID, 5 B payload)"
+        depends on DPS_BENCH_WIFI
+        default n
+        help
+            The first half of the Wi-Fi cycles connects as the DPS node does today (DHCP, full scan, JSON payload)
+            and stores the leased IP / gateway / netmask / DNS and the AP channel + BSSID in RTC memory. The second
+            half reuses them: DHCP client stopped, static IP, connect on the stored channel to the stored BSSID,
+            binary payload (1 B mask + 4 x int8) on a 3-character topic. Same router, same broker, same session.
 endmenu

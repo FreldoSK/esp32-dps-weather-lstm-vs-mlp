@@ -37,10 +37,12 @@ def main():
     ap.add_argument("--port", default="COM36")
     ap.add_argument("--timeout", type=float, default=3600, help="give up after this many seconds")
     ap.add_argument("--no-reset", action="store_true")
+    ap.add_argument("--out", default="esp32_bench", help="output name in out/ (.json + .log); use another name "
+                    "for extra measurements so the main benchmark is not overwritten")
     args = ap.parse_args()
 
     OUT.mkdir(exist_ok=True)
-    log = open(OUT / "esp32_bench.log", "w", encoding="utf-8")
+    log = open(OUT / f"{args.out}.log", "w", encoding="utf-8")
     recs, t0, s = [], time.time(), None
     reset = not args.no_reset
     while time.time() - t0 < args.timeout:
@@ -78,10 +80,10 @@ def main():
                   f"match={r['match']}", flush=True)
         else:
             print(line[i:], flush=True)
-        (OUT / "esp32_bench.json").write_text(json.dumps(recs, indent=1))
+        (OUT / f"{args.out}.json").write_text(json.dumps(recs, indent=1))
         if r["type"] == "done":
             break
-    print(f"{len(recs)} records -> {OUT / 'esp32_bench.json'}")
+    print(f"{len(recs)} records -> {OUT / (args.out + '.json')}")
 
 
 if __name__ == "__main__":
