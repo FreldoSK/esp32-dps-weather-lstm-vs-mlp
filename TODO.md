@@ -2,6 +2,24 @@
 
 Stav k 2026-11-26. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
 
+## Pokračovanie v práci (zapísané doma 2026-11-26)
+
+Doma bežala nová verzia `long_horizon.py` (len persistence/SoD, uzly node3/node4w) pre SOLETE aj Jenu.
+Výsledky sú v gite v `results/` (priečinok `out/` je ignorovaný, modely v gite nie sú):
+- `results/solete_long_horizon.json`, `results/jena_long_horizon.json` (domáce modely; tlak pretrénovaný),
+- `results/chapter_tables.md` (výstup `make_tables.py` z nich).
+
+V práci:
+1. `git switch chapter-results-jena; git pull`
+2. Tabuľky z domácich výsledkov: skopírovať `results/solete_long_horizon.json` → `out/long_horizon.json`
+   a `results/jena_long_horizon.json` → `out/jena/long_horizon.json`, potom `make_tables.py`
+   (pracovné PC má aj `esp32_bench.json` a energiu → tabuľky E a F budú kompletné).
+   Alternatíva s pracovnými modelmi SOLETE: `.venv\Scripts\python long_horizon.py` (~15 min, nová verzia kódu).
+3. Energia s novými číslami uzla: `energy_model.py --reference-only`, potom znova `make_tables.py`.
+4. Pokračovať bodmi kapitoly nižšie (prepis textu bez AR-X, Jena do kapitoly).
+Ak treba Jena modely aj v práci: `$env:DPS_DATASET="jena"; compare_models.py --clock --seeds 0 1 2 3 4`
+(~30 min s GPU; bez GPU dlhšie, `--jobs` paralelizuje TF časť).
+
 ## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-26)
 
 Návrh: `chapter/experimental_validation.md`, tabuľky: `make_tables.py` → `out/chapter_tables.md`.
