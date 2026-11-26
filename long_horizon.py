@@ -18,8 +18,8 @@ Node level (several variables on one node, one packet per hour):
 
 Everything here is bit-exact with TFLite Micro on the ESP32-S3: int8 LSTM and MLP run through tflm_int8.py
 with the same int8 buffer / lookup tables as dps_live.py (the hourly LSTM run reproduces the ESP32 tx counts).
-Baselines (float): persistence, seasonal persistence 24 h, climatology, linear AR-X (ridge, direct
-multi-output, same inputs as the networks, fitted on train, alpha chosen on val).
+Baseline: persistence only. As a DPS it is send-on-delta (SoD): the plan is the last sent value, so the
+sensor transmits when |y - last sent| > eps; no inference, hourly and anchored are identical.
 
   .venv\\Scripts\\python long_horizon.py              # all variables, 5 seeds, eps 2/5/10 %  -> out/long_horizon.json
   .venv\\Scripts\\python long_horizon.py --quick      # deployed seeds only
@@ -41,7 +41,7 @@ L, H = cm.L, cm.H
 SEEDS = (0, 1, 2, 3, 4)
 EPS = cm.EPS_LIST
 NN = ("lstm", "mlp")
-BASE = ("persistence", "seasonal24", "climatology", "linear")
+BASE = ("persistence",)                     # = send-on-delta (SoD) as a DPS
 MODEL_FILE = {"lstm": "lstm_native_integer_quant.tflite", "mlp": "mlp_tf/mlp_integer_quant.tflite"}
 NODE4 = ("temp", "hum", "pres", "ghi")      # reference node (SHT40, LPS22HB, BH1750): no anemometer
 _DATA = {}
@@ -105,43 +105,20 @@ class Int8Net:
 
 
 class Baseline:
-    """Float baseline. Buffer domain = z (float64)."""
+    """Persistence (float): the plan repeats the last buffer value; as a DPS this is send-on-delta.
+    Buffer domain = z (float64)."""
 
     def __init__(self, var, name):
+        assert name == "persistence", name
         d = self.d = data(var)
         self.name, self.macs = name, 0
         self.meas = d["z"].astype(np.float64)
-        if name == "linear":
-            n_tr, n_va = d["split"]
-            Xtr, Ytr, _ = cm.windows(d, 0, n_tr)
-            Xva, Yva, _ = cm.windows(d, n_tr, n_va)
-            A = lambda X: np.hstack([X.reshape(len(X), -1), np.ones((len(X), 1))]).astype(np.float64)
-            best = None
-            for a in (1e-3, 1e-2, 1e-1, 1, 10, 100):
-                R = a * np.eye(A(Xtr).shape[1])
-                R[-1, -1] = 0
-                W = np.linalg.solve(A(Xtr).T @ A(Xtr) + R, A(Xtr).T @ Ytr)
-                mse = float(((A(Xva) @ W - Yva) ** 2).mean())
-                best = min(best or (mse, a, W), (mse, a, W), key=lambda r: r[0])
-            self.alpha, self.W = best[1], best[2]
-            self.macs = self.W.size
 
     def new_buffer(self):
         return self.meas.copy()
 
     def zplan(self, buf, ts):
-        d = self.d
-        ts = np.asarray(ts)
-        if self.name == "persistence":
-            return np.repeat(np.stack([buf[t - 1] for t in ts])[:, None], H, 1)
-        if self.name == "seasonal24":
-            return np.stack([buf[t - 24:t] for t in ts])
-        if self.name == "climatology":
-            c = d["clim"]                         # plan entries past the end of the series are never used
-            return c[np.minimum(ts[:, None] + np.arange(H), len(c) - 1)]
-        F = d["F"]
-        X = np.stack([np.column_stack([buf[t - L:t], F[t - L:t, 1:]]).reshape(-1) for t in ts])
-        return np.hstack([X, np.ones((len(ts), 1))]) @ self.W
+        return np.repeat(np.stack([buf[t - 1] for t in np.asarray(ts)])[:, None], H, 1)
 
     def plan(self, buf, t):
         z = self.zplan(buf, [t])[0]
@@ -311,7 +288,7 @@ def run_node(names_by_var, label, seeds_by_var, split="test"):
     out = {}
     for e in EPS:
         out[str(e)] = {}
-        for model in ("persistence", "linear") + NN:
+        for model in BASE + NN:
             fs = [make(v, model, seeds_by_var[v][model] if model in NN else None) for v in vs]
             out[str(e)][model] = {}
             for mode in ("hourly", "independent", "piggyback"):
@@ -342,14 +319,18 @@ def main():
 
     dep = {v: per_var[v]["deployed_seed"] for v in args.vars}
     res = {"per_var": per_var, "eps": list(EPS), "L": L, "H": H, "seeds": seeds}
-    node_sets = {"node5": list(args.vars)}
-    if "ghi" not in args.vars and all(v in args.vars for v in ("temp", "hum", "pres")):
-        node_sets["node3"] = ["temp", "hum", "pres"]   # reference node without BH1750 (SHT40 + LPS22HB)
-    if all(v in args.vars for v in NODE4):
-        node_sets["node4"] = list(NODE4)
+    # node3 / node4w exist in both datasets (same variables -> SOLETE vs Jena comparable);
+    # node4 = reference node with BH1750 (energy model), node5 = all SOLETE variables
+    node_sets = {}
+    for lbl, vs in (("node3", ["temp", "hum", "pres"]), ("node4w", ["temp", "hum", "pres", "wind"]),
+                    ("node4", list(NODE4)), ("node5", ["temp", "hum", "pres", "wind", "ghi"])):
+        if all(v in args.vars for v in vs):
+            node_sets[lbl] = vs
     node_jobs = [(lbl, vs) for lbl, vs in node_sets.items()]
-    with Pool(len(node_jobs)) as p:
-        outs = p.starmap(run_node, [({v: None for v in vs}, lbl, {v: dep[v] for v in vs}) for lbl, vs in node_jobs])
+    outs = []
+    if node_jobs:
+        with Pool(len(node_jobs)) as p:
+            outs = p.starmap(run_node, [({v: None for v in vs}, lbl, {v: dep[v] for v in vs}) for lbl, vs in node_jobs])
     res["node"] = {lbl: o for (lbl, _), o in zip(node_jobs, outs)}
     res["node_vars"] = node_sets
     p = cm.OUT / "long_horizon.json"
