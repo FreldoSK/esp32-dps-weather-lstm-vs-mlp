@@ -1,0 +1,175 @@
+Sources:
+  Espressif, ESP32-S3 Series Datasheet v2.2 (2026-03-05), Sec. 5.6, Tables 5-7..5-10, 3.3 V, 25 C
+  Semtech, SX1261/2 Data Sheet DS.SX1261-2.W.APP Rev. 1.2 (June 2019), Tables 3-5, 3-6, Sec. 6.1.4
+
+=== Energy per event (V = 3.3 V) ===
+inference lstm   11.00 ms x 87.9 mA =  3.191 mJ  (measured on ESP32-S3)
+inference mlp     1.28 ms x 87.9 mA =  0.371 mJ  (ESTIMATE (scaled by MACs, not in firmware))
+LoRa SF7 time on air (4+13 B) = 51.5 ms
+LoRa SF12 time on air (4+13 B) = 1318.9 ms
+
+radio         E_tx mJ             range   break-even tx % vs periodic   min. tx drop vs persistence
+Wi-Fi          497.97      166.0..995.9                         99.4%          0.64 pp (0.32..1.92)
+BLE             19.72         7.1..55.8                         83.8%        16.18 pp (5.72..44.88)
+LoRa SF7        12.34        12.3..12.3                         74.2%       25.85 pp (25.85..25.85)
+LoRa SF12      204.46      204.5..204.5                         98.4%          1.56 pp (1.56..1.56)
+
+=== Per variable: energy per hour [mJ] = E_inf + tx * E_tx (TEST, int8, mean over seeds) ===
+    'best baseline' = lowest tx of persistence / seasonal24 / climatology per seed (no inference)
+
+TEMPERATURE[degC]  eps = 2%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       47.0+-0.0      233.86        9.26        5.80       96.02
+best baseline     47.0+-0.0      233.86        9.26        5.80       96.02
+mlp               63.8+-5.5      318.27       12.96        8.25      130.90
+lstm              55.0+-2.0      277.23       14.04        9.98      115.70
+periodic         100.0           497.97       19.72       12.34      204.46
+
+TEMPERATURE[degC]  eps = 5%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       22.2+-0.0      110.42        4.37        2.74       45.34
+best baseline     22.2+-0.0      110.42        4.37        2.74       45.34
+mlp               34.0+-7.9      169.55        7.07        4.56       69.83
+lstm              25.4+-4.0      129.83        8.21        6.33       55.19
+periodic         100.0           497.97       19.72       12.34      204.46
+
+TEMPERATURE[degC]  eps = 10%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       10.3+-0.0       51.43        2.04        1.27       21.12
+best baseline     10.3+-0.0       51.43        2.04        1.27       21.12
+mlp               14.3+-5.4       71.41        3.18        2.13       29.54
+lstm               9.4+-2.5       49.78        5.04        4.35       22.32
+periodic         100.0           497.97       19.72       12.34      204.46
+
+HUMIDITY[%]  eps = 2%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       59.2+-0.0      294.67       11.67        7.30      120.98
+best baseline     59.2+-0.0      294.67       11.67        7.30      120.98
+mlp               79.9+-2.2      398.14       16.12       10.23      163.69
+lstm              77.9+-2.9      391.16       18.56       12.81      162.48
+periodic         100.0           497.97       19.72       12.34      204.46
+
+HUMIDITY[%]  eps = 5%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       44.3+-0.0      220.55        8.73        5.47       90.55
+best baseline     44.3+-0.0      220.55        8.73        5.47       90.55
+mlp               54.6+-4.5      272.23       11.14        7.11      111.99
+lstm              51.2+-5.6      258.35       13.30        9.52      107.95
+periodic         100.0           497.97       19.72       12.34      204.46
+
+HUMIDITY[%]  eps = 10%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       28.0+-0.0      139.47        5.52        3.46       57.26
+best baseline     28.0+-0.0      139.47        5.52        3.46       57.26
+mlp               29.6+-6.4      147.95        6.22        4.03       60.96
+lstm              24.7+-4.7      126.26        8.06        6.24       53.72
+periodic         100.0           497.97       19.72       12.34      204.46
+
+Pressure[mbar]  eps = 2%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence        9.6+-0.0       47.80        1.89        1.18       19.63
+best baseline      9.6+-0.0       47.80        1.89        1.18       19.63
+mlp               47.9+-8.7      238.95        9.82        6.29       98.33
+lstm              30.1+-4.2      152.88        9.12        6.90       64.65
+periodic         100.0           497.97       19.72       12.34      204.46
+
+Pressure[mbar]  eps = 5%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence        3.2+-0.0       16.03        0.64        0.40        6.58
+best baseline      3.2+-0.0       16.03        0.64        0.40        6.58
+mlp               19.4+-4.6       97.12        4.20        2.77       40.09
+lstm              11.2+-2.1       58.74        5.39        4.57       26.00
+periodic         100.0           497.97       19.72       12.34      204.46
+
+Pressure[mbar]  eps = 10%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence        1.2+-0.0        6.05        0.24        0.15        2.48
+best baseline      1.2+-0.0        6.05        0.24        0.15        2.48
+mlp                8.3+-1.8       41.58        2.00        1.39       17.29
+lstm               4.8+-1.2       26.97        4.13        3.78       12.95
+periodic         100.0           497.97       19.72       12.34      204.46
+
+WIND_SPEED[m1s]  eps = 2%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       54.9+-0.0      273.19       10.82        6.77      112.17
+best baseline     54.9+-0.0      273.19       10.82        6.77      112.17
+mlp               68.8+-4.4      342.96       13.94        8.86      141.03
+lstm              63.5+-2.8      319.64       15.72       11.03      133.12
+periodic         100.0           497.97       19.72       12.34      204.46
+
+WIND_SPEED[m1s]  eps = 5%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       26.2+-0.0      130.39        5.16        3.23       53.54
+best baseline     26.2+-0.0      130.39        5.16        3.23       53.54
+mlp               38.5+-5.8      192.12        7.97        5.12       79.10
+lstm              31.5+-2.8      160.02        9.40        7.08       67.58
+periodic         100.0           497.97       19.72       12.34      204.46
+
+WIND_SPEED[m1s]  eps = 10%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       11.5+-0.0       57.18        2.26        1.42       23.48
+best baseline     11.5+-0.0       57.18        2.26        1.42       23.48
+mlp               15.2+-4.1       76.25        3.38        2.25       31.52
+lstm              11.3+-1.7       59.64        5.43        4.59       26.37
+periodic         100.0           497.97       19.72       12.34      204.46
+
+GHI[kW1m2]  eps = 2%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       61.7+-0.0      307.07       12.16        7.61      126.08
+best baseline     51.9+-0.0      258.67       10.24        6.41      106.20
+mlp               56.8+-3.1      283.12       11.57        7.38      116.46
+lstm              61.5+-5.6      309.23       15.31       10.78      128.85
+periodic         100.0           497.97       19.72       12.34      204.46
+
+GHI[kW1m2]  eps = 5%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       50.9+-0.0      253.52       10.04        6.28      104.09
+best baseline     39.7+-0.0      197.55        7.82        4.90       81.11
+mlp               33.3+-1.2      166.34        6.94        4.49       68.51
+lstm              35.7+-1.5      180.72       10.22        7.59       76.08
+periodic         100.0           497.97       19.72       12.34      204.46
+
+GHI[kW1m2]  eps = 10%
+scheme                 tx %       Wi-Fi         BLE    LoRa SF7   LoRa SF12
+persistence       36.0+-0.0      179.40        7.11        4.45       73.66
+best baseline     29.8+-0.0      148.54        5.88        3.68       60.99
+mlp               18.7+-0.8       93.37        4.05        2.68       38.55
+lstm              19.6+-0.6      100.73        7.05        5.61       43.24
+periodic         100.0           497.97       19.72       12.34      204.46
+
+=== LSTM int8 vs zero-inference baselines in energy (base assumptions) ===
+    '+' = LSTM uses less energy, '-' = baseline uses less; columns eps 2/5/10 %
+variable            vs                      Wi-Fi           BLE      LoRa SF7     LoRa SF12
+TEMPERATURE[degC]   persistence               --+           ---           ---           ---
+TEMPERATURE[degC]   best baseline             --+           ---           ---           ---
+HUMIDITY[%]         persistence               --+           ---           ---           --+
+HUMIDITY[%]         best baseline             --+           ---           ---           --+
+Pressure[mbar]      persistence               ---           ---           ---           ---
+Pressure[mbar]      best baseline             ---           ---           ---           ---
+WIND_SPEED[m1s]     persistence               ---           ---           ---           ---
+WIND_SPEED[m1s]     best baseline             ---           ---           ---           ---
+GHI[kW1m2]          persistence               -++           --+           ---           -++
+GHI[kW1m2]          best baseline             -++           ---           ---           -++
+
+=== Node with 5 variables (one packet per hour; replay of the TEST split, deployed int8 LSTM) ===
+    deep-sleep floor (ESP32-S3 only, 7 uA) = 83.2 mJ/h, not included below
+
+eps = 2%, 1646 h   hours with a packet: LSTM 98.1 %, persistence 93.9 %   (single variables LSTM: 56.8, 76.0, 26.7, 61.7, 56.4 %)
+scheme         packets %       Wi-Fi         BLE    LoRa SF7   LoRa SF12   [mJ/h]
+periodic          100.0       497.97       19.89       13.11      204.46
+persistence        93.9       467.72       18.58       11.60      192.03
+LSTM               98.1       504.55       35.38       28.10      216.56
+
+eps = 5%, 1646 h   hours with a packet: LSTM 79.8 %, persistence 79.8 %   (single variables LSTM: 24.1, 44.6, 8.5, 29.5, 33.4 %)
+scheme         packets %       Wi-Fi         BLE    LoRa SF7   LoRa SF12   [mJ/h]
+periodic          100.0       497.97       19.89       13.11      204.46
+persistence        79.8       397.53       15.77        9.85      163.22
+LSTM               79.8       413.18       31.71       25.80      179.05
+
+eps = 10%, 1646 h   hours with a packet: LSTM 44.5 %, persistence 61.1 %   (single variables LSTM: 8.3, 19.1, 3.0, 10.0, 18.8 %)
+scheme         packets %       Wi-Fi         BLE    LoRa SF7   LoRa SF12   [mJ/h]
+periodic          100.0       497.97       19.89       13.11      204.46
+persistence        61.1       304.05       12.05        7.54      124.83
+LSTM               44.5       237.71       24.74       21.45      107.00
+
+-> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\out\energy.json

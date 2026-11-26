@@ -70,13 +70,26 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
       viac staníc / sezón.
 - [ ] `out_L48_clock.log` (história 48 h) zatiaľ nie je spomenutý v README ani v texte. Doplniť alebo vyhodiť.
 
-## Druhý dataset: Jena Climate (rozpracované 2026-11-25)
-- [ ] Výsledky nie sú v gite (`out/` je ignorované). Doma treba spustiť znova (~1–2 h na 4 jadrách, bez GPU):
+## Druhý dataset: Jena Climate (hotové 2026-11-26)
+- [x] 5 seedov × 4 premenné + `long_horizon.py` (~1 h tréning + ~75 min long_horizon na 4 jadrách; test 10 520 h).
+      Súhrny sú v gite: `out/jena/long_horizon.json`, `out/jena/long_horizon.log`, `out/jena/summary_5seeds.log`.
       ```
       $env:DPS_DATASET="jena"
       .venv\Scripts\python compare_models.py --clock --seeds 0 1 2 3 4   # stiahne dataset do data/
       .venv\Scripts\python long_horizon.py                               # -> out/jena/long_horizon.json
+      .venv\Scripts\python make_tables.py                                # -> tabuľky A-J..D-J a G
       ```
-- [ ] Porovnať LSTM / MLP / SoD (persistence) / AR-X so SOLETE. Uzly: node5 = T, RH, p, vietor; node3 = T, RH, p.
-- Prvé čísla (teplota, seed 0, hourly DPS, test): LSTM int8 24.8 / 10.4 / 5.3 % správ pri ε = 2 / 5 / 10 %,
-  SoD 33.9 / 13.6 / 5.1 %. Na rozdiel od SOLETE tu LSTM vyhráva aj pri ε = 2 %, pri 10 % je to remíza.
+- [x] Porovnanie so SOLETE: `out/chapter_tables.md`, Tabuľka G. Zistenia (TEST, anchored DPS, ε = 2 / 5 / 10 %):
+  - Najlepší forecaster (VAL) sa zhoduje pri 3 zo 4 veličín: teplota LSTM, vietor LSTM, tlak AR-X na oboch;
+    vlhkosť AR-X (SOLETE) vs. LSTM (Jena).
+  - Anchored DPS opravuje hodinový DPS: teplota LSTM 26.9 / 11.6 / 5.9 % (hourly) -> 21.1 / 7.2 / 1.8 %,
+    persistence 33.9 / 13.6 / 5.1 %. Inferencie 1–17 za deň namiesto 24.
+  - AR-X je takmer rovnako dobrý ako LSTM v DPS (teplota 20.8 / 8.3 / 2.4, vlhkosť 53.4 / 26.0 / 12.5 vs. LSTM
+    21.1 / 7.2 / 1.8 a 53.6 / 25.5 / 11.6). Rámcovať ako protokol, nie „sieť porazí baseline“.
+  - Uzol node5 (T, RH, p, vietor) piggyback pri 10 %: AR-X 24.2, LSTM 24.8, MLP 24.3 vs. persistence 30.9 %
+    paketov. Medzi modelmi je to remíza, zisk dáva protokol.
+- [ ] Tlak na Jene, LSTM: anchored 16.6 / 12.8 / 9.7 % vs. persistence 16.9 / 6.4 / 2.6 % (MLP 17.2 / 5.5 / 2.2,
+      SOLETE LSTM 15.5 / 3.8 / 1.0). S rastúcim ε skoro neklesá -> pravdepodobne bias/drift LSTM pri pomalom
+      signáli. Preskúmať (bias plánu vs. horizont, rozptyl cez seedy 1.3–1.7) alebo v texte poctivo uviesť.
+- [ ] Názov uzla „node5“ znamená v SOLETE 5 premenných (s GHI), v Jene 4 (bez GHI). V texte ich pomenovať podľa
+      obsahu, nie podľa čísla.
