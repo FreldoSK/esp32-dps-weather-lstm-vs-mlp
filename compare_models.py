@@ -41,6 +41,8 @@ SOURCE = {"Pressure[mbar]": "v2"}   # default v3
 MISSING = {"Pressure[mbar]": (1000.0, 2000.0, 3000.0)}
 # max |value - centred 5 h median|; larger = 1 h spike (hour partly filled with a placeholder) -> NaN
 SPIKE = {"Pressure[mbar]": 3.0}
+# (value, min hours): a run of exactly this value lasting >= min hours is a stuck sensor -> NaN -> interpolated
+STUCK = {}
 BASELINES = ("persistence", "seasonal24")
 CLOCK = False
 MODELS = ("mlp", "lstm", "cnn_lstm")
@@ -53,6 +55,18 @@ JENA_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_cli
 # Jena column -> SOLETE column name (so dps_live.VARS / long_horizon work unchanged); rh in % -> fraction
 JENA_COLS = {"T (degC)": "TEMPERATURE[degC]", "rh (%)": "HUMIDITY[%]", "p (mbar)": "Pressure[mbar]",
              "wv (m/s)": "WIND_SPEED[m1s]"}
+# Third dataset: DPS_DATASET=nrel -> NREL (since 2025: National Laboratory of the Rockies) Solar Radiation
+# Research Laboratory, Baseline Measurement System (BMS), Golden, Colorado, 1829 m a.s.l., semi-arid; 1 min data
+# 2019-2022, here hourly means. Same five targets as SOLETE (incl. GHI), very different climate. MIDC data API,
+# one request per month (~64 MB), reduced to hourly right away and cached per month in data/nrel_bms/.
+NREL_API = "https://midcdmz.nlr.gov/apps/data_api.pl?site=BMS&begin={}&end={}"
+NREL_YEARS = range(2019, 2023)
+# SOLETE column -> BMS candidates (first present wins; instruments differ over the years)
+NREL_COLS = {"TEMPERATURE[degC]": ("Tower Dry Bulb Temp [deg C]", "Deck Dry Bulb Temp [deg C]"),
+             "HUMIDITY[%]": ("Tower RH [%]", "Deck RH [%]"),
+             "Pressure[mbar]": ("Station Pressure [mBar]",),
+             "WIND_SPEED[m1s]": ("Avg Wind Speed @ 33ft [m/s]", "Avg Wind Speed @ 22ft [m/s]"),   # 33 ft = 10 m
+             "GHI[kW1m2]": ("Global CMP22 (vent/cor) [W/m^2]", "Global PSP (vent/cor) [W/m^2]")}
 if DATASET == "jena":
     OUT = OUT / "jena"
     # station at ~155 m a.s.l. -> station pressure ~990 mbar; 1000.0 is a real value here (no placeholders)
@@ -61,8 +75,18 @@ if DATASET == "jena":
     TARGETS = list(VALID)
     MISSING, SPIKE = {}, {}
     MODELS = ("mlp", "lstm")      # CNN-LSTM is not part of the chapter
+elif DATASET == "nrel":
+    OUT = OUT / "nrel"
+    # station pressure at 1829 m ~ 820 mbar
+    VALID = {"TEMPERATURE[degC]": (-35, 40), "HUMIDITY[%]": (0.01, 1.0), "Pressure[mbar]": (780, 850),
+             "WIND_SPEED[m1s]": (0, 40), "GHI[kW1m2]": (0, 1.4)}
+    TARGETS = list(VALID)
+    MISSING, SPIKE = {}, {}
+    # cup anemometer iced up in snow storms: hourly mean exactly 0 m/s for up to 91 h (Oct 2019, Oct 2020)
+    STUCK = {"WIND_SPEED[m1s]": (0.0, 6)}
+    MODELS = ("mlp", "lstm")
 elif DATASET != "solete":
-    raise SystemExit(f"unknown DPS_DATASET={DATASET!r} (solete | jena)")
+    raise SystemExit(f"unknown DPS_DATASET={DATASET!r} (solete | jena | nrel)")
 CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
 
 
@@ -121,10 +145,62 @@ def fetch_jena():
     return path
 
 
+def _nrel_month(y, m):
+    """One month of BMS 1 min data -> hourly means of the NREL_COLS (SOLETE names, units as SOLETE)."""
+    import io
+    import calendar
+    path = DATA / "nrel_bms" / f"{y}{m:02d}.csv"
+    if path.exists():
+        return pd.read_csv(path, index_col=0, parse_dates=True)
+    url = NREL_API.format(f"{y}{m:02d}01", f"{y}{m:02d}{calendar.monthrange(y, m)[1]:02d}")
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                raw = r.read()
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(30)
+    df = pd.read_csv(io.BytesIO(raw))
+    # MST = local standard time (UTC-7, no DST) as HHMM; a 1 min value belongs to the minute ending at it
+    t = (pd.to_datetime(df["Year"].astype(str), format="%Y") + pd.to_timedelta(df["DOY"] - 1, "D") +
+         pd.to_timedelta(df["MST"] // 100, "h") + pd.to_timedelta(df["MST"] % 100, "min"))
+    out = pd.DataFrame(index=pd.DatetimeIndex(t))
+    for col, cands in NREL_COLS.items():
+        c = next((c for c in cands if c in df.columns), None)
+        out[col] = df[c].to_numpy(float) if c else np.nan
+    out["HUMIDITY[%]"] /= 100.0
+    out["GHI[kW1m2]"] = out["GHI[kW1m2]"].clip(lower=0) / 1000.0     # night offsets of the pyranometer -> 0
+    out = out[out.index.notna()].sort_index()
+    out = out[~out.index.duplicated()]
+    # hour h = stamps h:00 .. h:59, so every hour lies inside the requested month (no 1 min hours at the seams)
+    h = out.resample("1h", closed="left", label="left").mean()
+    h = h[(h.index.year == y) & (h.index.month == m)]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    h.to_csv(path)
+    print(f"  NREL BMS {y}-{m:02d}: {len(df)} rows, {int(h.notna().all(axis=1).sum())}/{len(h)} complete hours",
+          flush=True)
+    return h
+
+
+def fetch_nrel():
+    """Hourly CSV of NREL SRRL BMS for NREL_YEARS (columns renamed to the SOLETE names); built once."""
+    path = DATA / "nrel_bms_hourly.csv"
+    if not path.exists():
+        print(f"downloading NREL SRRL BMS {NREL_YEARS.start}-{NREL_YEARS.stop - 1} -> {path}", flush=True)
+        df = pd.concat([_nrel_month(y, m) for y in NREL_YEARS for m in range(1, 13)])
+        df.to_csv(path)
+    return path
+
+
 def data_path(col, data=None):
     """--data overrides the download (same file for every column)."""
     if data:
         return Path(data)
+    if DATASET == "nrel":
+        return fetch_nrel()
     return fetch_jena() if DATASET == "jena" else fetch(SOURCE.get(col, "v3"))
 
 
@@ -136,6 +212,11 @@ def load(path, col):
     if col in MISSING:   # hourly means: the hour before/after a placeholder run is a blend -> drop it too
         bad = s.isin(MISSING[col])
         s = s.mask(bad | bad.shift(1, fill_value=False) | bad.shift(-1, fill_value=False))
+    if col in STUCK:
+        v, n = STUCK[col]
+        eq = s == v
+        run = eq.groupby((~eq).cumsum()).transform("sum")
+        s = s.mask(eq & (run >= n))
     lo, hi = VALID.get(col, (-np.inf, np.inf))
     s = s.where((s >= lo) & (s <= hi))
     if col in SPIKE:

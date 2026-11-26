@@ -4,7 +4,7 @@
 
 int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. Δ = network − best baseline (block bootstrap, 168 h blocks, 95 % CI).
 
-| Target | Persistence | Seasonal (24 h) | Climatology | Linear AR-X | MLP (int8) | LSTM (int8) | best (VAL) | Δ best net vs best baseline [95 % CI] |
+| Target | Send-on-delta (persistence) | Seasonal (24 h) | Climatology | Linear AR-X | MLP (int8) | LSTM (int8) | best (VAL) | Δ best net vs best baseline [95 % CI] |
 |---|---|---|---|---|---|---|---|---|
 | Temperature [°C] | 3.329 | 2.146 | 2.964 | 1.775 | 2.016 ± 0.067 | 1.982 ± 0.035 | lstm | LSTM vs Linear AR-X: +0.207 [+0.125, +0.364] |
 | Humidity [–] | 0.144 | 0.094 | 0.087 | 0.074 | 0.074 ± 0.001 | 0.073 ± 0.001 | linear | LSTM vs Linear AR-X: -0.001 [-0.004, +0.002] |
@@ -34,41 +34,41 @@ int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. Δ
 
 ### Table C. Transmitted messages per variable (TEST replay, 1646 h, deployed int8 models)
 
-Messages in % of hours (reduction vs periodic sending = 100 % − value). Inferences per day in parentheses. Best baseline chosen on VAL (anchored = same protocol, no inference).
+Messages in % of hours (reduction vs periodic sending = 100 % − value). Inferences per day in parentheses. Best baseline chosen on VAL (anchored = same protocol, no inference). Re-based = anchored + re-basing of the silent hours after a transmission (long_horizon.rebase); its baseline is the best baseline with re-basing.
 
-**ε = 2% of the range**
+**ε level: 2% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 47.0 (Persistence) | 62.6 (24.0/d) | 62.1 (14.9/d) | 54.2 (24.0/d) | 54.4 (13.1/d) |
-| Humidity | 59.2 (Persistence) | 76.0 (24.0/d) | 76.1 (18.3/d) | 76.0 (24.0/d) | 74.2 (17.8/d) |
-| Pressure | 7.2 (Linear AR-X) | 57.2 (24.0/d) | 33.2 (8.2/d) | 26.7 (24.0/d) | 19.6 (4.9/d) |
-| Wind speed | 54.9 (Persistence) | 64.1 (24.0/d) | 65.8 (15.8/d) | 61.7 (24.0/d) | 63.2 (15.2/d) |
-| GHI | 51.9 (Seasonal (24 h)) | 54.6 (24.0/d) | 54.7 (13.1/d) | 56.4 (24.0/d) | 54.4 (13.1/d) |
+| Target | ε | best baseline anchored | best baseline re-based | MLP hourly | MLP anchored | MLP re-based | LSTM hourly | LSTM anchored | LSTM re-based |
+|---|---|---|---|---|---|---|---|---|---|
+| Temperature | 0.77 °C | 47.0 (Send-on-delta (persistence)) | 46.4 (Linear AR-X) | 62.6 (24.0/d) | 62.1 (14.9/d) | 60.4 (14.5/d) | 54.2 (24.0/d) | 54.4 (13.1/d) | 51.6 (12.4/d) |
+| Humidity | 1.4 % RH | 59.2 (Send-on-delta (persistence)) | 59.2 (Send-on-delta (persistence)) | 76.0 (24.0/d) | 76.1 (18.3/d) | 75.4 (18.1/d) | 76.0 (24.0/d) | 74.2 (17.8/d) | 73.9 (17.7/d) |
+| Pressure | 1.3 hPa | 7.2 (Linear AR-X) | 7.3 (Linear AR-X) | 57.2 (24.0/d) | 33.2 (8.2/d) | 28.1 (6.9/d) | 26.7 (24.0/d) | 19.6 (4.9/d) | 14.6 (3.7/d) |
+| Wind speed | 0.3 m/s | 54.9 (Send-on-delta (persistence)) | 54.9 (Send-on-delta (persistence)) | 64.1 (24.0/d) | 65.8 (15.8/d) | 65.7 (15.8/d) | 61.7 (24.0/d) | 63.2 (15.2/d) | 60.7 (14.6/d) |
+| GHI | 16 W/m² | 51.9 (Seasonal (24 h)) | 53.8 (Climatology) | 54.6 (24.0/d) | 54.7 (13.1/d) | 53.3 (12.8/d) | 56.4 (24.0/d) | 54.4 (13.1/d) | 54.9 (13.2/d) |
 
-**ε = 5% of the range**
+**ε level: 5% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 17.7 (Linear AR-X) | 29.2 (24.0/d) | 29.0 (7.1/d) | 24.1 (24.0/d) | 21.2 (5.2/d) |
-| Humidity | 44.3 (Persistence) | 49.1 (24.0/d) | 47.8 (11.5/d) | 44.6 (24.0/d) | 44.2 (10.6/d) |
-| Pressure | 3.2 (Persistence) | 24.1 (24.0/d) | 8.0 (2.5/d) | 8.5 (24.0/d) | 4.3 (1.7/d) |
-| Wind speed | 26.2 (Persistence) | 33.0 (24.0/d) | 31.6 (7.6/d) | 29.5 (24.0/d) | 30.3 (7.3/d) |
-| GHI | 36.9 (Linear AR-X) | 34.8 (24.0/d) | 32.3 (7.8/d) | 33.4 (24.0/d) | 33.0 (7.9/d) |
+| Target | ε | best baseline anchored | best baseline re-based | MLP hourly | MLP anchored | MLP re-based | LSTM hourly | LSTM anchored | LSTM re-based |
+|---|---|---|---|---|---|---|---|---|---|
+| Temperature | 1.9 °C | 17.7 (Linear AR-X) | 18.1 (Linear AR-X) | 29.2 (24.0/d) | 29.0 (7.1/d) | 28.6 (6.9/d) | 24.1 (24.0/d) | 21.2 (5.2/d) | 18.9 (4.6/d) |
+| Humidity | 3.5 % RH | 44.3 (Send-on-delta (persistence)) | 44.3 (Send-on-delta (persistence)) | 49.1 (24.0/d) | 47.8 (11.5/d) | 46.7 (11.2/d) | 44.6 (24.0/d) | 44.2 (10.6/d) | 43.3 (10.4/d) |
+| Pressure | 3.2 hPa | 3.2 (Send-on-delta (persistence)) | 2.7 (Linear AR-X) | 24.1 (24.0/d) | 8.0 (2.5/d) | 4.7 (1.7/d) | 8.5 (24.0/d) | 4.3 (1.7/d) | 3.0 (1.4/d) |
+| Wind speed | 0.75 m/s | 26.2 (Send-on-delta (persistence)) | 26.2 (Send-on-delta (persistence)) | 33.0 (24.0/d) | 31.6 (7.6/d) | 28.9 (6.9/d) | 29.5 (24.0/d) | 30.3 (7.3/d) | 27.7 (6.6/d) |
+| GHI | 39 W/m² | 36.9 (Linear AR-X) | 37.4 (Linear AR-X) | 34.8 (24.0/d) | 32.3 (7.8/d) | 33.0 (7.9/d) | 33.4 (24.0/d) | 33.0 (7.9/d) | 33.2 (8.0/d) |
 
-**ε = 10% of the range**
+**ε level: 10% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 7.2 (Linear AR-X) | 9.7 (24.0/d) | 9.8 (2.8/d) | 8.3 (24.0/d) | 7.8 (2.2/d) |
-| Humidity | 18.9 (Linear AR-X) | 21.4 (24.0/d) | 20.8 (5.1/d) | 19.1 (24.0/d) | 18.7 (4.5/d) |
-| Pressure | 1.2 (Persistence) | 10.9 (24.0/d) | 1.9 (1.3/d) | 3.0 (24.0/d) | 1.2 (1.1/d) |
-| Wind speed | 9.5 (Linear AR-X) | 11.7 (24.0/d) | 10.6 (2.9/d) | 10.0 (24.0/d) | 9.5 (2.6/d) |
-| GHI | 20.0 (Linear AR-X) | 19.6 (24.0/d) | 18.2 (4.4/d) | 18.8 (24.0/d) | 18.2 (4.4/d) |
+| Target | ε | best baseline anchored | best baseline re-based | MLP hourly | MLP anchored | MLP re-based | LSTM hourly | LSTM anchored | LSTM re-based |
+|---|---|---|---|---|---|---|---|---|---|
+| Temperature | 3.8 °C | 7.2 (Linear AR-X) | 8.3 (Linear AR-X) | 9.7 (24.0/d) | 9.8 (2.8/d) | 12.3 (3.4/d) | 8.3 (24.0/d) | 7.8 (2.2/d) | 7.7 (2.3/d) |
+| Humidity | 7 % RH | 18.9 (Linear AR-X) | 17.7 (Linear AR-X) | 21.4 (24.0/d) | 20.8 (5.1/d) | 18.3 (4.4/d) | 19.1 (24.0/d) | 18.7 (4.5/d) | 17.8 (4.3/d) |
+| Pressure | 6.5 hPa | 1.2 (Send-on-delta (persistence)) | 0.8 (Linear AR-X) | 10.9 (24.0/d) | 1.9 (1.3/d) | 1.4 (1.2/d) | 3.0 (24.0/d) | 1.2 (1.1/d) | 1.2 (1.1/d) |
+| Wind speed | 1.5 m/s | 9.5 (Linear AR-X) | 9.2 (Linear AR-X) | 11.7 (24.0/d) | 10.6 (2.9/d) | 9.2 (2.5/d) | 10.0 (24.0/d) | 9.5 (2.6/d) | 9.3 (2.5/d) |
+| GHI | 78 W/m² | 20.0 (Linear AR-X) | 20.7 (Linear AR-X) | 19.6 (24.0/d) | 18.2 (4.4/d) | 18.0 (4.4/d) | 18.8 (24.0/d) | 18.2 (4.4/d) | 19.3 (4.7/d) |
 
 Anchored DPS over all 5 seeds (mean ± std of messages %):
 
-| Target | MLP ε=2% | MLP ε=5% | MLP ε=10% | LSTM ε=2% | LSTM ε=5% | LSTM ε=10% |
+| Target | MLP ε 2% of range | MLP ε 5% of range | MLP ε 10% of range | LSTM ε 2% of range | LSTM ε 5% of range | LSTM ε 10% of range |
 |---|---|---|---|---|---|---|
 | Temperature | 61.7 ± 3.5 | 29.0 ± 3.8 | 9.9 ± 1.3 | 51.9 ± 1.4 | 20.5 ± 1.2 | 7.0 ± 0.5 |
 | Humidity | 78.7 ± 2.5 | 51.3 ± 3.0 | 23.5 ± 1.7 | 77.4 ± 3.1 | 51.0 ± 5.3 | 24.3 ± 4.3 |
@@ -76,81 +76,131 @@ Anchored DPS over all 5 seeds (mean ± std of messages %):
 | Wind speed | 69.1 ± 3.7 | 36.4 ± 4.4 | 11.9 ± 2.1 | 63.9 ± 1.7 | 30.8 ± 2.0 | 10.3 ± 1.3 |
 | GHI | 55.1 ± 2.3 | 32.6 ± 0.7 | 17.8 ± 0.4 | 57.6 ± 2.6 | 34.7 ± 1.3 | 19.2 ± 1.0 |
 
+Re-based DPS over all 5 seeds (mean ± std of messages %):
+
+| Target | MLP ε 2% of range | MLP ε 5% of range | MLP ε 10% of range | LSTM ε 2% of range | LSTM ε 5% of range | LSTM ε 10% of range |
+|---|---|---|---|---|---|---|
+| Temperature | 61.3 ± 3.9 | 26.0 ± 4.0 | 10.2 ± 1.6 | 50.2 ± 1.5 | 19.2 ± 1.0 | 8.2 ± 0.5 |
+| Humidity | 78.2 ± 2.4 | 50.9 ± 3.8 | 21.8 ± 2.7 | 76.8 ± 3.1 | 49.7 ± 5.1 | 21.9 ± 3.4 |
+| Pressure | 26.5 ± 4.4 | 4.6 ± 0.3 | 1.2 ± 0.1 | 13.5 ± 0.7 | 3.3 ± 0.4 | 1.1 ± 0.1 |
+| Wind speed | 68.2 ± 3.6 | 33.3 ± 3.7 | 10.4 ± 1.3 | 62.4 ± 2.0 | 28.0 ± 1.3 | 9.2 ± 0.7 |
+| GHI | 54.8 ± 3.1 | 32.7 ± 0.6 | 17.6 ± 0.4 | 57.6 ± 2.9 | 34.3 ± 0.8 | 18.7 ± 0.6 |
+
 ### Table D (node5). Node with 5 variables (Temperature, Humidity, Pressure, Wind speed, GHI), one message per hour
+
+ε per variable: 2% of range: Temperature 0.77 °C, Humidity 1.4 % RH, Pressure 1.3 hPa, Wind speed 0.3 m/s, GHI 16 W/m²; 5% of range: Temperature 1.9 °C, Humidity 3.5 % RH, Pressure 3.2 hPa, Wind speed 0.75 m/s, GHI 39 W/m²; 10% of range: Temperature 3.8 °C, Humidity 7 % RH, Pressure 6.5 hPa, Wind speed 1.5 m/s, GHI 78 W/m².
 
 | ε | Model | Mode | Messages % | Reduction vs periodic | Values / h | Inferences / h |
 |---|---|---|---|---|---|---|
-| 2% | persistence | independent | 93.9 | 6.1 % | 2.32 | 0.00 |
-| 2% | persistence | piggyback | 91.9 | 8.1 % | 4.60 | 0.00 |
-| 2% | linear | hourly | 97.0 | 3.0 % | 2.45 | 5.00 |
-| 2% | linear | independent | 96.2 | 3.8 % | 2.41 | 2.42 |
-| 2% | linear | piggyback | 95.5 | 4.5 % | 4.78 | 4.78 |
-| 2% | lstm | hourly | 98.4 | 1.6 % | 2.75 | 5.00 |
-| 2% | lstm | independent | 98.4 | 1.6 % | 2.66 | 2.67 |
-| 2% | lstm | piggyback | 98.0 | 2.0 % | 4.90 | 4.90 |
-| 2% | mlp | hourly | 99.4 | 0.6 % | 3.15 | 5.00 |
-| 2% | mlp | independent | 98.8 | 1.2 % | 2.92 | 2.93 |
-| 2% | mlp | piggyback | 99.0 | 1.0 % | 4.95 | 4.95 |
-| 5% | persistence | independent | 79.8 | 20.2 % | 1.47 | 0.00 |
-| 5% | persistence | piggyback | 75.5 | 24.5 % | 3.78 | 0.00 |
-| 5% | linear | hourly | 76.0 | 24.0 % | 1.29 | 5.00 |
-| 5% | linear | independent | 74.6 | 25.4 % | 1.27 | 1.30 |
-| 5% | linear | piggyback | 68.4 | 31.6 % | 3.42 | 3.42 |
-| 5% | lstm | hourly | 79.8 | 20.2 % | 1.40 | 5.00 |
-| 5% | lstm | independent | 78.0 | 22.0 % | 1.33 | 1.36 |
-| 5% | lstm | piggyback | 72.4 | 27.6 % | 3.62 | 3.62 |
-| 5% | mlp | hourly | 85.7 | 14.3 % | 1.70 | 5.00 |
-| 5% | mlp | independent | 81.5 | 18.5 % | 1.49 | 1.52 |
-| 5% | mlp | piggyback | 77.6 | 22.4 % | 3.88 | 3.88 |
-| 10% | persistence | independent | 61.1 | 38.9 % | 0.87 | 0.00 |
-| 10% | persistence | piggyback | 55.8 | 44.2 % | 2.79 | 0.00 |
-| 10% | linear | hourly | 45.4 | 54.6 % | 0.60 | 5.00 |
-| 10% | linear | independent | 47.3 | 52.7 % | 0.63 | 0.67 |
-| 10% | linear | piggyback | 37.2 | 62.8 % | 1.86 | 1.86 |
-| 10% | lstm | hourly | 44.5 | 55.5 % | 0.59 | 5.00 |
-| 10% | lstm | independent | 42.0 | 58.0 % | 0.55 | 0.62 |
-| 10% | lstm | piggyback | 37.4 | 62.6 % | 1.87 | 1.87 |
-| 10% | mlp | hourly | 52.0 | 48.0 % | 0.73 | 5.00 |
-| 10% | mlp | independent | 45.2 | 54.8 % | 0.61 | 0.68 |
-| 10% | mlp | piggyback | 39.2 | 60.8 % | 1.96 | 1.96 |
+| 2% of range | Send-on-delta (persistence) | independent | 93.9 | 6.1 % | 2.32 | 0.00 |
+| 2% of range | Send-on-delta (persistence) | piggyback | 91.9 | 8.1 % | 4.60 | 0.00 |
+| 2% of range | Linear AR-X | hourly | 97.0 | 3.0 % | 2.45 | 5.00 |
+| 2% of range | Linear AR-X | independent | 96.2 | 3.8 % | 2.41 | 2.42 |
+| 2% of range | Linear AR-X | piggyback | 95.5 | 4.5 % | 4.78 | 4.78 |
+| 2% of range | Linear AR-X | independent+rb | 97.0 | 3.0 % | 2.42 | 2.44 |
+| 2% of range | Linear AR-X | piggyback+rb | 95.6 | 4.4 % | 4.78 | 4.78 |
+| 2% of range | LSTM | hourly | 98.4 | 1.6 % | 2.75 | 5.00 |
+| 2% of range | LSTM | independent | 98.4 | 1.6 % | 2.66 | 2.67 |
+| 2% of range | LSTM | piggyback | 98.0 | 2.0 % | 4.90 | 4.90 |
+| 2% of range | LSTM | independent+rb | 97.4 | 2.6 % | 2.56 | 2.56 |
+| 2% of range | LSTM | piggyback+rb | 98.0 | 2.0 % | 4.90 | 4.90 |
+| 2% of range | MLP | hourly | 99.4 | 0.6 % | 3.15 | 5.00 |
+| 2% of range | MLP | independent | 98.8 | 1.2 % | 2.92 | 2.93 |
+| 2% of range | MLP | piggyback | 99.0 | 1.0 % | 4.95 | 4.95 |
+| 2% of range | MLP | independent+rb | 98.8 | 1.2 % | 2.83 | 2.84 |
+| 2% of range | MLP | piggyback+rb | 98.9 | 1.1 % | 4.95 | 4.95 |
+| 5% of range | Send-on-delta (persistence) | independent | 79.8 | 20.2 % | 1.47 | 0.00 |
+| 5% of range | Send-on-delta (persistence) | piggyback | 75.5 | 24.5 % | 3.78 | 0.00 |
+| 5% of range | Linear AR-X | hourly | 76.0 | 24.0 % | 1.29 | 5.00 |
+| 5% of range | Linear AR-X | independent | 74.6 | 25.4 % | 1.27 | 1.30 |
+| 5% of range | Linear AR-X | piggyback | 68.4 | 31.6 % | 3.42 | 3.42 |
+| 5% of range | Linear AR-X | independent+rb | 75.4 | 24.6 % | 1.24 | 1.27 |
+| 5% of range | Linear AR-X | piggyback+rb | 69.3 | 30.7 % | 3.46 | 3.46 |
+| 5% of range | LSTM | hourly | 79.8 | 20.2 % | 1.40 | 5.00 |
+| 5% of range | LSTM | independent | 78.0 | 22.0 % | 1.33 | 1.36 |
+| 5% of range | LSTM | piggyback | 72.4 | 27.6 % | 3.62 | 3.62 |
+| 5% of range | LSTM | independent+rb | 76.3 | 23.7 % | 1.26 | 1.29 |
+| 5% of range | LSTM | piggyback+rb | 72.1 | 27.9 % | 3.60 | 3.60 |
+| 5% of range | MLP | hourly | 85.7 | 14.3 % | 1.70 | 5.00 |
+| 5% of range | MLP | independent | 81.5 | 18.5 % | 1.49 | 1.52 |
+| 5% of range | MLP | piggyback | 77.6 | 22.4 % | 3.88 | 3.88 |
+| 5% of range | MLP | independent+rb | 79.7 | 20.3 % | 1.42 | 1.45 |
+| 5% of range | MLP | piggyback+rb | 77.1 | 22.9 % | 3.85 | 3.85 |
+| 10% of range | Send-on-delta (persistence) | independent | 61.1 | 38.9 % | 0.87 | 0.00 |
+| 10% of range | Send-on-delta (persistence) | piggyback | 55.8 | 44.2 % | 2.79 | 0.00 |
+| 10% of range | Linear AR-X | hourly | 45.4 | 54.6 % | 0.60 | 5.00 |
+| 10% of range | Linear AR-X | independent | 47.3 | 52.7 % | 0.63 | 0.67 |
+| 10% of range | Linear AR-X | piggyback | 37.2 | 62.8 % | 1.86 | 1.86 |
+| 10% of range | Linear AR-X | independent+rb | 44.5 | 55.5 % | 0.57 | 0.64 |
+| 10% of range | Linear AR-X | piggyback+rb | 36.9 | 63.1 % | 1.85 | 1.85 |
+| 10% of range | LSTM | hourly | 44.5 | 55.5 % | 0.59 | 5.00 |
+| 10% of range | LSTM | independent | 42.0 | 58.0 % | 0.55 | 0.62 |
+| 10% of range | LSTM | piggyback | 37.4 | 62.6 % | 1.87 | 1.87 |
+| 10% of range | LSTM | independent+rb | 42.5 | 57.5 % | 0.55 | 0.62 |
+| 10% of range | LSTM | piggyback+rb | 35.8 | 64.2 % | 1.79 | 1.79 |
+| 10% of range | MLP | hourly | 52.0 | 48.0 % | 0.73 | 5.00 |
+| 10% of range | MLP | independent | 45.2 | 54.8 % | 0.61 | 0.68 |
+| 10% of range | MLP | piggyback | 39.2 | 60.8 % | 1.96 | 1.96 |
+| 10% of range | MLP | independent+rb | 44.9 | 55.1 % | 0.59 | 0.66 |
+| 10% of range | MLP | piggyback+rb | 37.8 | 62.2 % | 1.89 | 1.89 |
 
 ### Table D (node4). Node with 4 variables (Temperature, Humidity, Pressure, GHI), one message per hour
 
+ε per variable: 2% of range: Temperature 0.77 °C, Humidity 1.4 % RH, Pressure 1.3 hPa, GHI 16 W/m²; 5% of range: Temperature 1.9 °C, Humidity 3.5 % RH, Pressure 3.2 hPa, GHI 39 W/m²; 10% of range: Temperature 3.8 °C, Humidity 7 % RH, Pressure 6.5 hPa, GHI 78 W/m².
+
 | ε | Model | Mode | Messages % | Reduction vs periodic | Values / h | Inferences / h |
 |---|---|---|---|---|---|---|
-| 2% | persistence | independent | 87.2 | 12.8 % | 1.77 | 0.00 |
-| 2% | persistence | piggyback | 85.7 | 14.3 % | 3.43 | 0.00 |
-| 2% | linear | hourly | 94.2 | 5.8 % | 1.88 | 4.00 |
-| 2% | linear | independent | 93.1 | 6.9 % | 1.83 | 1.84 |
-| 2% | linear | piggyback | 92.1 | 7.9 % | 3.68 | 3.68 |
-| 2% | lstm | hourly | 96.7 | 3.3 % | 2.13 | 4.00 |
-| 2% | lstm | independent | 95.8 | 4.2 % | 2.03 | 2.03 |
-| 2% | lstm | piggyback | 95.0 | 5.0 % | 3.80 | 3.80 |
-| 2% | mlp | hourly | 98.4 | 1.6 % | 2.50 | 4.00 |
-| 2% | mlp | independent | 97.3 | 2.7 % | 2.26 | 2.27 |
-| 2% | mlp | piggyback | 97.1 | 2.9 % | 3.89 | 3.89 |
-| 5% | persistence | independent | 75.5 | 24.5 % | 1.21 | 0.00 |
-| 5% | persistence | piggyback | 71.9 | 28.1 % | 2.87 | 0.00 |
-| 5% | linear | hourly | 69.3 | 30.7 % | 1.03 | 4.00 |
-| 5% | linear | independent | 67.4 | 32.6 % | 1.01 | 1.03 |
-| 5% | linear | piggyback | 62.6 | 37.4 % | 2.51 | 2.51 |
-| 5% | lstm | hourly | 72.5 | 27.5 % | 1.11 | 4.00 |
-| 5% | lstm | independent | 70.2 | 29.8 % | 1.03 | 1.06 |
-| 5% | lstm | piggyback | 66.3 | 33.7 % | 2.65 | 2.65 |
-| 5% | mlp | hourly | 80.5 | 19.5 % | 1.37 | 4.00 |
-| 5% | mlp | independent | 75.4 | 24.6 % | 1.17 | 1.20 |
-| 5% | mlp | piggyback | 71.7 | 28.3 % | 2.87 | 2.87 |
-| 10% | persistence | independent | 57.3 | 42.7 % | 0.76 | 0.00 |
-| 10% | persistence | piggyback | 54.3 | 45.7 % | 2.17 | 0.00 |
-| 10% | linear | hourly | 40.4 | 59.6 % | 0.50 | 4.00 |
-| 10% | linear | independent | 43.0 | 57.0 % | 0.53 | 0.57 |
-| 10% | linear | piggyback | 33.9 | 66.1 % | 1.36 | 1.36 |
-| 10% | lstm | hourly | 39.4 | 60.6 % | 0.49 | 4.00 |
-| 10% | lstm | independent | 37.1 | 62.9 % | 0.46 | 0.51 |
-| 10% | lstm | piggyback | 33.5 | 66.5 % | 1.34 | 1.34 |
-| 10% | mlp | hourly | 46.5 | 53.5 % | 0.62 | 4.00 |
-| 10% | mlp | independent | 39.7 | 60.3 % | 0.51 | 0.56 |
-| 10% | mlp | piggyback | 34.8 | 65.2 % | 1.39 | 1.39 |
+| 2% of range | Send-on-delta (persistence) | independent | 87.2 | 12.8 % | 1.77 | 0.00 |
+| 2% of range | Send-on-delta (persistence) | piggyback | 85.7 | 14.3 % | 3.43 | 0.00 |
+| 2% of range | Linear AR-X | hourly | 94.2 | 5.8 % | 1.88 | 4.00 |
+| 2% of range | Linear AR-X | independent | 93.1 | 6.9 % | 1.83 | 1.84 |
+| 2% of range | Linear AR-X | piggyback | 92.1 | 7.9 % | 3.68 | 3.68 |
+| 2% of range | Linear AR-X | independent+rb | 94.2 | 5.8 % | 1.86 | 1.87 |
+| 2% of range | Linear AR-X | piggyback+rb | 92.2 | 7.8 % | 3.69 | 3.69 |
+| 2% of range | LSTM | hourly | 96.7 | 3.3 % | 2.13 | 4.00 |
+| 2% of range | LSTM | independent | 95.8 | 4.2 % | 2.03 | 2.03 |
+| 2% of range | LSTM | piggyback | 95.0 | 5.0 % | 3.80 | 3.80 |
+| 2% of range | LSTM | independent+rb | 95.0 | 5.0 % | 1.95 | 1.96 |
+| 2% of range | LSTM | piggyback+rb | 94.8 | 5.2 % | 3.79 | 3.79 |
+| 2% of range | MLP | hourly | 98.4 | 1.6 % | 2.50 | 4.00 |
+| 2% of range | MLP | independent | 97.3 | 2.7 % | 2.26 | 2.27 |
+| 2% of range | MLP | piggyback | 97.1 | 2.9 % | 3.89 | 3.89 |
+| 2% of range | MLP | independent+rb | 96.3 | 3.7 % | 2.17 | 2.18 |
+| 2% of range | MLP | piggyback+rb | 97.1 | 2.9 % | 3.89 | 3.89 |
+| 5% of range | Send-on-delta (persistence) | independent | 75.5 | 24.5 % | 1.21 | 0.00 |
+| 5% of range | Send-on-delta (persistence) | piggyback | 71.9 | 28.1 % | 2.87 | 0.00 |
+| 5% of range | Linear AR-X | hourly | 69.3 | 30.7 % | 1.03 | 4.00 |
+| 5% of range | Linear AR-X | independent | 67.4 | 32.6 % | 1.01 | 1.03 |
+| 5% of range | Linear AR-X | piggyback | 62.6 | 37.4 % | 2.51 | 2.51 |
+| 5% of range | Linear AR-X | independent+rb | 68.7 | 31.3 % | 0.99 | 1.02 |
+| 5% of range | Linear AR-X | piggyback+rb | 63.5 | 36.5 % | 2.54 | 2.54 |
+| 5% of range | LSTM | hourly | 72.5 | 27.5 % | 1.11 | 4.00 |
+| 5% of range | LSTM | independent | 70.2 | 29.8 % | 1.03 | 1.06 |
+| 5% of range | LSTM | piggyback | 66.3 | 33.7 % | 2.65 | 2.65 |
+| 5% of range | LSTM | independent+rb | 68.7 | 31.3 % | 0.98 | 1.02 |
+| 5% of range | LSTM | piggyback+rb | 65.4 | 34.6 % | 2.61 | 2.61 |
+| 5% of range | MLP | hourly | 80.5 | 19.5 % | 1.37 | 4.00 |
+| 5% of range | MLP | independent | 75.4 | 24.6 % | 1.17 | 1.20 |
+| 5% of range | MLP | piggyback | 71.7 | 28.3 % | 2.87 | 2.87 |
+| 5% of range | MLP | independent+rb | 73.2 | 26.8 % | 1.13 | 1.16 |
+| 5% of range | MLP | piggyback+rb | 70.6 | 29.4 % | 2.82 | 2.82 |
+| 10% of range | Send-on-delta (persistence) | independent | 57.3 | 42.7 % | 0.76 | 0.00 |
+| 10% of range | Send-on-delta (persistence) | piggyback | 54.3 | 45.7 % | 2.17 | 0.00 |
+| 10% of range | Linear AR-X | hourly | 40.4 | 59.6 % | 0.50 | 4.00 |
+| 10% of range | Linear AR-X | independent | 43.0 | 57.0 % | 0.53 | 0.57 |
+| 10% of range | Linear AR-X | piggyback | 33.9 | 66.1 % | 1.36 | 1.36 |
+| 10% of range | Linear AR-X | independent+rb | 39.7 | 60.3 % | 0.48 | 0.53 |
+| 10% of range | Linear AR-X | piggyback+rb | 34.2 | 65.8 % | 1.37 | 1.37 |
+| 10% of range | LSTM | hourly | 39.4 | 60.6 % | 0.49 | 4.00 |
+| 10% of range | LSTM | independent | 37.1 | 62.9 % | 0.46 | 0.51 |
+| 10% of range | LSTM | piggyback | 33.5 | 66.5 % | 1.34 | 1.34 |
+| 10% of range | LSTM | independent+rb | 37.8 | 62.2 % | 0.46 | 0.52 |
+| 10% of range | LSTM | piggyback+rb | 33.2 | 66.8 % | 1.33 | 1.33 |
+| 10% of range | MLP | hourly | 46.5 | 53.5 % | 0.62 | 4.00 |
+| 10% of range | MLP | independent | 39.7 | 60.3 % | 0.51 | 0.56 |
+| 10% of range | MLP | piggyback | 34.8 | 65.2 % | 1.39 | 1.39 |
+| 10% of range | MLP | independent+rb | 40.3 | 59.7 % | 0.50 | 0.56 |
+| 10% of range | MLP | piggyback+rb | 35.1 | 64.9 % | 1.40 | 1.40 |
 
 ### Table E. ESP32-S3 measurements (240 MHz, ESP-NN, TFLite Micro)
 
@@ -182,7 +232,9 @@ Firmware of the DPS node (`idf.py size`): flash code 688.5 kB, flash data 315.0 
 
 Per hour: deep-sleep floor 96.1 mJ, wake-up 7.67 mJ, measurement 0.108 mJ, inference event per variable (LSTM 3.54 mJ, MLP 0.63 mJ), one MQTT message 594 mJ (measured on the ESP32-S3: 1790 ms (median) from Wi-Fi init to MQTT PUBACK). Times measured on the chip, currents from datasheets.
 
-| ε | Scheme | Messages % | Inferences / h | Energy [mJ/h] | Saving vs periodic | Saving vs persistence DPS |
+ε per variable: 2% of range: Temperature 0.77 °C, Humidity 1.4 % RH, Pressure 1.3 hPa, GHI 16 W/m²; 5% of range: Temperature 1.9 °C, Humidity 3.5 % RH, Pressure 3.2 hPa, GHI 39 W/m²; 10% of range: Temperature 3.8 °C, Humidity 7 % RH, Pressure 6.5 hPa, GHI 78 W/m².
+
+| ε | Scheme | Messages % | Inferences / h | Energy [mJ/h] | Saving vs periodic | Saving vs send-on-delta |
 |---|---|---|---|---|---|---|
 | 2% | periodic | 100.0 | 0.00 | 698.3 | 0.0 % | -12.2 % |
 | 2% | persistence independent | 87.2 | 0.00 | 622.1 | 10.9 % | 0.0 % |
@@ -227,7 +279,7 @@ Per hour: deep-sleep floor 96.1 mJ, wake-up 7.67 mJ, measurement 0.108 mJ, infer
 
 int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. Δ = network − best baseline (block bootstrap, 168 h blocks, 95 % CI).
 
-| Target | Persistence | Seasonal (24 h) | Climatology | Linear AR-X | MLP (int8) | LSTM (int8) | best (VAL) | Δ best net vs best baseline [95 % CI] |
+| Target | Send-on-delta (persistence) | Seasonal (24 h) | Climatology | Linear AR-X | MLP (int8) | LSTM (int8) | best (VAL) | Δ best net vs best baseline [95 % CI] |
 |---|---|---|---|---|---|---|---|---|
 | Temperature [°C] | 3.118 | 2.481 | 3.590 | 1.873 | 1.834 ± 0.012 | 1.795 ± 0.004 | lstm | LSTM vs Linear AR-X: -0.078 [-0.119, -0.035] |
 | Humidity [–] | 0.124 | 0.097 | 0.091 | 0.071 | 0.071 ± 0.001 | 0.070 ± 0.000 | lstm | LSTM vs Linear AR-X: -0.001 [-0.002, -0.001] |
@@ -255,36 +307,36 @@ int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. Δ
 
 Messages in % of hours (reduction vs periodic sending = 100 % − value). Inferences per day in parentheses. Best baseline chosen on VAL (anchored = same protocol, no inference).
 
-**ε = 2% of the range**
+**ε level: 2% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 20.8 (Linear AR-X) | 30.3 (24.0/d) | 23.5 (5.7/d) | 24.2 (24.0/d) | 20.9 (5.0/d) |
-| Humidity | 53.4 (Linear AR-X) | 61.4 (24.0/d) | 59.9 (14.4/d) | 53.3 (24.0/d) | 52.7 (12.7/d) |
-| Pressure | 11.0 (Linear AR-X) | 30.5 (24.0/d) | 15.8 (3.9/d) | 22.2 (24.0/d) | 16.5 (4.0/d) |
-| Wind speed | 67.4 (Persistence) | 70.5 (24.0/d) | 71.1 (17.1/d) | 68.3 (24.0/d) | 68.8 (16.5/d) |
+| Target | ε | best baseline anchored | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
+|---|---|---|---|---|---|---|
+| Temperature | 1 °C | 20.8 (Linear AR-X) | 30.3 (24.0/d) | 23.5 (5.7/d) | 24.2 (24.0/d) | 20.9 (5.0/d) |
+| Humidity | 1.4 % RH | 53.4 (Linear AR-X) | 61.4 (24.0/d) | 59.9 (14.4/d) | 53.3 (24.0/d) | 52.7 (12.7/d) |
+| Pressure | 1.1 hPa | 11.0 (Linear AR-X) | 30.5 (24.0/d) | 15.8 (3.9/d) | 22.2 (24.0/d) | 16.5 (4.0/d) |
+| Wind speed | 0.2 m/s | 67.4 (Send-on-delta (persistence)) | 70.5 (24.0/d) | 71.1 (17.1/d) | 68.3 (24.0/d) | 68.8 (16.5/d) |
 
-**ε = 5% of the range**
+**ε level: 5% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 8.3 (Linear AR-X) | 10.6 (24.0/d) | 6.5 (1.9/d) | 10.2 (24.0/d) | 7.2 (2.0/d) |
-| Humidity | 26.0 (Linear AR-X) | 30.9 (24.0/d) | 28.7 (6.9/d) | 25.7 (24.0/d) | 25.4 (6.1/d) |
-| Pressure | 6.4 (Persistence) | 13.5 (24.0/d) | 5.2 (1.7/d) | 14.5 (24.0/d) | 11.1 (2.9/d) |
-| Wind speed | 37.7 (Persistence) | 39.0 (24.0/d) | 40.0 (9.6/d) | 37.1 (24.0/d) | 38.4 (9.2/d) |
+| Target | ε | best baseline anchored | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
+|---|---|---|---|---|---|---|
+| Temperature | 2.5 °C | 8.3 (Linear AR-X) | 10.6 (24.0/d) | 6.5 (1.9/d) | 10.2 (24.0/d) | 7.2 (2.0/d) |
+| Humidity | 3.6 % RH | 26.0 (Linear AR-X) | 30.9 (24.0/d) | 28.7 (6.9/d) | 25.7 (24.0/d) | 25.4 (6.1/d) |
+| Pressure | 2.8 hPa | 6.4 (Send-on-delta (persistence)) | 13.5 (24.0/d) | 5.2 (1.7/d) | 14.5 (24.0/d) | 11.1 (2.9/d) |
+| Wind speed | 0.49 m/s | 37.7 (Send-on-delta (persistence)) | 39.0 (24.0/d) | 40.0 (9.6/d) | 37.1 (24.0/d) | 38.4 (9.2/d) |
 
-**ε = 10% of the range**
+**ε level: 10% of range**
 
-| Target | best baseline | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
-|---|---|---|---|---|---|
-| Temperature | 2.4 (Linear AR-X) | 4.2 (24.0/d) | 1.7 (1.2/d) | 5.2 (24.0/d) | 1.8 (1.2/d) |
-| Humidity | 12.5 (Linear AR-X) | 13.4 (24.0/d) | 12.1 (3.0/d) | 12.1 (24.0/d) | 11.7 (2.9/d) |
-| Pressure | 2.6 (Persistence) | 7.6 (24.0/d) | 2.1 (1.2/d) | 12.2 (24.0/d) | 8.3 (2.5/d) |
-| Wind speed | 16.8 (Linear AR-X) | 16.7 (24.0/d) | 17.4 (4.3/d) | 15.3 (24.0/d) | 16.6 (4.1/d) |
+| Target | ε | best baseline anchored | MLP hourly | MLP anchored | LSTM hourly | LSTM anchored |
+|---|---|---|---|---|---|---|
+| Temperature | 5.1 °C | 2.4 (Linear AR-X) | 4.2 (24.0/d) | 1.7 (1.2/d) | 5.2 (24.0/d) | 1.8 (1.2/d) |
+| Humidity | 7.2 % RH | 12.5 (Linear AR-X) | 13.4 (24.0/d) | 12.1 (3.0/d) | 12.1 (24.0/d) | 11.7 (2.9/d) |
+| Pressure | 5.5 hPa | 2.6 (Send-on-delta (persistence)) | 7.6 (24.0/d) | 2.1 (1.2/d) | 12.2 (24.0/d) | 8.3 (2.5/d) |
+| Wind speed | 0.98 m/s | 16.8 (Linear AR-X) | 16.7 (24.0/d) | 17.4 (4.3/d) | 15.3 (24.0/d) | 16.6 (4.1/d) |
 
 Anchored DPS over all 5 seeds (mean ± std of messages %):
 
-| Target | MLP ε=2% | MLP ε=5% | MLP ε=10% | LSTM ε=2% | LSTM ε=5% | LSTM ε=10% |
+| Target | MLP ε 2% of range | MLP ε 5% of range | MLP ε 10% of range | LSTM ε 2% of range | LSTM ε 5% of range | LSTM ε 10% of range |
 |---|---|---|---|---|---|---|
 | Temperature | 25.7 ± 1.5 | 6.7 ± 0.2 | 1.7 ± 0.1 | 21.1 ± 0.4 | 7.2 ± 0.2 | 1.8 ± 0.1 |
 | Humidity | 61.8 ± 1.8 | 30.2 ± 1.5 | 12.3 ± 0.4 | 53.6 ± 0.7 | 25.5 ± 0.3 | 11.6 ± 0.1 |
@@ -293,91 +345,113 @@ Anchored DPS over all 5 seeds (mean ± std of messages %):
 
 ### Table D-J (node5). Node with 4 variables (Temperature, Humidity, Pressure, Wind speed), one message per hour
 
+ε per variable: 2% of range: Temperature 1 °C, Humidity 1.4 % RH, Pressure 1.1 hPa, Wind speed 0.2 m/s; 5% of range: Temperature 2.5 °C, Humidity 3.6 % RH, Pressure 2.8 hPa, Wind speed 0.49 m/s; 10% of range: Temperature 5.1 °C, Humidity 7.2 % RH, Pressure 5.5 hPa, Wind speed 0.98 m/s.
+
 | ε | Model | Mode | Messages % | Reduction vs periodic | Values / h | Inferences / h |
 |---|---|---|---|---|---|---|
-| 2% | persistence | independent | 90.4 | 9.6 % | 1.80 | 0.00 |
-| 2% | persistence | piggyback | 86.6 | 13.4 % | 3.46 | 0.00 |
-| 2% | linear | hourly | 88.7 | 11.3 % | 1.54 | 4.00 |
-| 2% | linear | independent | 88.6 | 11.4 % | 1.54 | 1.55 |
-| 2% | linear | piggyback | 84.2 | 15.8 % | 3.37 | 3.37 |
-| 2% | lstm | hourly | 89.9 | 10.1 % | 1.68 | 4.00 |
-| 2% | lstm | independent | 88.9 | 11.1 % | 1.59 | 1.59 |
-| 2% | lstm | piggyback | 84.7 | 15.3 % | 3.39 | 3.39 |
-| 2% | mlp | hourly | 93.4 | 6.6 % | 1.93 | 4.00 |
-| 2% | mlp | independent | 91.3 | 8.7 % | 1.70 | 1.71 |
-| 2% | mlp | piggyback | 88.8 | 11.2 % | 3.55 | 3.55 |
-| 5% | persistence | independent | 64.3 | 35.7 % | 0.95 | 0.00 |
-| 5% | persistence | piggyback | 57.2 | 42.8 % | 2.29 | 0.00 |
-| 5% | linear | hourly | 59.4 | 40.6 % | 0.80 | 4.00 |
-| 5% | linear | independent | 59.3 | 40.7 % | 0.80 | 0.83 |
-| 5% | linear | piggyback | 50.4 | 49.6 % | 2.02 | 2.02 |
-| 5% | lstm | hourly | 62.9 | 37.1 % | 0.88 | 4.00 |
-| 5% | lstm | independent | 60.7 | 39.3 % | 0.82 | 0.85 |
-| 5% | lstm | piggyback | 50.4 | 49.6 % | 2.02 | 2.02 |
-| 5% | mlp | hourly | 65.6 | 34.4 % | 0.94 | 4.00 |
-| 5% | mlp | independent | 59.8 | 40.2 % | 0.80 | 0.84 |
-| 5% | mlp | piggyback | 53.5 | 46.5 % | 2.14 | 2.14 |
-| 10% | persistence | independent | 37.5 | 62.5 % | 0.46 | 0.00 |
-| 10% | persistence | piggyback | 30.9 | 69.1 % | 1.24 | 0.00 |
-| 10% | linear | hourly | 32.0 | 68.0 % | 0.37 | 4.00 |
-| 10% | linear | independent | 32.1 | 67.9 % | 0.37 | 0.43 |
-| 10% | linear | piggyback | 24.2 | 75.8 % | 0.97 | 0.97 |
-| 10% | lstm | hourly | 37.3 | 62.7 % | 0.45 | 4.00 |
-| 10% | lstm | independent | 33.1 | 66.9 % | 0.38 | 0.45 |
-| 10% | lstm | piggyback | 24.8 | 75.2 % | 0.99 | 0.99 |
-| 10% | mlp | hourly | 35.1 | 64.9 % | 0.42 | 4.00 |
-| 10% | mlp | independent | 29.0 | 71.0 % | 0.33 | 0.40 |
-| 10% | mlp | piggyback | 24.3 | 75.7 % | 0.97 | 0.97 |
+| 2% of range | Send-on-delta (persistence) | independent | 90.4 | 9.6 % | 1.80 | 0.00 |
+| 2% of range | Send-on-delta (persistence) | piggyback | 86.6 | 13.4 % | 3.46 | 0.00 |
+| 2% of range | Linear AR-X | hourly | 88.7 | 11.3 % | 1.54 | 4.00 |
+| 2% of range | Linear AR-X | independent | 88.6 | 11.4 % | 1.54 | 1.55 |
+| 2% of range | Linear AR-X | piggyback | 84.2 | 15.8 % | 3.37 | 3.37 |
+| 2% of range | LSTM | hourly | 89.9 | 10.1 % | 1.68 | 4.00 |
+| 2% of range | LSTM | independent | 88.9 | 11.1 % | 1.59 | 1.59 |
+| 2% of range | LSTM | piggyback | 84.7 | 15.3 % | 3.39 | 3.39 |
+| 2% of range | MLP | hourly | 93.4 | 6.6 % | 1.93 | 4.00 |
+| 2% of range | MLP | independent | 91.3 | 8.7 % | 1.70 | 1.71 |
+| 2% of range | MLP | piggyback | 88.8 | 11.2 % | 3.55 | 3.55 |
+| 5% of range | Send-on-delta (persistence) | independent | 64.3 | 35.7 % | 0.95 | 0.00 |
+| 5% of range | Send-on-delta (persistence) | piggyback | 57.2 | 42.8 % | 2.29 | 0.00 |
+| 5% of range | Linear AR-X | hourly | 59.4 | 40.6 % | 0.80 | 4.00 |
+| 5% of range | Linear AR-X | independent | 59.3 | 40.7 % | 0.80 | 0.83 |
+| 5% of range | Linear AR-X | piggyback | 50.4 | 49.6 % | 2.02 | 2.02 |
+| 5% of range | LSTM | hourly | 62.9 | 37.1 % | 0.88 | 4.00 |
+| 5% of range | LSTM | independent | 60.7 | 39.3 % | 0.82 | 0.85 |
+| 5% of range | LSTM | piggyback | 50.4 | 49.6 % | 2.02 | 2.02 |
+| 5% of range | MLP | hourly | 65.6 | 34.4 % | 0.94 | 4.00 |
+| 5% of range | MLP | independent | 59.8 | 40.2 % | 0.80 | 0.84 |
+| 5% of range | MLP | piggyback | 53.5 | 46.5 % | 2.14 | 2.14 |
+| 10% of range | Send-on-delta (persistence) | independent | 37.5 | 62.5 % | 0.46 | 0.00 |
+| 10% of range | Send-on-delta (persistence) | piggyback | 30.9 | 69.1 % | 1.24 | 0.00 |
+| 10% of range | Linear AR-X | hourly | 32.0 | 68.0 % | 0.37 | 4.00 |
+| 10% of range | Linear AR-X | independent | 32.1 | 67.9 % | 0.37 | 0.43 |
+| 10% of range | Linear AR-X | piggyback | 24.2 | 75.8 % | 0.97 | 0.97 |
+| 10% of range | LSTM | hourly | 37.3 | 62.7 % | 0.45 | 4.00 |
+| 10% of range | LSTM | independent | 33.1 | 66.9 % | 0.38 | 0.45 |
+| 10% of range | LSTM | piggyback | 24.8 | 75.2 % | 0.99 | 0.99 |
+| 10% of range | MLP | hourly | 35.1 | 64.9 % | 0.42 | 4.00 |
+| 10% of range | MLP | independent | 29.0 | 71.0 % | 0.33 | 0.40 |
+| 10% of range | MLP | piggyback | 24.3 | 75.7 % | 0.97 | 0.97 |
 
 ### Table D-J (node3). Node with 3 variables (Temperature, Humidity, Pressure), one message per hour
 
+ε per variable: 2% of range: Temperature 1 °C, Humidity 1.4 % RH, Pressure 1.1 hPa; 5% of range: Temperature 2.5 °C, Humidity 3.6 % RH, Pressure 2.8 hPa; 10% of range: Temperature 5.1 °C, Humidity 7.2 % RH, Pressure 5.5 hPa.
+
 | ε | Model | Mode | Messages % | Reduction vs periodic | Values / h | Inferences / h |
 |---|---|---|---|---|---|---|
-| 2% | persistence | independent | 73.1 | 26.9 % | 1.13 | 0.00 |
-| 2% | persistence | piggyback | 66.9 | 33.1 % | 2.01 | 0.00 |
-| 2% | linear | hourly | 64.7 | 35.3 % | 0.85 | 3.00 |
-| 2% | linear | independent | 64.6 | 35.4 % | 0.85 | 0.86 |
-| 2% | linear | piggyback | 56.5 | 43.5 % | 1.69 | 1.69 |
-| 2% | lstm | hourly | 70.3 | 29.7 % | 1.00 | 3.00 |
-| 2% | lstm | independent | 66.5 | 33.5 % | 0.90 | 0.90 |
-| 2% | lstm | piggyback | 58.6 | 41.4 % | 1.76 | 1.76 |
-| 2% | mlp | hourly | 79.4 | 20.6 % | 1.22 | 3.00 |
-| 2% | mlp | independent | 71.9 | 28.1 % | 0.99 | 1.00 |
-| 2% | mlp | piggyback | 68.7 | 31.3 % | 2.06 | 2.06 |
-| 5% | persistence | independent | 45.5 | 54.5 % | 0.57 | 0.00 |
-| 5% | persistence | piggyback | 39.0 | 61.0 % | 1.17 | 0.00 |
-| 5% | linear | hourly | 35.4 | 64.6 % | 0.41 | 3.00 |
-| 5% | linear | independent | 35.2 | 64.8 % | 0.41 | 0.44 |
-| 5% | linear | piggyback | 27.8 | 72.2 % | 0.83 | 0.83 |
-| 5% | lstm | hourly | 42.5 | 57.5 % | 0.50 | 3.00 |
-| 5% | lstm | independent | 37.3 | 62.7 % | 0.44 | 0.46 |
-| 5% | lstm | piggyback | 28.7 | 71.3 % | 0.86 | 0.86 |
-| 5% | mlp | hourly | 45.5 | 54.5 % | 0.55 | 3.00 |
-| 5% | mlp | independent | 35.7 | 64.3 % | 0.40 | 0.44 |
-| 5% | mlp | piggyback | 31.3 | 68.7 % | 0.94 | 0.94 |
-| 10% | persistence | independent | 24.9 | 75.1 % | 0.28 | 0.00 |
-| 10% | persistence | piggyback | 20.9 | 79.1 % | 0.63 | 0.00 |
-| 10% | linear | hourly | 18.6 | 81.4 % | 0.20 | 3.00 |
-| 10% | linear | independent | 18.9 | 81.1 % | 0.20 | 0.26 |
-| 10% | linear | piggyback | 14.5 | 85.5 % | 0.43 | 0.44 |
-| 10% | lstm | hourly | 26.5 | 73.5 % | 0.30 | 3.00 |
-| 10% | lstm | independent | 20.3 | 79.7 % | 0.22 | 0.28 |
-| 10% | lstm | piggyback | 16.1 | 83.9 % | 0.48 | 0.49 |
-| 10% | mlp | hourly | 23.1 | 76.9 % | 0.25 | 3.00 |
-| 10% | mlp | independent | 15.0 | 85.0 % | 0.16 | 0.23 |
-| 10% | mlp | piggyback | 12.8 | 87.2 % | 0.38 | 0.40 |
+| 2% of range | Send-on-delta (persistence) | independent | 73.1 | 26.9 % | 1.13 | 0.00 |
+| 2% of range | Send-on-delta (persistence) | piggyback | 66.9 | 33.1 % | 2.01 | 0.00 |
+| 2% of range | Linear AR-X | hourly | 64.7 | 35.3 % | 0.85 | 3.00 |
+| 2% of range | Linear AR-X | independent | 64.6 | 35.4 % | 0.85 | 0.86 |
+| 2% of range | Linear AR-X | piggyback | 56.5 | 43.5 % | 1.69 | 1.69 |
+| 2% of range | LSTM | hourly | 70.3 | 29.7 % | 1.00 | 3.00 |
+| 2% of range | LSTM | independent | 66.5 | 33.5 % | 0.90 | 0.90 |
+| 2% of range | LSTM | piggyback | 58.6 | 41.4 % | 1.76 | 1.76 |
+| 2% of range | MLP | hourly | 79.4 | 20.6 % | 1.22 | 3.00 |
+| 2% of range | MLP | independent | 71.9 | 28.1 % | 0.99 | 1.00 |
+| 2% of range | MLP | piggyback | 68.7 | 31.3 % | 2.06 | 2.06 |
+| 5% of range | Send-on-delta (persistence) | independent | 45.5 | 54.5 % | 0.57 | 0.00 |
+| 5% of range | Send-on-delta (persistence) | piggyback | 39.0 | 61.0 % | 1.17 | 0.00 |
+| 5% of range | Linear AR-X | hourly | 35.4 | 64.6 % | 0.41 | 3.00 |
+| 5% of range | Linear AR-X | independent | 35.2 | 64.8 % | 0.41 | 0.44 |
+| 5% of range | Linear AR-X | piggyback | 27.8 | 72.2 % | 0.83 | 0.83 |
+| 5% of range | LSTM | hourly | 42.5 | 57.5 % | 0.50 | 3.00 |
+| 5% of range | LSTM | independent | 37.3 | 62.7 % | 0.44 | 0.46 |
+| 5% of range | LSTM | piggyback | 28.7 | 71.3 % | 0.86 | 0.86 |
+| 5% of range | MLP | hourly | 45.5 | 54.5 % | 0.55 | 3.00 |
+| 5% of range | MLP | independent | 35.7 | 64.3 % | 0.40 | 0.44 |
+| 5% of range | MLP | piggyback | 31.3 | 68.7 % | 0.94 | 0.94 |
+| 10% of range | Send-on-delta (persistence) | independent | 24.9 | 75.1 % | 0.28 | 0.00 |
+| 10% of range | Send-on-delta (persistence) | piggyback | 20.9 | 79.1 % | 0.63 | 0.00 |
+| 10% of range | Linear AR-X | hourly | 18.6 | 81.4 % | 0.20 | 3.00 |
+| 10% of range | Linear AR-X | independent | 18.9 | 81.1 % | 0.20 | 0.26 |
+| 10% of range | Linear AR-X | piggyback | 14.5 | 85.5 % | 0.43 | 0.44 |
+| 10% of range | LSTM | hourly | 26.5 | 73.5 % | 0.30 | 3.00 |
+| 10% of range | LSTM | independent | 20.3 | 79.7 % | 0.22 | 0.28 |
+| 10% of range | LSTM | piggyback | 16.1 | 83.9 % | 0.48 | 0.49 |
+| 10% of range | MLP | hourly | 23.1 | 76.9 % | 0.25 | 3.00 |
+| 10% of range | MLP | independent | 15.0 | 85.0 % | 0.16 | 0.23 |
+| 10% of range | MLP | piggyback | 12.8 | 87.2 % | 0.38 | 0.40 |
 
-### Table G. Generalisation: SOLETE vs Jena Climate (TEST)
+### Table G. Generalisation: SOLETE, Jena (TEST, anchored DPS)
 
 Best 24 h forecaster chosen on VAL; anchored DPS messages in % of hours, mean over 5 seeds for the networks; best baseline (anchored, no inference) chosen on VAL per ε.
 
-| Target | Dataset | best forecaster (VAL) | baseline ε=2% | MLP ε=2% | LSTM ε=2% | baseline ε=5% | MLP ε=5% | LSTM ε=5% | baseline ε=10% | MLP ε=10% | LSTM ε=10% |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Temperature | SOLETE | lstm | 47.0 (Persistence) | 61.7 | 51.9 | 17.7 (Linear AR-X) | 29.0 | 20.5 | 7.2 (Linear AR-X) | 9.9 | 7.0 |
-| Temperature | Jena | lstm | 20.8 (Linear AR-X) | 25.7 | 21.1 | 8.3 (Linear AR-X) | 6.7 | 7.2 | 2.4 (Linear AR-X) | 1.7 | 1.8 |
-| Humidity | SOLETE | linear | 59.2 (Persistence) | 78.7 | 77.4 | 44.3 (Persistence) | 51.3 | 51.0 | 18.9 (Linear AR-X) | 23.5 | 24.3 |
-| Humidity | Jena | lstm | 53.4 (Linear AR-X) | 61.8 | 53.6 | 26.0 (Linear AR-X) | 30.2 | 25.5 | 12.5 (Linear AR-X) | 12.3 | 11.6 |
-| Pressure | SOLETE | linear | 7.2 (Linear AR-X) | 30.7 | 15.5 | 3.2 (Persistence) | 7.7 | 3.8 | 1.2 (Persistence) | 1.9 | 1.0 |
-| Pressure | Jena | linear | 11.0 (Linear AR-X) | 17.2 | 16.6 | 6.4 (Persistence) | 5.5 | 12.8 | 2.6 (Persistence) | 2.2 | 9.7 |
-| Wind speed | SOLETE | lstm | 54.9 (Persistence) | 69.1 | 63.9 | 26.2 (Persistence) | 36.4 | 30.8 | 9.5 (Linear AR-X) | 11.9 | 10.3 |
-| Wind speed | Jena | lstm | 67.4 (Persistence) | 71.0 | 69.5 | 37.7 (Persistence) | 40.2 | 38.6 | 16.8 (Linear AR-X) | 17.1 | 16.5 |
+| Target | Dataset | ε | best forecaster (VAL) | baseline 2% of range | MLP 2% of range | LSTM 2% of range | baseline 5% of range | MLP 5% of range | LSTM 5% of range | baseline 10% of range | MLP 10% of range | LSTM 10% of range |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Temperature | SOLETE | 0.77 °C / 1.9 °C / 3.8 °C | lstm | 47.0 (Send-on-delta (persistence)) | 61.7 | 51.9 | 17.7 (Linear AR-X) | 29.0 | 20.5 | 7.2 (Linear AR-X) | 9.9 | 7.0 |
+| Temperature | Jena | 1 °C / 2.5 °C / 5.1 °C | lstm | 20.8 (Linear AR-X) | 25.7 | 21.1 | 8.3 (Linear AR-X) | 6.7 | 7.2 | 2.4 (Linear AR-X) | 1.7 | 1.8 |
+| Humidity | SOLETE | 1.4 % RH / 3.5 % RH / 7 % RH | linear | 59.2 (Send-on-delta (persistence)) | 78.7 | 77.4 | 44.3 (Send-on-delta (persistence)) | 51.3 | 51.0 | 18.9 (Linear AR-X) | 23.5 | 24.3 |
+| Humidity | Jena | 1.4 % RH / 3.6 % RH / 7.2 % RH | lstm | 53.4 (Linear AR-X) | 61.8 | 53.6 | 26.0 (Linear AR-X) | 30.2 | 25.5 | 12.5 (Linear AR-X) | 12.3 | 11.6 |
+| Pressure | SOLETE | 1.3 hPa / 3.2 hPa / 6.5 hPa | linear | 7.2 (Linear AR-X) | 30.7 | 15.5 | 3.2 (Send-on-delta (persistence)) | 7.7 | 3.8 | 1.2 (Send-on-delta (persistence)) | 1.9 | 1.0 |
+| Pressure | Jena | 1.1 hPa / 2.8 hPa / 5.5 hPa | linear | 11.0 (Linear AR-X) | 17.2 | 16.6 | 6.4 (Send-on-delta (persistence)) | 5.5 | 12.8 | 2.6 (Send-on-delta (persistence)) | 2.2 | 9.7 |
+| Wind speed | SOLETE | 0.3 m/s / 0.75 m/s / 1.5 m/s | lstm | 54.9 (Send-on-delta (persistence)) | 69.1 | 63.9 | 26.2 (Send-on-delta (persistence)) | 36.4 | 30.8 | 9.5 (Linear AR-X) | 11.9 | 10.3 |
+| Wind speed | Jena | 0.2 m/s / 0.49 m/s / 0.98 m/s | lstm | 67.4 (Send-on-delta (persistence)) | 71.0 | 69.5 | 37.7 (Send-on-delta (persistence)) | 40.2 | 38.6 | 16.8 (Linear AR-X) | 17.1 | 16.5 |
+
+### Table H. When does a network beat linear AR-X? (TEST, anchored DPS)
+
+Forecast: best network − AR-X, MAE over 24 h, block bootstrap 95 % CI (168 h blocks); NET / AR-X = significant, ≈ = CI contains 0. Horizons: h where the better network (mean over seeds) has lower MAE than AR-X. DPS: messages, seed-mean difference of the better network vs AR-X in percentage points; **network** only if all 5 seeds send fewer messages than AR-X, AR-X if no seed does.
+
+| Dataset (train h) | Target | ε | Forecast 24 h | Network better at h | DPS 2% of range | DPS 5% of range | DPS 10% of range |
+|---|---|---|---|---|---|---|---|
+| SOLETE (7678) | Temperature [°C] | 0.77 °C / 1.9 °C / 3.8 °C | AR-X (LSTM +0.207 [+0.125, +0.364]) | none | AR-X (LSTM +6.8 pp) | AR-X (LSTM +2.8 pp) | ≈ (LSTM -0.2 pp, 3/5) |
+| SOLETE (7678) | Humidity [–] | 1.4 % RH / 3.5 % RH / 7 % RH | ≈ (LSTM -0.001 [-0.004, +0.002]) | 6–24 | AR-X (LSTM +7.0 pp) | AR-X (LSTM +11.4 pp) | ≈ (MLP +4.6 pp, 0/5) |
+| SOLETE (7678) | Pressure [hPa] | 1.3 hPa / 3.2 hPa / 6.5 hPa | AR-X (LSTM +0.215 [+0.067, +0.375]) | none | AR-X (LSTM +8.4 pp) | **LSTM** -2.5 pp (5/5) | **LSTM** -6.4 pp (5/5) |
+| SOLETE (7678) | Wind speed [m/s] | 0.3 m/s / 0.75 m/s / 1.5 m/s | ≈ (LSTM -0.003 [-0.030, +0.028]) | 4–23 | AR-X (LSTM +6.1 pp) | AR-X (LSTM +4.1 pp) | AR-X (LSTM +0.8 pp) |
+| SOLETE (7678) | GHI [kW/m²] | 16 W/m² / 39 W/m² / 78 W/m² | **MLP** -0.003 [-0.006, -0.000] | 2–22, 24 | **MLP** -5.3 pp (5/5) | **MLP** -4.3 pp (5/5) | **MLP** -2.2 pp (5/5) |
+| Jena (49089) | Temperature [°C] | 1 °C / 2.5 °C / 5.1 °C | **LSTM** -0.078 [-0.119, -0.035] | 3–24 | ≈ (LSTM +0.3 pp, 1/5) | **MLP** -1.6 pp (5/5) | **MLP** -0.8 pp (5/5) |
+| Jena (49089) | Humidity [–] | 1.4 % RH / 3.6 % RH / 7.2 % RH | **LSTM** -0.001 [-0.002, -0.001] | 2–23 | ≈ (LSTM +0.2 pp, 3/5) | **LSTM** -0.5 pp (5/5) | **LSTM** -0.9 pp (5/5) |
+| Jena (49089) | Pressure [hPa] | 1.1 hPa / 2.8 hPa / 5.5 hPa | ≈ (LSTM +0.033 [-0.021, +0.070]) | 16–24 | AR-X (LSTM +5.6 pp) | **MLP** -0.9 pp (5/5) | **MLP** -3.0 pp (5/5) |
+| Jena (49089) | Wind speed [m/s] | 0.2 m/s / 0.49 m/s / 0.98 m/s | **MLP** -0.013 [-0.021, -0.005] | 2–24 | ≈ (LSTM +0.3 pp, 2/5) | ≈ (LSTM -0.5 pp, 4/5) | **LSTM** -0.3 pp (5/5) |
+
+Summary over all dataset × target pairs (network / tie / AR-X): ε 2% of range: 1 / 3 / 5; ε 5% of range: 5 / 1 / 3; ε 10% of range: 6 / 2 / 1

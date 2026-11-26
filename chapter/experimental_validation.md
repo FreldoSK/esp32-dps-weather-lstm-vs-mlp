@@ -215,6 +215,60 @@ Conclusion:
   messages) and from piggybacking at node level (3.6–4.9 percentage points fewer messages for the networks at ε = 10 %),
   not from the choice of network.
 
+### 6.1 When does a network pay off over linear AR-X?
+
+Table H (`out/chapter_tables.md`) compares the better network with linear AR-X, the strongest baseline, for
+every dataset and target. In DPS a network counts as better only if all 5 seeds send fewer messages than AR-X.
+Over the 9 dataset × target pairs (SOLETE and Jena, anchored DPS) the networks win:
+
+| ε | Network better | Tie | AR-X better |
+|---|---|---|---|
+| 2 % | 1 | 3 | 5 |
+| 5 % | 5 | 1 | 3 |
+| 10 % | 6 | 2 | 1 |
+
+Four conditions decide the outcome.
+
+1. **Tolerance ε: the network pays off at ε ≥ 5 %, not at 2 %.** The networks are never more accurate than AR-X at
+   h = 1 (tied at best, for GHI and Jena wind). Where they are better, it is from h ≈ 2–6 up to h ≈ 22–24:
+   for humidity, wind and GHI on both datasets, and also for temperature on Jena. The tolerance decides which part of the plan is
+   used. At ε = 2 % a message is sent every 1.7 h (SOLETE) or 3.3 h (Jena) on median, so only the first plan
+   values matter, and there AR-X is better. At ε = 10 % the gap grows to 10–14 h, so the plan is used deep into
+   the horizon, where the networks are better.
+2. **Training data: the network needs years of history.** With 7 678 training hours (SOLETE, 10.5 months) the
+   24 h forecast of a network is significantly better than AR-X only for GHI. With 49 089 hours (Jena, 5.6
+   years) it is significantly better for temperature, humidity and wind speed, and tied for pressure. The
+   third dataset (NREL, 24 544 h) tests the middle point.
+3. **Non-linear target: GHI favours the network even with little data.** The daily cycle with zero at night
+   and clipping by clouds is non-linear. The MLP sends fewer messages than AR-X at every ε with all 5 seeds
+   (−5.3 / −4.3 / −2.2 percentage points at ε = 2 / 5 / 10 %).
+4. **Slow, smooth targets favour AR-X.** For pressure the networks have 2–6 times the h = 1 error of AR-X.
+   This comes from the model, not from int8: the float32 LSTM has the same error (0.46 vs 0.50 hPa int8,
+   AR-X 0.15 hPa; SOLETE, seed 0). The 24 h training loss does not force the network to continue exactly
+   from the last value, which AR-X does with a single linear weight. The network's "win" for pressure in
+   anchored DPS (SOLETE ε = 10 %: LSTM 1.0 % vs AR-X 7.4 % of hours) is an artefact of AR-X re-planning
+   from a jump. With re-basing, AR-X sends 0.8 % and the LSTM 1.1 %.
+
+**Compute cost does not change the decision.** One MQTT message costs 594 mJ, so one percentage point of
+messages is worth 5.9 mJ/h. Anchored LSTM inference costs at most 0.74 events/h × 3.54 mJ = 2.6 mJ/h per
+variable (ε = 2 %), and at most 0.67 mJ/h at ε = 10 %; the MLP costs about 6 times less. The network
+therefore saves energy as soon as it sends at least about 0.1 (ε = 10 %) to 0.45 (ε = 2 %) percentage points
+fewer messages than AR-X. This is conservative, because the inference cost of AR-X itself is counted as zero.
+
+**At node level the choice matters little.** Piggybacking evens out the per-variable differences. The
+4-sensor node on SOLETE at ε = 10 % sends 33.5 % packets with the LSTM and 33.9 % with AR-X; the 4-variable
+node on Jena sends 24.8 % and 24.2 %.
+
+**Recommendation.** A network is the better choice than linear AR-X when:
+- the tolerance is moderate (ε ≥ 5 % of the range),
+- several years of training data are available, or the target is non-linear like irradiance.
+
+Linear AR-X remains the better choice for tight tolerances (ε ≈ 2 %), short histories and slow, smooth
+quantities such as pressure.
+
+_TODO before submission: update with the re-based protocol on Jena, with the NREL dataset and with the NLMS
+and linear-extrapolation baselines (Table H is generated for all of them by `make_tables.py`)._
+
 ## 7 Limitations
 
 - **Energy is not measured as current at the board.** It combines times measured on the ESP32-S3 with

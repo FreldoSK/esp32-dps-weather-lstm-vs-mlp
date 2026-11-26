@@ -11,6 +11,11 @@ A violation -> transmit, both sides re-plan from the updated buffer; plan exhaus
 hours -> both re-plan deterministically from the buffer, no transmission. Inference runs only on these
 events instead of every hour. The eps guarantee is the same in both modes (every hour outside eps is sent).
 
+Anchored + re-basing ("rebase"): as anchored, but after a transmission both sides shift the plan values of
+the preceding silent hours in the buffer by a linear ramp up to the observed offset (see rebase()), so the
+model never sees a jump of >= eps in one hour. Found on Jena pressure, where the LSTM re-planned from such a
+jump fails again within the plan (anchored 9.7 % messages at eps 10 % vs 2.5 % with re-basing).
+
 Node level (several variables on one node, one packet per hour):
   independent  each variable has its own plan, the packet carries the variables outside eps
   piggyback    when any variable is outside eps the packet carries ALL variables (same radio cost), and all
@@ -18,8 +23,10 @@ Node level (several variables on one node, one packet per hour):
 
 Everything here is bit-exact with TFLite Micro on the ESP32-S3: int8 LSTM and MLP run through tflm_int8.py
 with the same int8 buffer / lookup tables as dps_live.py (the hourly LSTM run reproduces the ESP32 tx counts).
-Baselines (float): persistence, seasonal persistence 24 h, climatology, linear AR-X (ridge, direct
-multi-output, same inputs as the networks, fitted on train, alpha chosen on val).
+Baselines (float): persistence (in DPS = send-on-delta), send-on-delta with linear extrapolation (linex),
+NLMS adaptive filter (Santini & Roemer 2006; order and step size chosen on val), seasonal persistence 24 h,
+climatology, linear AR-X (ridge, direct multi-output, same inputs as the networks, fitted on train, alpha
+chosen on val).
 
   .venv\\Scripts\\python long_horizon.py              # all variables, 5 seeds, eps 2/5/10 %  -> out/long_horizon.json
   .venv\\Scripts\\python long_horizon.py --quick      # deployed seeds only
@@ -41,10 +48,11 @@ L, H = cm.L, cm.H
 SEEDS = (0, 1, 2, 3, 4)
 EPS = cm.EPS_LIST
 NN = ("lstm", "mlp")
-BASE = ("persistence", "seasonal24", "climatology", "linear")
+BASE = ("persistence", "linex", "nlms", "seasonal24", "climatology", "linear")
 MODEL_FILE = {"lstm": "lstm_native_integer_quant.tflite", "mlp": "mlp_tf/mlp_integer_quant.tflite"}
 NODE4 = ("temp", "hum", "pres", "ghi")      # reference node (SHT40, LPS22HB, BH1750): no anemometer
 _DATA = {}
+_NLMS_HP = {}                                  # var -> (p, mu) chosen on val
 
 
 def data(var):
@@ -134,6 +142,10 @@ class Baseline:
         ts = np.asarray(ts)
         if self.name == "persistence":
             return np.repeat(np.stack([buf[t - 1] for t in ts])[:, None], H, 1)
+        if self.name == "linex":                  # send-on-delta with linear extrapolation of the last 2 h
+            last = np.stack([buf[t - 1] for t in ts])
+            slope = last - np.stack([buf[t - 2] for t in ts])
+            return last[:, None] + slope[:, None] * np.arange(1, H + 1)
         if self.name == "seasonal24":
             return np.stack([buf[t - 24:t] for t in ts])
         if self.name == "climatology":
@@ -151,13 +163,121 @@ class Baseline:
         return self.d["lo"] + self.d["scale"] * self.zplan(self.meas, ts)
 
 
+class NLMS:
+    """NLMS adaptive filter, the classic DPS predictor (Santini & Roemer 2006). Buffer domain = z (float64).
+
+    Input = the last p buffer values + bias. Both sides learn deterministically from the shared buffer: before
+    each plan the weights are updated over the hours since the previous plan (one-step NLMS update
+    w += mu * e * x / (delta + |x|^2)); the plan is the recursive H-step forecast with the current weights.
+    Silent hours hold the plan values, which the same weights predict exactly (e = 0), so in effect only
+    transmitted measurements (and re-based hours) teach the filter, as in the original scheme. The filter
+    starts from w = 0 at hour p and learns online over the true history up to the start of the evaluated
+    period. Order p and step size mu are chosen on val (open-loop 24 h MAE), like alpha of the AR-X."""
+
+    P_GRID, MU_GRID, DELTA = (2, 4, 8, 24), (0.005, 0.02, 0.1, 0.5), 1e-6
+
+    def __init__(self, var, p=None, mu=None):
+        d = self.d = data(var)
+        self.name = "nlms"
+        self.meas = d["z"].astype(np.float64)
+        if p is None and var in _NLMS_HP:
+            p, mu = _NLMS_HP[var]
+        if p is None:
+            n_tr, n_va = d["split"]
+            _, _, ts = cm.windows(d, n_tr, n_va)
+            yv = self.meas[ts[:, None] + np.arange(H)]
+            best = None
+            for pp in self.P_GRID:
+                for m in self.MU_GRID:
+                    self.p, self.mu = pp, m
+                    mae = float(np.nan_to_num(np.abs(self.zforecast(ts) - yv).mean(), nan=np.inf))
+                    if best is None or mae < best[0]:
+                        best = (mae, pp, m)
+            p, mu = _NLMS_HP[var] = best[1], best[2]
+        self.p, self.mu = p, mu
+        self.macs = (p + 1) * (H + 1)            # one update + H recursive steps per plan (order of magnitude)
+        self._warm = {}
+
+    def _learn(self, s, w, t0, t1, keep=None):
+        """NLMS updates on s for hours t0 .. t1-1 (in place on w). keep: dict t -> copy of w before hour t."""
+        p, mu, dl = self.p, self.mu, self.DELTA
+        for t in range(max(t0, p), t1):
+            if keep is not None and t in keep:
+                keep[t] = w.copy()
+            x = np.append(s[t - p:t], 1.0)
+            e = s[t] - x @ w
+            w += (mu * e / (dl + x @ x)) * x
+            if not np.isfinite(w).all():
+                w[:] = 0.0                        # diverged (large mu): restart, deterministic on both sides
+        return w
+
+    def _rollout(self, hist, W):
+        """Recursive H-step forecasts. hist [B, p], W [B, p+1] -> [B, H]."""
+        hist = hist.copy()
+        out = np.empty((len(hist), H))
+        with np.errstate(all="ignore"):
+            for k in range(H):
+                out[:, k] = (hist * W[:, :-1]).sum(1) + W[:, -1]
+                hist = np.concatenate([hist[:, 1:], out[:, k:k + 1]], 1)
+        return out
+
+    def zforecast(self, ts):
+        ts = np.asarray(ts)
+        keep = dict.fromkeys(ts.tolist())
+        w = self._learn(self.meas, np.zeros(self.p + 1), 0, int(ts.max()) + 1, keep)
+        W = np.stack([keep[t] for t in ts.tolist()])
+        hist = np.stack([self.meas[t - self.p:t] for t in ts])
+        return self._rollout(hist, W)
+
+    def forecast(self, ts):
+        return self.d["lo"] + self.d["scale"] * self.zforecast(ts)
+
+    def new_buffer(self):
+        self._w, self._t = None, None
+        return self.meas.copy()
+
+    def plan(self, buf, t):
+        if self._w is None:                       # first plan of a run: buffer before t == true history
+            if t not in self._warm:
+                self._warm[t] = self._learn(self.meas, np.zeros(self.p + 1), 0, t)
+            self._w, self._t = self._warm[t].copy(), t
+        self._learn(buf, self._w, self._t, t)
+        self._t = t
+        z = self._rollout(buf[None, t - self.p:t], self._w[None])[0]
+        return self.d["lo"] + self.d["scale"] * z, z, None
+
+
 def make(var, name, seed=None):
-    return Int8Net(var, name, seed) if name in NN else Baseline(var, name)
+    if name in NN:
+        return Int8Net(var, name, seed)
+    return NLMS(var) if name == "nlms" else Baseline(var, name)
 
 
 # ------------------------------------------------------------------ DPS
+def rebase(buf, last, t, delta):
+    """Re-basing after a transmission at hour t (mode "rebase").
+
+    The silent hours since the last real value (last+1 .. t-1) hold plan values, and the transmitted
+    measurement differs from the plan by delta (> eps). Without re-basing the model input then contains a
+    jump of at least eps in one hour, which slow variables never show (pressure: eps = 5.5 hPa at 10 %,
+    real hourly changes < 1 hPa); the LSTM extrapolates it as a steep trend and the next plan fails. Both
+    sides know delta, so both add a linear ramp 0 -> delta over the silent hours in the input window: no
+    extra bytes, the history becomes continuous. Only the model input changes; the values the server has
+    already reported for the silent hours stay as they were (within eps), so the guarantee is unchanged.
+    int8 buffers use integer arithmetic only (round half away from zero) so the ESP32 can match bit for bit."""
+    den = t - last
+    for j in range(max(last + 1, t - L), t):
+        num = (j - last) * delta
+        if buf.dtype == np.int8:
+            r = (2 * abs(num) + den) // (2 * den)
+            buf[j] = min(127, max(-128, int(buf[j]) + (r if num >= 0 else -r)))
+        else:
+            buf[j] += num / den
+
+
 def dps(f, t_from, t_to, eps, mode):
-    """Single-variable DPS over [t_from, t_to). -> dict(tx mask, n_inf, recon err, trace crc)."""
+    """Single-variable DPS over [t_from, t_to). mode: hourly | anchored | rebase (anchored + re-basing).
+    -> dict(tx mask, n_inf, recon err, trace crc)."""
     d = f.d
     y, thr = d["y"], float(eps) * float(d["scale"])
     buf = f.new_buffer()
@@ -166,6 +286,7 @@ def dps(f, t_from, t_to, eps, mode):
     err = np.zeros(n)
     n_inf, P, k = 0, None, 0
     crc = 0
+    last = t_from - 1                                 # last hour whose buffer value is a real measurement
     for i, t in enumerate(range(t_from, t_to)):
         if mode == "hourly" or P is None or k == H:
             P, k = f.plan(buf, t), 0
@@ -179,18 +300,26 @@ def dps(f, t_from, t_to, eps, mode):
             k += 1
         else:
             tx[i] = True
+            if mode == "rebase" and t - 1 > last:
+                rebase(buf, last, t, int(f.meas[t]) - int(P[1][k]) if buf.dtype == np.int8
+                       else float(f.meas[t]) - float(P[1][k]))
             buf[t] = f.meas[t]
+            last = t
             P = None
     return {"tx": tx, "n_inf": n_inf, "mae": float(err.mean()), "max_err": float(err.max()), "crc": crc}
 
 
 def node_dps(fs, t_from, t_to, eps, mode):
-    """Several variables on one node. mode: hourly | independent | piggyback.
+    """Several variables on one node. mode: hourly | independent | piggyback, the last two optionally with
+    re-basing after a transmission ("independent+rb", "piggyback+rb", see rebase()).
     -> per-hour number of values in the packet [n] and inferences per hour [n]."""
     n = t_to - t_from
+    rb = mode.endswith("+rb")
+    mode = mode.removesuffix("+rb")
     bufs = [f.new_buffer() for f in fs]
     thr = [float(eps) * float(f.d["scale"]) for f in fs]
     P, k = [None] * len(fs), [0] * len(fs)
+    last = [t_from - 1] * len(fs)
     vals, infs = np.zeros(n, int), np.zeros(n, int)
     for i, t in enumerate(range(t_from, t_to)):
         out = []
@@ -202,7 +331,12 @@ def node_dps(fs, t_from, t_to, eps, mode):
         send_all = mode == "piggyback" and any(out)
         for j, f in enumerate(fs):
             if out[j] or send_all:
-                bufs[j][t] = f.meas[t]
+                b = bufs[j]
+                if rb and t - 1 > last[j]:
+                    rebase(b, last[j], t, int(f.meas[t]) - int(P[j][1][k[j]]) if b.dtype == np.int8
+                           else float(f.meas[t]) - float(P[j][1][k[j]]))
+                b[t] = f.meas[t]
+                last[j] = t
                 P[j] = None
                 vals[i] += 1
             else:
@@ -276,7 +410,7 @@ def run_var(args):
                 f = make(var, name, s)
                 key = name if s is None else f"{name}/{s}"
                 for e in EPS:
-                    for mode in (("hourly", "anchored") if hourly else ("anchored",)):
+                    for mode in (("hourly", "anchored", "rebase") if hourly else ("anchored", "rebase")):
                         r = dps(f, a, b, e, mode)
                         R.setdefault(key, {}).setdefault(str(e), {})[mode] = {
                             "tx": float(r["tx"].mean()), "n_tx": int(r["tx"].sum()), "n_inf": r["n_inf"],
@@ -284,18 +418,20 @@ def run_var(args):
                             "violations": int(r["max_err"] > e * float(d["scale"]) + 1e-12), "crc": r["crc"]}
                         if split == "test":
                             masks[(key, str(e), mode)] = r["tx"]
-    # paired block bootstrap on per-hour tx indicators (deployed seeds), anchored, vs best baseline on VAL
+    # paired block bootstrap on per-hour tx indicators (deployed seeds) vs best baseline on VAL; hourly and
+    # anchored networks vs the best anchored baseline, rebase networks vs the best baseline with re-basing
     T = res["dps"]["val"]
     dstats = {}
     for e in map(str, EPS):
         bb = min(BASE, key=lambda b: T[b][e]["anchored"]["tx"])
-        dstats[e] = {"best_baseline": bb}
+        bbr = min(BASE, key=lambda b: T[b][e]["rebase"]["tx"])
+        dstats[e] = {"best_baseline": bb, "best_baseline_rebase": bbr}
         for m in NN:
-            for mode in ("hourly", "anchored"):
+            for mode in ("hourly", "anchored", "rebase"):
                 k = (f"{m}/{dep[m]}", e, mode)
+                ref = (bbr, e, "rebase") if mode == "rebase" else (bb, e, "anchored")
                 if k in masks:
-                    dstats[e][f"{m}_{mode}"] = block_bootstrap(masks[k].astype(float) -
-                                                               masks[(bb, e, "anchored")].astype(float))
+                    dstats[e][f"{m}_{mode}"] = block_bootstrap(masks[k].astype(float) - masks[ref].astype(float))
     res["dps_stats"] = dstats
     res["seconds"] = time.time() - t0
     print(f"[{var}] done in {res['seconds']:.0f} s", flush=True)
@@ -311,12 +447,12 @@ def run_node(names_by_var, label, seeds_by_var, split="test"):
     out = {}
     for e in EPS:
         out[str(e)] = {}
-        for model in ("persistence", "linear") + NN:
+        for model in ("persistence", "linex", "nlms", "linear") + NN:
             fs = [make(v, model, seeds_by_var[v][model] if model in NN else None) for v in vs]
             out[str(e)][model] = {}
-            for mode in ("hourly", "independent", "piggyback"):
-                if model == "persistence" and mode == "hourly":
-                    continue                      # identical to anchored persistence (constant plan)
+            for mode in ("hourly", "independent", "piggyback", "independent+rb", "piggyback+rb"):
+                if model == "persistence" and (mode == "hourly" or mode.endswith("+rb")):
+                    continue                      # identical to anchored persistence (plan = last real value)
                 vals, infs = node_dps(fs, a, b, e, mode)
                 hist = np.bincount(vals, minlength=len(vs) + 1)
                 out[str(e)][model][mode] = {"hours": b - a, "packets": float((vals > 0).mean()),
@@ -386,25 +522,26 @@ def report(res):
     for e in map(str, res["eps"]):
         print(f"\neps = {float(e):.0%}")
         print(f"{'var':<6}" + "".join(f"{n:>13}" for n in BASE) + "".join(
-            f"{m.upper() + ' ' + mode:>18}" for m in NN for mode in ("hourly", "anch.")))
+            f"{m.upper() + ' ' + mode:>18}" for m in NN for mode in ("hourly", "anch.", "rebase")))
         for v, r in pv.items():
             D = r["dps"]["test"]
             cells = "".join(f"{100 * D[b][e]['anchored']['tx']:>13.1f}" for b in BASE)
             for m in NN:
-                for mode in ("hourly", "anchored"):
+                for mode in ("hourly", "anchored", "rebase"):
                     x = D[f"{m}/{r['deployed_seed'][m]}"][e][mode]
                     cells += f"{100 * x['tx']:>9.1f} {24 * x['n_inf'] / x['hours']:>5.1f}/d "
             print(f"{v:<6}{cells}")
 
-    print("\n=== DPS anchored, TEST, mean+-std over 5 seeds (tx %) ===")
-    for v, r in pv.items():
-        D = r["dps"]["test"]
-        s = ""
-        for m in NN:
-            for e in map(str, res["eps"]):
-                a = [100 * D[f"{m}/{k}"][e]["anchored"]["tx"] for k in res["seeds"]]
-                s += f"  {m} {float(e):.0%}: {np.mean(a):5.1f}+-{np.std(a):.1f}"
-        print(f"{v:<6}{s}")
+    for mode in ("anchored", "rebase"):
+        print(f"\n=== DPS {mode}, TEST, mean+-std over 5 seeds (tx %) ===")
+        for v, r in pv.items():
+            D = r["dps"]["test"]
+            s = ""
+            for m in NN:
+                for e in map(str, res["eps"]):
+                    a = [100 * D[f"{m}/{k}"][e][mode]["tx"] for k in res["seeds"]]
+                    s += f"  {m} {float(e):.0%}: {np.mean(a):5.1f}+-{np.std(a):.1f}"
+            print(f"{v:<6}{s}")
 
     for lbl, by_e in res["node"].items():
         print(f"\n=== Node {lbl} ({', '.join(res['node_vars'][lbl])}), TEST, deployed seeds ===")

@@ -1,26 +1,55 @@
 # TODO – DP: ESP32 DPS, LSTM vs MLP
 
-Stav k 2026-11-24. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
+Stav k 2026-11-26. Poradie podľa toho, koľko to pridá k hodnoteniu práce.
 
-## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-25)
+## Kapitola do knihy „Advanced Computing Applications“: termín 15. 12. 2026 (stav 2026-11-26)
 
 Návrh: `chapter/experimental_validation.md`, tabuľky: `make_tables.py` → `out/chapter_tables.md`.
-Ukotvené DPS, benchmark na ESP32-S3 (96/96 bitovo zhodných), Wi-Fi + MQTT z deep sleep a energia
-referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
+Editor chce: najlepšia predikcia vs. najsilnejší baseline, skutočná redukcia správ, skutočná úspora energie,
+latencia a pamäť ESP32-S3, najlepšia architektúra pre každú veličinu. Body 1, 2, 4, 5, 6 sú v návrhu, bod 3 (energia)
+je len čiastočne (časy z čipu × prúdy z datasheetov).
 
-Ďalej (rozhodnuté, ešte neurobené):
-- [ ] V kapitole aj v tabuľkách premenovať „persistence“ na **send-on-delta (persistence DPS)**, sú identické.
-      Verdikt oproti send-on-delta formulovať ako hranicu: pri ε = 10 % LSTM vyhráva (uzol −42 % správ,
-      −30.8 % energie), pri ε = 5 % ešte vyhráva (−8.1 % energie), pri ε = 2 % je lepší send-on-delta (+9.6 %).
-- [ ] Pridať baseline **NLMS adaptívny filter** (Santini & Römer 2006) a **send-on-delta s lineárnou
-      extrapoláciou** do `long_horizon.py` (single var + uzol) a do `make_tables.py`.
-- [ ] Vo verdikte oproti lineárnemu AR-X uviesť poctivo: v predikcii nie je sieť jednoznačne lepšia
-      (AR-X lepší pri teplote a tlaku, MLP pri GHI, inak remíza); hlavný prínos je protokol (ukotvené DPS + piggyback).
-- [ ] Formulácia „out of scope“: meranie na doske v kapitole je, mimo rozsahu je iba terénne nasadenie
-      s reálnymi senzormi a meraním prúdu (energia = časy namerané na čipe × prúdy z datasheetov).
-- [ ] Na ESP32 je teraz benchmark firmvér; živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
-- [ ] Commitnúť nové skripty (`long_horizon.py`, `export_bench.py`, `bench_capture.py`, `make_tables.py`,
-      `energy_model.py`, `firmware/main/bench.cc`, `chapter/`); `sdkconfig.bench*` obsahujú heslo k Wi-Fi a sú v .gitignore.
+### 1. Prepočty (PC má 16 GB RAM: púšťať postupne, nie súbežne; 26. 11. ich Claude Code zastavil pre nedostatok pamäte)
+- [ ] **Tréning NREL**: max 2–3 procesy naraz, popri tom nič iné (~1.5 h). Dáta sú už v `data/nrel_bms_hourly.csv`.
+      ```
+      $env:DPS_DATASET="nrel"; $env:OMP_NUM_THREADS="1"
+      .venv\Scripts\python compare_models.py --clock --seeds 0 1 2 3 4 --targets "TEMPERATURE[degC]" > out_nrel_temp.log
+      # ... rovnako HUMIDITY[%], Pressure[mbar], WIND_SPEED[m1s], GHI[kW1m2]
+      ```
+      `out_nrel_*.log` v koreni sú z prerušeného behu (iba seed 0), prepíšu sa.
+- [ ] **`long_horizon.py` postupne: SOLETE → Jena → NREL** (každý ~75 min, 4 jadrá). Už obsahuje NLMS,
+      send-on-delta s lineárnou extrapoláciou (linex) a rebase. `out/long_horizon.json` (SOLETE) je s rebase, ale bez
+      NLMS/linex; `out/jena/long_horizon.json` je bez rebase aj bez nových baselines.
+- [ ] `make_tables.py` → skontrolovať tabuľky C, G a H (H2 = s rebase). Tlak na Jene: overiť, či rebase opraví LSTM
+      (anchored 9.7 % vs persistence 2.6 % pri ε = 10 %) a či „výhra“ MLP nad AR-X pri tlaku nezmizne (na SOLETE zmizla).
+
+### 2. Energia (najslabší bod voči editorovi)
+- [ ] **Zmerať prúd dosky** (PPK2 / INA219, ak je k dispozícii): deep sleep, prebudenie, inferencia, jedna MQTT správa.
+      Nahradí prúdy z datasheetov → „actual energy savings“.
+- [ ] **Citlivosť na cenu správy do tabuľky F a sekcií 4–5** (namerané 26. 11., `out/esp32_wifi_lan.json`, router + broker v LAN):
+      správa z deep sleep 1147 ms s DHCP, **151 ms** so statickou IP + uloženým kanálom/BSSID (hotspot + verejný broker: 1790 ms).
+      Energia správy 594 / 381 / 50 mJ → úspora uzla (LSTM piggyback, ε 10 %) vs periodické 55.9 / 51.3 / **18.6 %**,
+      vs send-on-delta 27.9 / 24.0 / 4.3 %. Napísať poctivo: pri lacnej správe dominuje deep sleep a prínos DPS klesá.
+      Treba rozšíriť `energy_model.py` / `make_tables.py` o druhý a tretí čas správy (pole `wifi_fast` v JSON).
+- [ ] V texte: statická IP v praxi = rezervácia v routeri + fallback na plné skenovanie pri neúspechu.
+
+### 3. Text kapitoly
+- [ ] Doplniť NLMS a linex do sekcií 2, 3 a 6 (po prepočte).
+- [ ] Sekcia 6.1 „When does a network pay off over AR-X?“ (hotová pre SOLETE + Jena, anchored) aktualizovať s rebase a NREL;
+      odstrániť TODO poznámku v texte.
+- [ ] Rebase opísať v metóde (prínos aj pre AR-X: tlak SOLETE 7.4 % → 0.8 % správ).
+- [ ] Premenovať „Persistence DPS“ na send-on-delta v sekciách 3 a 5 (v tabuľkách už je).
+- [ ] Generalizácia na 3 datasetoch (tabuľka G); uzly pomenovať podľa obsahu, nie „node5“ (v Jene má 4 veličiny).
+- [ ] Limitations / Future work: hodinový krok (10-min dáta Jena/NREL sú k dispozícii), energia nie je meraná prúdom,
+      Wi-Fi čas závisí od siete.
+- [ ] ε je v % rozsahu (2/5/10 %), v tabuľkách je aj fyzikálna hodnota. V texte uviesť hodnoty v jednotkách
+      (napr. 10 % = 3.8 °C pri teplote na SOLETE) a zdôvodniť voľbu.
+- [ ] Chýba zvyšok kapitoly (úvod, súvisiaca práca, metóda, záver), ak sa nepíše inde.
+
+### 4. Upratanie
+- [ ] Na ESP32 je benchmark firmvér (`build_bench_lan`); živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
+- [ ] Mosquitto: po meraní `Start-Service mosquitto` (služba počúva iba na localhost; pre ESP32 treba
+      `mosquitto.exe -c mosquitto.conf -v` ako správca, firewall pravidlo „Mosquitto 1883“ je už vytvorené).
 
 ## Hotovo
 
@@ -91,5 +120,10 @@ referenčného uzla sú hotové (pozri README, sekcia „Dlhý horizont“).
 - [ ] Tlak na Jene, LSTM: anchored 16.6 / 12.8 / 9.7 % vs. persistence 16.9 / 6.4 / 2.6 % (MLP 17.2 / 5.5 / 2.2,
       SOLETE LSTM 15.5 / 3.8 / 1.0). S rastúcim ε skoro neklesá -> pravdepodobne bias/drift LSTM pri pomalom
       signáli. Preskúmať (bias plánu vs. horizont, rozptyl cez seedy 1.3–1.7) alebo v texte poctivo uviesť.
+- [~] **Tretí dataset NREL SRRL BMS** (loader a dáta hotové 26. 11., tréning a long_horizon chýbajú) (Golden, CO, 1829 m, 2019–2022, 1 min -> hodinové priemery, rovnakých 5 veličín
+      ako SOLETE vrátane GHI): `DPS_DATASET=nrel`, výstupy v `out/nrel/`, tabuľky A-N..D-N a G v `make_tables.py`.
+      NREL je od 2025 „National Laboratory of the Rockies“: API je na `midcdmz.nlr.gov` (nrel.gov sa už neprekladá).
+      Sťahovanie: 48 × ~64 MB, ~42 s/mesiac, cache po mesiacoch v `data/nrel_bms/`. Potom:
+      `compare_models.py --clock --seeds 0 1 2 3 4` a `long_horizon.py` s `$env:DPS_DATASET="nrel"`.
 - [ ] Názov uzla „node5“ znamená v SOLETE 5 premenných (s GHI), v Jene 4 (bez GHI). V texte ich pomenovať podľa
       obsahu, nie podľa čísla.
