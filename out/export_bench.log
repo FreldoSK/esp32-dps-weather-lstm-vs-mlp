@@ -1,0 +1,67 @@
+temp lstm seed 3 eps 2%: tx [892, 896], inf [1646, 896]
+temp lstm seed 3 eps 5%: tx [396, 349], inf [1646, 356]
+temp lstm seed 3 eps 10%: tx [136, 128], inf [1646, 154]
+temp mlp seed 4 eps 2%: tx [1031, 1022], inf [1646, 1022]
+temp mlp seed 4 eps 5%: tx [480, 478], inf [1646, 487]
+temp mlp seed 4 eps 10%: tx [160, 161], inf [1646, 190]
+hum lstm seed 4 eps 2%: tx [1251, 1221], inf [1646, 1221]
+hum lstm seed 4 eps 5%: tx [734, 727], inf [1646, 727]
+hum lstm seed 4 eps 10%: tx [315, 308], inf [1646, 310]
+hum mlp seed 3 eps 2%: tx [1251, 1253], inf [1646, 1254]
+hum mlp seed 3 eps 5%: tx [808, 786], inf [1646, 786]
+hum mlp seed 3 eps 10%: tx [352, 342], inf [1646, 347]
+pres lstm seed 1 eps 2%: tx [440, 323], inf [1646, 334]
+pres lstm seed 1 eps 5%: tx [140, 71], inf [1646, 116]
+pres lstm seed 1 eps 10%: tx [49, 19], inf [1646, 77]
+pres mlp seed 1 eps 2%: tx [941, 546], inf [1646, 560]
+pres mlp seed 1 eps 5%: tx [397, 131], inf [1646, 170]
+pres mlp seed 1 eps 10%: tx [180, 31], inf [1646, 89]
+wind lstm seed 0 eps 2%: tx [1016, 1041], inf [1646, 1041]
+wind lstm seed 0 eps 5%: tx [486, 499], inf [1646, 499]
+wind lstm seed 0 eps 10%: tx [164, 157], inf [1646, 181]
+wind mlp seed 1 eps 2%: tx [1055, 1083], inf [1646, 1083]
+wind mlp seed 1 eps 5%: tx [543, 520], inf [1646, 520]
+wind mlp seed 1 eps 10%: tx [192, 175], inf [1646, 197]
+ghi lstm seed 1 eps 2%: tx [928, 896], inf [1646, 897]
+ghi lstm seed 1 eps 5%: tx [549, 543], inf [1646, 544]
+ghi lstm seed 1 eps 10%: tx [309, 299], inf [1646, 301]
+ghi mlp seed 2 eps 2%: tx [899, 900], inf [1646, 901]
+ghi mlp seed 2 eps 5%: tx [572, 531], inf [1646, 532]
+ghi mlp seed 2 eps 10%: tx [323, 299], inf [1646, 300]
+node4 lstm eps 2% hourly: packets 1592 values 3511 inf 6584
+node4 lstm eps 2% independent: packets 1577 values 3336 inf 3348
+node4 lstm eps 2% piggyback: packets 1563 values 6252 inf 6252
+node4 lstm eps 5% hourly: packets 1194 values 1819 inf 6584
+node4 lstm eps 5% independent: packets 1155 values 1690 inf 1743
+node4 lstm eps 5% piggyback: packets 1092 values 4368 inf 4368
+node4 lstm eps 10% hourly: packets 648 values 809 inf 6584
+node4 lstm eps 10% independent: packets 610 values 754 inf 842
+node4 lstm eps 10% piggyback: packets 551 values 2204 inf 2204
+node4 mlp eps 2% hourly: packets 1619 values 4122 inf 6584
+node4 mlp eps 2% independent: packets 1601 values 3721 inf 3737
+node4 mlp eps 2% piggyback: packets 1599 values 6396 inf 6396
+node4 mlp eps 5% hourly: packets 1325 values 2257 inf 6584
+node4 mlp eps 5% independent: packets 1241 values 1926 inf 1975
+node4 mlp eps 5% piggyback: packets 1180 values 4720 inf 4720
+node4 mlp eps 10% hourly: packets 766 values 1015 inf 6584
+node4 mlp eps 10% independent: packets 653 values 833 inf 926
+node4 mlp eps 10% piggyback: packets 572 values 2288 inf 2288
+node5 lstm eps 2% hourly: packets 1620 values 4527 inf 8230
+node5 lstm eps 2% independent: packets 1619 values 4377 inf 4389
+node5 lstm eps 2% piggyback: packets 1613 values 8065 inf 8065
+node5 lstm eps 5% hourly: packets 1313 values 2305 inf 8230
+node5 lstm eps 5% independent: packets 1284 values 2189 inf 2242
+node5 lstm eps 5% piggyback: packets 1192 values 5960 inf 5960
+node5 lstm eps 10% hourly: packets 733 values 973 inf 8230
+node5 lstm eps 10% independent: packets 692 values 911 inf 1023
+node5 lstm eps 10% piggyback: packets 615 values 3075 inf 3075
+node5 mlp eps 2% hourly: packets 1636 values 5177 inf 8230
+node5 mlp eps 2% independent: packets 1627 values 4804 inf 4820
+node5 mlp eps 2% piggyback: packets 1629 values 8145 inf 8145
+node5 mlp eps 5% hourly: packets 1411 values 2800 inf 8230
+node5 mlp eps 5% independent: packets 1342 values 2446 inf 2495
+node5 mlp eps 5% piggyback: packets 1278 values 6390 inf 6390
+node5 mlp eps 10% hourly: packets 856 values 1207 inf 8230
+node5 mlp eps 10% independent: packets 744 values 1008 inf 1123
+node5 mlp eps 10% piggyback: packets 646 values 3230 inf 3230
+wrote C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\firmware\main\dps_bench.cc: 10 models, 36 node scenarios

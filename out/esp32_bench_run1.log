@@ -1,0 +1,243 @@
+     4.50 I (327) esp_image: segment 4: paddr=0014cec4 vaddr=4037e190 sizeBENCH {"type":"info","cpu_mhz":240,"esp_nn":1,"replay_hours":1646,"heap_internal_free":325260}
+     4.54 BENCH {"type":"model","var":"temp","kind":"lstm","seed":3,"model_bytes":11128,"arena_used":3448,"init_us_mean":1667.8,"init_us_min":1631,"heap_per_model":16520}
+     4.57 BENCH {"type":"model","var":"temp","kind":"mlp","seed":4,"model_bytes":20024,"arena_used":2920,"init_us_mean":1382.9,"init_us_min":1344,"heap_per_model":16520}
+     4.61 BENCH {"type":"model","var":"hum","kind":"lstm","seed":4,"model_bytes":11128,"arena_used":3448,"init_us_mean":1637.2,"init_us_min":1588,"heap_per_model":16520}
+     4.64 BENCH {"type":"model","var":"hum","kind":"mlp","seed":3,"model_bytes":20024,"arena_used":2920,"init_us_mean":1379.2,"init_us_min":1338,"heap_per_model":16520}
+     4.68 BENCH {"type":"model","var":"pres","kind":"lstm","seed":1,"model_bytes":11128,"arena_used":3448,"init_us_mean":1637.8,"init_us_min":1587,"heap_per_model":16520}
+     4.71 BENCH {"type":"model","var":"pres","kind":"mlp","seed":1,"model_bytes":20024,"arena_used":2920,"init_us_mean":1393.6,"init_us_min":1350,"heap_per_model":16520}
+     4.75 BENCH {"type":"model","var":"wind","kind":"lstm","seed":0,"model_bytes":11128,"arena_used":3448,"init_us_mean":1637.0,"init_us_min":1596,"heap_per_model":16520}
+     4.79 BENCH {"type":"model","var":"wind","kind":"mlp","seed":1,"model_bytes":20024,"arena_used":2920,"init_us_mean":1379.0,"init_us_min":1335,"heap_per_model":16520}
+     4.81 BENCH {"type":"model","var":"ghi","kind":"lstm","seed":1,"model_bytes":11128,"arena_used":3448,"init_us_mean":1633.5,"init_us_min":1589,"heap_per_model":16520}
+     4.86 BENCH {"type":"model","var":"ghi","kind":"mlp","seed":2,"model_bytes":20024,"arena_used":2920,"init_us_mean":1384.5,"init_us_min":1342,"heap_per_model":16520}
+    20.44 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"tx":892,"inf":1646,"crc":3865939409,"exp_tx":892,"exp_inf":1646,"exp_crc":3865939409,"match":1,"total_us":17231443,"inf_us_sum":17125921}
+    29.85 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":2,"mode":"anchored","hours":1646,"tx":896,"inf":896,"crc":2612191031,"exp_tx":896,"exp_inf":896,"exp_crc":2612191031,"match":1,"total_us":9397862,"inf_us_sum":9333887}
+    47.12 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"tx":396,"inf":1646,"crc":316232586,"exp_tx":396,"exp_inf":1646,"exp_crc":316232586,"match":1,"total_us":17255449,"inf_us_sum":17147094}
+    50.86 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":5,"mode":"anchored","hours":1646,"tx":349,"inf":356,"crc":2129063856,"exp_tx":349,"exp_inf":356,"exp_crc":2129063856,"match":1,"total_us":3734987,"inf_us_sum":3708744}
+    68.13 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"tx":136,"inf":1646,"crc":1930291573,"exp_tx":136,"exp_inf":1646,"exp_crc":1930291573,"match":1,"total_us":17255436,"inf_us_sum":17147080}
+    69.76 BENCH {"type":"dps","var":"temp","kind":"lstm","eps_pct":10,"mode":"anchored","hours":1646,"tx":128,"inf":154,"crc":381732090,"exp_tx":128,"exp_inf":154,"exp_crc":381732090,"match":1,"total_us":1616647,"inf_us_sum":1604546}
+    70.19 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"tx":1031,"inf":1646,"crc":795831385,"exp_tx":1031,"exp_inf":1646,"exp_crc":795831385,"match":1,"total_us":421558,"inf_us_sum":346064}
+    70.46 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":2,"mode":"anchored","hours":1646,"tx":1022,"inf":1022,"crc":3110610532,"exp_tx":1022,"exp_inf":1022,"exp_crc":3110610532,"match":1,"total_us":266692,"inf_us_sum":214362}
+    70.89 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"tx":480,"inf":1646,"crc":2569738634,"exp_tx":480,"exp_inf":1646,"exp_crc":2569738634,"match":1,"total_us":420593,"inf_us_sum":345252}
+    71.03 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":5,"mode":"anchored","hours":1646,"tx":478,"inf":487,"crc":3765758706,"exp_tx":478,"exp_inf":487,"exp_crc":3765758706,"match":1,"total_us":127859,"inf_us_sum":102217}
+    71.46 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"tx":160,"inf":1646,"crc":1723682432,"exp_tx":160,"exp_inf":1646,"exp_crc":1723682432,"match":1,"total_us":420620,"inf_us_sum":345223}
+    71.51 BENCH {"type":"dps","var":"temp","kind":"mlp","eps_pct":10,"mode":"anchored","hours":1646,"tx":161,"inf":190,"crc":1277031556,"exp_tx":161,"exp_inf":190,"exp_crc":1277031556,"match":1,"total_us":50797,"inf_us_sum":39987}
+    88.77 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"tx":1251,"inf":1646,"crc":1479636720,"exp_tx":1251,"exp_inf":1646,"exp_crc":1479636720,"match":1,"total_us":17242057,"inf_us_sum":17136714}
+   101.58 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":2,"mode":"anchored","hours":1646,"tx":1221,"inf":1221,"crc":323492758,"exp_tx":1221,"exp_inf":1221,"exp_crc":323492758,"match":1,"total_us":12795727,"inf_us_sum":12711631}
+   118.84 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"tx":734,"inf":1646,"crc":4037175972,"exp_tx":734,"exp_inf":1646,"exp_crc":4037175972,"match":1,"total_us":17269614,"inf_us_sum":17161396}
+   126.49 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":5,"mode":"anchored","hours":1646,"tx":727,"inf":727,"crc":2449233976,"exp_tx":727,"exp_inf":727,"exp_crc":2449233976,"match":1,"total_us":7631827,"inf_us_sum":7579716}
+   143.77 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"tx":315,"inf":1646,"crc":2789362621,"exp_tx":315,"exp_inf":1646,"exp_crc":2789362621,"match":1,"total_us":17269606,"inf_us_sum":17161353}
+   147.03 BENCH {"type":"dps","var":"hum","kind":"lstm","eps_pct":10,"mode":"anchored","hours":1646,"tx":308,"inf":310,"crc":3757015287,"exp_tx":308,"exp_inf":310,"exp_crc":3757015287,"match":1,"total_us":3255252,"inf_us_sum":3232283}
+   147.46 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"tx":1251,"inf":1646,"crc":2251642742,"exp_tx":1251,"exp_inf":1646,"exp_crc":2251642742,"match":1,"total_us":420873,"inf_us_sum":345575}
+   147.80 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":2,"mode":"anchored","hours":1646,"tx":1253,"inf":1254,"crc":1589488420,"exp_tx":1253,"exp_inf":1254,"exp_crc":1589488420,"match":1,"total_us":326402,"inf_us_sum":262682}
+   148.23 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"tx":808,"inf":1646,"crc":970336451,"exp_tx":808,"exp_inf":1646,"exp_crc":970336451,"match":1,"total_us":419907,"inf_us_sum":344731}
+   148.44 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":5,"mode":"anchored","hours":1646,"tx":786,"inf":786,"crc":1755235964,"exp_tx":786,"exp_inf":786,"exp_crc":1755235964,"match":1,"total_us":205176,"inf_us_sum":164717}
+   148.86 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"tx":352,"inf":1646,"crc":476138406,"exp_tx":352,"exp_inf":1646,"exp_crc":476138406,"match":1,"total_us":419914,"inf_us_sum":344724}
+   148.96 BENCH {"type":"dps","var":"hum","kind":"mlp","eps_pct":10,"mode":"anchored","hours":1646,"tx":342,"inf":347,"crc":1655399066,"exp_tx":342,"exp_inf":347,"exp_crc":1655399066,"match":1,"total_us":91461,"inf_us_sum":72810}
+   166.23 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"tx":440,"inf":1646,"crc":3673160810,"exp_tx":440,"exp_inf":1646,"exp_crc":3673160810,"match":1,"total_us":17257579,"inf_us_sum":17152334}
+   169.74 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":2,"mode":"anchored","hours":1646,"tx":323,"inf":334,"crc":2723191797,"exp_tx":323,"exp_inf":334,"exp_crc":2723191797,"match":1,"total_us":3502222,"inf_us_sum":3478208}
+   187.00 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"tx":140,"inf":1646,"crc":2915448396,"exp_tx":140,"exp_inf":1646,"exp_crc":2915448396,"match":1,"total_us":17244980,"inf_us_sum":17140067}
+   188.22 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":5,"mode":"anchored","hours":1646,"tx":71,"inf":116,"crc":3684288747,"exp_tx":71,"exp_inf":116,"exp_crc":3684288747,"match":1,"total_us":1218237,"inf_us_sum":1209030}
+   205.50 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"tx":49,"inf":1646,"crc":500856247,"exp_tx":49,"exp_inf":1646,"exp_crc":500856247,"match":1,"total_us":17256653,"inf_us_sum":17151706}
+   206.30 BENCH {"type":"dps","var":"pres","kind":"lstm","eps_pct":10,"mode":"anchored","hours":1646,"tx":19,"inf":77,"crc":1672895794,"exp_tx":19,"exp_inf":77,"exp_crc":1672895794,"match":1,"total_us":809231,"inf_us_sum":802674}
+   206.74 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"tx":941,"inf":1646,"crc":2539995942,"exp_tx":941,"exp_inf":1646,"exp_crc":2539995942,"match":1,"total_us":421394,"inf_us_sum":346129}
+   206.89 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":2,"mode":"anchored","hours":1646,"tx":546,"inf":560,"crc":1968957400,"exp_tx":546,"exp_inf":560,"exp_crc":1968957400,"match":1,"total_us":146846,"inf_us_sum":117630}
+   207.32 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"tx":397,"inf":1646,"crc":2710399963,"exp_tx":397,"exp_inf":1646,"exp_crc":2710399963,"match":1,"total_us":420441,"inf_us_sum":345328}
+   207.37 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":5,"mode":"anchored","hours":1646,"tx":131,"inf":170,"crc":2349401693,"exp_tx":131,"exp_inf":170,"exp_crc":2349401693,"match":1,"total_us":45633,"inf_us_sum":35818}
+   207.81 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"tx":180,"inf":1646,"crc":3463545270,"exp_tx":180,"exp_inf":1646,"exp_crc":3463545270,"match":1,"total_us":420436,"inf_us_sum":345288}
+   207.84 BENCH {"type":"dps","var":"pres","kind":"mlp","eps_pct":10,"mode":"anchored","hours":1646,"tx":31,"inf":89,"crc":2000675963,"exp_tx":31,"exp_inf":89,"exp_crc":2000675963,"match":1,"total_us":24617,"inf_us_sum":18838}
+   225.11 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"tx":1016,"inf":1646,"crc":1508011409,"exp_tx":1016,"exp_inf":1646,"exp_crc":1508011409,"match":1,"total_us":17256973,"inf_us_sum":17151735}
+   236.03 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":2,"mode":"anchored","hours":1646,"tx":1041,"inf":1041,"crc":1914135251,"exp_tx":1041,"exp_inf":1041,"exp_crc":1914135251,"match":1,"total_us":10909857,"inf_us_sum":10837908}
+   253.28 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"tx":486,"inf":1646,"crc":1474270369,"exp_tx":486,"exp_inf":1646,"exp_crc":1474270369,"match":1,"total_us":17255249,"inf_us_sum":17146949}
+   258.54 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":5,"mode":"anchored","hours":1646,"tx":499,"inf":499,"crc":104425971,"exp_tx":499,"exp_inf":499,"exp_crc":104425971,"match":1,"total_us":5234540,"inf_us_sum":5198328}
+   275.79 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"tx":164,"inf":1646,"crc":1657195936,"exp_tx":164,"exp_inf":1646,"exp_crc":1657195936,"match":1,"total_us":17255236,"inf_us_sum":17146963}
+   277.70 BENCH {"type":"dps","var":"wind","kind":"lstm","eps_pct":10,"mode":"anchored","hours":1646,"tx":157,"inf":181,"crc":4044836400,"exp_tx":157,"exp_inf":181,"exp_crc":4044836400,"match":1,"total_us":1899788,"inf_us_sum":1885814}
+   278.13 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"tx":1055,"inf":1646,"crc":2802001456,"exp_tx":1055,"exp_inf":1646,"exp_crc":2802001456,"match":1,"total_us":421259,"inf_us_sum":345811}
+   278.42 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":2,"mode":"anchored","hours":1646,"tx":1083,"inf":1083,"crc":2167047257,"exp_tx":1083,"exp_inf":1083,"exp_crc":2167047257,"match":1,"total_us":282372,"inf_us_sum":227060}
+   278.85 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"tx":543,"inf":1646,"crc":1764479923,"exp_tx":543,"exp_inf":1646,"exp_crc":1764479923,"match":1,"total_us":420274,"inf_us_sum":344983}
+   279.01 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":5,"mode":"anchored","hours":1646,"tx":520,"inf":520,"crc":1469825257,"exp_tx":520,"exp_inf":520,"exp_crc":1469825257,"match":1,"total_us":136391,"inf_us_sum":109109}
+   279.43 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"tx":192,"inf":1646,"crc":2882475813,"exp_tx":192,"exp_inf":1646,"exp_crc":2882475813,"match":1,"total_us":420239,"inf_us_sum":344948}
+   279.49 BENCH {"type":"dps","var":"wind","kind":"mlp","eps_pct":10,"mode":"anchored","hours":1646,"tx":175,"inf":197,"crc":3050821526,"exp_tx":175,"exp_inf":197,"exp_crc":3050821526,"match":1,"total_us":52630,"inf_us_sum":41439}
+   296.75 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"tx":928,"inf":1646,"crc":1164072171,"exp_tx":928,"exp_inf":1646,"exp_crc":1164072171,"match":1,"total_us":17256949,"inf_us_sum":17151855}
+   306.17 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":2,"mode":"anchored","hours":1646,"tx":896,"inf":897,"crc":4103580648,"exp_tx":896,"exp_inf":897,"exp_crc":4103580648,"match":1,"total_us":9408902,"inf_us_sum":9346871}
+   323.45 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"tx":549,"inf":1646,"crc":3840331435,"exp_tx":549,"exp_inf":1646,"exp_crc":3840331435,"match":1,"total_us":17269834,"inf_us_sum":17161749}
+   329.18 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":5,"mode":"anchored","hours":1646,"tx":543,"inf":544,"crc":3440766131,"exp_tx":543,"exp_inf":544,"exp_crc":3440766131,"match":1,"total_us":5711238,"inf_us_sum":5671987}
+   346.46 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"tx":309,"inf":1646,"crc":2365357672,"exp_tx":309,"exp_inf":1646,"exp_crc":2365357672,"match":1,"total_us":17269851,"inf_us_sum":17161703}
+   349.63 BENCH {"type":"dps","var":"ghi","kind":"lstm","eps_pct":10,"mode":"anchored","hours":1646,"tx":299,"inf":301,"crc":2462065964,"exp_tx":299,"exp_inf":301,"exp_crc":2462065964,"match":1,"total_us":3160801,"inf_us_sum":3138530}
+   350.05 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"tx":899,"inf":1646,"crc":2664958665,"exp_tx":899,"exp_inf":1646,"exp_crc":2664958665,"match":1,"total_us":421486,"inf_us_sum":346304}
+   350.29 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":2,"mode":"anchored","hours":1646,"tx":900,"inf":901,"crc":41412985,"exp_tx":900,"exp_inf":901,"exp_crc":41412985,"match":1,"total_us":235292,"inf_us_sum":189178}
+   350.72 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"tx":572,"inf":1646,"crc":2177105502,"exp_tx":572,"exp_inf":1646,"exp_crc":2177105502,"match":1,"total_us":420517,"inf_us_sum":345432}
+   350.87 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":5,"mode":"anchored","hours":1646,"tx":531,"inf":532,"crc":1498935541,"exp_tx":531,"exp_inf":532,"exp_crc":1498935541,"match":1,"total_us":139589,"inf_us_sum":111802}
+   351.30 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"tx":323,"inf":1646,"crc":2938835528,"exp_tx":323,"exp_inf":1646,"exp_crc":2938835528,"match":1,"total_us":420512,"inf_us_sum":345462}
+   351.38 BENCH {"type":"dps","var":"ghi","kind":"mlp","eps_pct":10,"mode":"anchored","hours":1646,"tx":299,"inf":300,"crc":1367416590,"exp_tx":299,"exp_inf":300,"exp_crc":1367416590,"match":1,"total_us":79386,"inf_us_sum":63149}
+   421.54 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"packets":1592,"values":3511,"inf":6584,"exp_packets":1592,"exp_values":3511,"exp_inf":6584,"match":1,"total_us":70136338}
+   456.95 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":2,"mode":"independent","hours":1646,"packets":1577,"values":3336,"inf":3348,"exp_packets":1577,"exp_values":3336,"exp_inf":3348,"match":1,"total_us":35399304}
+   523.49 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":2,"mode":"piggyback","hours":1646,"packets":1563,"values":6252,"inf":6252,"exp_packets":1563,"exp_values":6252,"exp_inf":6252,"match":1,"total_us":66536299}
+   593.58 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"packets":1194,"values":1819,"inf":6584,"exp_packets":1194,"exp_values":1819,"exp_inf":6584,"match":1,"total_us":70081516}
+   612.03 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":5,"mode":"independent","hours":1646,"packets":1155,"values":1690,"inf":1743,"exp_packets":1155,"exp_values":1690,"exp_inf":1743,"match":1,"total_us":18439451}
+   658.53 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":5,"mode":"piggyback","hours":1646,"packets":1092,"values":4368,"inf":4368,"exp_packets":1092,"exp_values":4368,"exp_inf":4368,"match":1,"total_us":46495669}
+   728.62 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"packets":648,"values":809,"inf":6584,"exp_packets":648,"exp_values":809,"exp_inf":6584,"match":1,"total_us":70079656}
+   737.55 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":10,"mode":"independent","hours":1646,"packets":610,"values":754,"inf":842,"exp_packets":610,"exp_values":754,"exp_inf":842,"match":1,"total_us":8921111}
+   761.03 BENCH {"type":"node","node":"node4","kind":"lstm","eps_pct":10,"mode":"piggyback","hours":1646,"packets":551,"values":2204,"inf":2204,"exp_packets":551,"exp_values":2204,"exp_inf":2204,"match":1,"total_us":23475924}
+   768.43 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"packets":1619,"values":4122,"inf":6584,"exp_packets":1619,"exp_values":4122,"exp_inf":6584,"match":1,"total_us":7392151}
+   771.56 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":2,"mode":"independent","hours":1646,"packets":1601,"values":3721,"inf":3737,"exp_packets":1601,"exp_values":3721,"exp_inf":3737,"match":1,"total_us":3123563}
+   778.74 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":2,"mode":"piggyback","hours":1646,"packets":1599,"values":6396,"inf":6396,"exp_packets":1599,"exp_values":6396,"exp_inf":6396,"match":1,"total_us":7173822}
+   786.14 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"packets":1325,"values":2257,"inf":6584,"exp_packets":1325,"exp_values":2257,"exp_inf":6584,"match":1,"total_us":7391666}
+   787.48 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":5,"mode":"independent","hours":1646,"packets":1241,"values":1926,"inf":1975,"exp_packets":1241,"exp_values":1926,"exp_inf":1975,"match":1,"total_us":1329500}
+   792.79 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":5,"mode":"piggyback","hours":1646,"packets":1180,"values":4720,"inf":4720,"exp_packets":1180,"exp_values":4720,"exp_inf":4720,"match":1,"total_us":5296644}
+   800.19 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"packets":766,"values":1015,"inf":6584,"exp_packets":766,"exp_values":1015,"exp_inf":6584,"match":1,"total_us":7398714}
+   800.86 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":10,"mode":"independent","hours":1646,"packets":653,"values":833,"inf":926,"exp_packets":653,"exp_values":833,"exp_inf":926,"match":1,"total_us":662819}
+   803.45 BENCH {"type":"node","node":"node4","kind":"mlp","eps_pct":10,"mode":"piggyback","hours":1646,"packets":572,"values":2288,"inf":2288,"exp_packets":572,"exp_values":2288,"exp_inf":2288,"match":1,"total_us":2580980}
+   892.10 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":2,"mode":"hourly","hours":1646,"packets":1620,"values":4527,"inf":8230,"exp_packets":1620,"exp_values":4527,"exp_inf":8230,"match":1,"total_us":88644161}
+   938.74 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":2,"mode":"independent","hours":1646,"packets":1619,"values":4377,"inf":4389,"exp_packets":1619,"exp_values":4377,"exp_inf":4389,"match":1,"total_us":46620450}
+  1025.58 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":2,"mode":"piggyback","hours":1646,"packets":1613,"values":8065,"inf":8065,"exp_packets":1613,"exp_values":8065,"exp_inf":8065,"match":1,"total_us":86842155}
+  1114.28 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":5,"mode":"hourly","hours":1646,"packets":1313,"values":2305,"inf":8230,"exp_packets":1313,"exp_values":2305,"exp_inf":8230,"match":1,"total_us":88689588}
+  1138.10 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":5,"mode":"independent","hours":1646,"packets":1284,"values":2189,"inf":2242,"exp_packets":1284,"exp_values":2189,"exp_inf":2242,"match":1,"total_us":23802739}
+  1202.28 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":5,"mode":"piggyback","hours":1646,"packets":1192,"values":5960,"inf":5960,"exp_packets":1192,"exp_values":5960,"exp_inf":5960,"match":1,"total_us":64188397}
+  1290.98 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":10,"mode":"hourly","hours":1646,"packets":733,"values":973,"inf":8230,"exp_packets":733,"exp_values":973,"exp_inf":8230,"match":1,"total_us":88679001}
+  1301.88 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":10,"mode":"independent","hours":1646,"packets":692,"values":911,"inf":1023,"exp_packets":692,"exp_values":911,"exp_inf":1023,"match":1,"total_us":10889556}
+  1335.01 BENCH {"type":"node","node":"node5","kind":"lstm","eps_pct":10,"mode":"piggyback","hours":1646,"packets":615,"values":3075,"inf":3075,"exp_packets":615,"exp_values":3075,"exp_inf":3075,"match":1,"total_us":33128039}
+  1344.47 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":2,"mode":"hourly","hours":1646,"packets":1636,"values":5177,"inf":8230,"exp_packets":1636,"exp_values":5177,"exp_inf":8230,"match":1,"total_us":9439588}
+  1349.24 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":2,"mode":"independent","hours":1646,"packets":1627,"values":4804,"inf":4820,"exp_packets":1627,"exp_values":4804,"exp_inf":4820,"match":1,"total_us":4767520}
+  1358.59 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":2,"mode":"piggyback","hours":1646,"packets":1629,"values":8145,"inf":8145,"exp_packets":1629,"exp_values":8145,"exp_inf":8145,"match":1,"total_us":9334419}
+  1368.03 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":5,"mode":"hourly","hours":1646,"packets":1411,"values":2800,"inf":8230,"exp_packets":1411,"exp_values":2800,"exp_inf":8230,"match":1,"total_us":9436117}
+  1370.04 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":5,"mode":"independent","hours":1646,"packets":1342,"values":2446,"inf":2495,"exp_packets":1342,"exp_values":2446,"exp_inf":2495,"match":1,"total_us":2009771}
+  1377.38 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":5,"mode":"piggyback","hours":1646,"packets":1278,"values":6390,"inf":6390,"exp_packets":1278,"exp_values":6390,"exp_inf":6390,"match":1,"total_us":7333804}
+  1386.84 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":10,"mode":"hourly","hours":1646,"packets":856,"values":1207,"inf":8230,"exp_packets":856,"exp_values":1207,"exp_inf":8230,"match":1,"total_us":9436441}
+  1387.75 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":10,"mode":"independent","hours":1646,"packets":744,"values":1008,"inf":1123,"exp_packets":744,"exp_values":1008,"exp_inf":1123,"match":1,"total_us":902790}
+  1391.48 BENCH {"type":"node","node":"node5","kind":"mlp","eps_pct":10,"mode":"piggyback","hours":1646,"packets":646,"values":3230,"inf":3230,"exp_packets":646,"exp_values":3230,"exp_inf":3230,"match":1,"total_us":3721200}
+  1391.49 BENCH {"type":"latency","var":"temp","kind":"lstm","n":25658,"mean_us":10551.5,"min_us":10383,"max_us":11246}
+  1391.50 BENCH {"type":"latency","var":"temp","kind":"mlp","n":26815,"mean_us":812.4,"min_us":209,"max_us":1156}
+  1391.50 BENCH {"type":"latency","var":"hum","kind":"lstm","n":28214,"mean_us":10537.9,"min_us":10398,"max_us":11007}
+  1391.51 BENCH {"type":"latency","var":"hum","kind":"mlp","n":28879,"mean_us":782.0,"min_us":209,"max_us":1158}
+  1391.52 BENCH {"type":"latency","var":"pres","kind":"lstm","n":23021,"mean_us":10559.4,"min_us":10387,"max_us":11008}
+  1391.52 BENCH {"type":"latency","var":"pres","kind":"mlp","n":24175,"mean_us":845.4,"min_us":209,"max_us":1164}
+  1391.53 BENCH {"type":"latency","var":"wind","kind":"lstm","n":16738,"mean_us":10546.6,"min_us":10398,"max_us":10999}
+  1391.54 BENCH {"type":"latency","var":"wind","kind":"mlp","n":17029,"mean_us":705.7,"min_us":208,"max_us":1157}
+  1391.55 BENCH {"type":"latency","var":"ghi","kind":"lstm","n":26666,"mean_us":10549.7,"min_us":10413,"max_us":11019}
+  1391.56 BENCH {"type":"latency","var":"ghi","kind":"mlp","n":26917,"mean_us":808.3,"min_us":208,"max_us":1167}
+  1391.57 BENCH {"type":"phase1_done","all_match":1,"heap_internal_free":160060,"heap_internal_min":143672}
+  1391.57 BENCH {"type":"sleep_cycles_start","cycles":13}
+  1405.75 I (331) esp_image: segment 4: paddr=0014cec4 vaddr=4037e190 sizeI (517) wifi:wifi firmware version: 00ad238
+  1405.75 I (517) wifi:wifi certification version: v7.0
+  1405.75 I (517) wifi:config NVS flash: enabled
+  1405.76 I (527) wifi:config nano formatting: disabled
+  1405.76 I (527) wifi:Init data frame dynamic rx buffer num: 32
+  1405.77 I (537) wifi:Init static rx mgmt buffer num: 5
+  1405.77 I (537) wifi:Init management short buffer num: 32
+  1405.77 I (537) wifi:Init dynamic tx buffer num: 32
+  1405.78 I (547) wifi:Init static tx FG buffer num: 2
+  1405.78 I (547) wifi:Init static rx buffer size: 1600
+  1405.79 I (557) wifi:Init static rx buffer num: 10
+  1405.79 I (557) wifi:Init dynamic rx buffer num: 32
+  1405.79 I (567) wifi_init: rx ba win: 6
+  1405.80 I (567) wifi_init: accept mbox: 6
+  1405.80 I (567) wifi_init: tcpip mbox: 32
+  1405.80 I (567) wifi_init: udp mbox: 6
+  1405.80 I (577) wifi_init: tcp mbox: 6
+  1405.81 I (577) wifi_init: tcp tx win: 5760
+  1405.81 I (577) wifi_init: tcp rx win: 5760
+  1405.81 I (587) wifi_init: tcp mss: 1440
+  1405.82 I (587) wifi_init: WiFi IRAM OP enabled
+  1405.82 I (587) wifi_init: WiFi RX IRAM OP enabled
+  1405.83 W (597) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+  1405.84 I (597) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+  1405.84 I (617) phy: error: pll_cal exceeds 2ms!!!
+  1405.87 I (647) wifi:mode : sta (30:ed:a0:21:42:94)
+  1405.87 I (647) wifi:enable tsf
+  1425.87 I (20647) wifi:flush txq
+  1425.87 I (20647) wifi:stop sw txq
+  1425.87 I (20647) wifi:lmac stop hw txq
+  1427.40 I (528) wifi:Init data frame dynamic rx buffer num: 32
+  1427.41 I (538) wifi:Init static rx mgmt buffer num: 5
+  1427.41 I (538) wifi:Init management short buffer num: 32
+  1427.42 I (538) wifi:Init dynamic tx buffer num: 32
+  1427.42 I (548) wifi:Init static tx FG buffer num: 2
+  1427.42 I (548) wifi:Init static rx buffer size: 1600
+  1427.43 I (558) wifi:Init static rx buffer num: 10
+  1427.43 I (558) wifi:Init dynamic rx buffer num: 32
+  1427.43 I (568) wifi_init: rx ba win: 6
+  1427.44 I (568) wifi_init: accept mbox: 6
+  1427.44 I (568) wifi_init: tcpip mbox: 32
+  1427.44 I (568) wifi_init: udp mbox: 6
+  1427.45 I (578) wifi_init: tcp mbox: 6
+  1427.45 I (578) wifi_init: tcp tx win: 5760
+  1427.45 I (578) wifi_init: tcp rx win: 5760
+  1427.46 I (588) wifi_init: tcp mss: 1440
+  1427.46 I (588) wifi_init: WiFi IRAM OP enabled
+  1427.46 I (588) wifi_init: WiFi RX IRAM OP enabled
+  1427.47 W (598) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+  1427.48 I (598) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+  1427.50 I (628) wifi:mode : sta (30:ed:a0:21:42:94)
+  1427.50 I (628) wifi:enable tsf
+  1447.51 I (20638) wifi:flush txq
+  1447.51 I (20638) wifi:stop sw txq
+  1447.51 I (20638) wifi:lmac stop hw txq
+  1449.05 I (331) esp_image: segment 4: paddr=0014cec4 vaddr=4037e190 sizeI (547) wifi:Init static rx buffer size: 1600
+  1449.06 I (557) wifi:Init static rx buffer num: 10
+  1449.06 I (557) wifi:Init dynamic rx buffer num: 32
+  1449.07 I (567) wifi_init: rx ba win: 6
+  1449.07 I (567) wifi_init: accept mbox: 6
+  1449.07 I (567) wifi_init: tcpip mbox: 32
+  1449.07 I (567) wifi_init: udp mbox: 6
+  1449.08 I (577) wifi_init: tcp mbox: 6
+  1449.08 I (577) wifi_init: tcp tx win: 5760
+  1449.08 I (577) wifi_init: tcp rx win: 5760
+  1449.08 I (587) wifi_init: tcp mss: 1440
+  1449.09 I (587) wifi_init: WiFi IRAM OP enabled
+  1449.10 I (587) wifi_init: WiFi RX IRAM OP enabled
+  1449.11 W (597) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+  1449.11 I (597) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+  1449.13 I (627) wifi:mode : sta (30:ed:a0:21:42:94)
+  1449.13 I (627) wifi:enable tsf
+  1469.14 I (20637) wifi:flush txq
+  1469.14 I (20637) wifi:stop sw txq
+  1469.14 I (20637) wifi:lmac stop hw txq
+  1470.67 I (332) esp_image: segment 4: paddr=0014cec4 vaddr=4037e190 sizeI (528) wifi:Init data frame dynamic rx buffer num: 32
+  1470.67 I (538) wifi:Init static rx mgmt buffer num: 5
+  1470.68 I (538) wifi:Init management short buffer num: 32
+  1470.68 I (538) wifi:Init dynamic tx buffer num: 32
+  1470.69 I (548) wifi:Init static tx FG buffer num: 2
+  1470.69 I (548) wifi:Init static rx buffer size: 1600
+  1470.69 I (558) wifi:Init static rx buffer num: 10
+  1470.70 I (558) wifi:Init dynamic rx buffer num: 32
+  1470.70 I (568) wifi_init: rx ba win: 6
+  1470.70 I (568) wifi_init: accept mbox: 6
+  1470.70 I (568) wifi_init: tcpip mbox: 32
+  1470.71 I (568) wifi_init: udp mbox: 6
+  1470.71 I (578) wifi_init: tcp mbox: 6
+  1470.72 I (578) wifi_init: tcp tx win: 5760
+  1470.72 I (578) wifi_init: tcp rx win: 5760
+  1470.72 I (588) wifi_init: tcp mss: 1440
+  1470.72 I (588) wifi_init: WiFi IRAM OP enabled
+  1470.72 I (588) wifi_init: WiFi RX IRAM OP enabled
+  1470.73 W (598) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+  1470.74 I (598) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+  1470.77 I (638) wifi:mode : sta (30:ed:a0:21:42:94)
+  1470.77 I (638) wifi:enable tsf
+  1490.77 I (20638) wifi:flush txq
+  1490.77 I (20638) wifi:stop sw txq
+  1490.77 I (20638) wifi:lmac stop hw txq
+  1492.31 I (538) wifi:Init dynamic tx buffer num: 32
+  1492.32 I (548) wifi:Init static tx FG buffer num: 2
+  1492.32 I (548) wifi:Init static rx buffer size: 1600
+  1492.33 I (558) wifi:Init static rx buffer num: 10
+  1492.33 I (558) wifi:Init dynamic rx buffer num: 32
+  1492.33 I (568) wifi_init: rx ba win: 6
+  1492.34 I (568) wifi_init: accept mbox: 6
+  1492.34 I (568) wifi_init: tcpip mbox: 32
+  1492.34 I (568) wifi_init: udp mbox: 6
+  1492.35 I (578) wifi_init: tcp mbox: 6
+  1492.35 I (578) wifi_init: tcp tx win: 5760
+  1492.35 I (578) wifi_init: tcp rx win: 5760
+  1492.36 I (588) wifi_init: tcp mss: 1440
+  1492.36 I (588) wifi_init: WiFi IRAM OP enabled
+  1492.36 I (588) wifi_init: WiFi RX IRAM OP enabled
+  1492.37 W (598) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+  1492.38 I (598) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+  1492.40 I (638) wifi:mode : sta (30:ed:a0:21:42:94)
+  1492.40 I (638) wifi:enable tsf
+  1512.40 I (20638) wifi:flush txq
+  1512.40 I (20638) wifi:stop sw txq
+  1512.41 I (20638) wifi:lmac stop hw txq
+  1515.43 BENCH {"type":"wake","sleep_us":1000000,"silent":4,"replan":4,"wifi":5,"boot_us":[498196,497994,496565,484515,496852,496782,496779,497772,497380,499321,497833,498526,498621],"work_us":[129,130,129,129,53591,53593,53589,53586,20149810,20139878,20139820,20139828,20139824],"wifi_ip_us":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],"mqtt_conn_us":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],"mqtt_puback_us":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]}
+  1515.43 BENCH {"type":"done"}

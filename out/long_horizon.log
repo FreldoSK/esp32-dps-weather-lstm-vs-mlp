@@ -1,0 +1,174 @@
+[pres] done in 257 s
+[temp] done in 359 s
+[wind] done in 421 s
+[hum] done in 502 s
+[ghi] done in 343 s
+[node node4] eps 0.02 done
+[node node5] eps 0.02 done
+[node node4] eps 0.05 done
+[node node5] eps 0.05 done
+[node node4] eps 0.1 done
+[node node5] eps 0.1 done
+-> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\out\long_horizon.json
+
+=== Forecasting, TEST, MAE over 24 h (int8 networks: mean+-std over seeds; best baseline chosen on VAL) ===
+var   unit      persistence   seasonal24  climatology       linear             MLP            LSTM   best on VAL
+temp  degC            3.329        2.146        2.964        1.775     2.016+-0.067     1.982+-0.035   lstm
+hum   %               0.144        0.094        0.087        0.074     0.074+-0.001     0.073+-0.001   linear
+pres  mbar            1.837        3.106        4.756        1.490     1.994+-0.023     1.705+-0.052   linear
+wind  m/s             1.372        1.356        1.364        1.048     1.053+-0.027     1.046+-0.011   lstm
+ghi   kW/m2           0.255        0.073        0.064        0.067     0.064+-0.000     0.065+-0.000   mlp
+
+block bootstrap (168 h blocks) of per-window MAE difference, TEST: mean [95% CI] p
+  temp  lstm_vs_linear            +0.2069 [+0.1249, +0.3638]  p=0.000
+  temp  mlp_vs_linear             +0.2410 [+0.1783, +0.3351]  p=0.000
+  temp  lstm_vs_mlp               -0.0341 [-0.0858, +0.0605]  p=0.781
+  hum   lstm_vs_linear            -0.0011 [-0.0039, +0.0022]  p=0.407
+  hum   mlp_vs_linear             +0.0003 [-0.0016, +0.0033]  p=0.645
+  hum   lstm_vs_mlp               -0.0014 [-0.0036, +0.0000]  p=0.051
+  pres  lstm_vs_linear            +0.2147 [+0.0675, +0.3748]  p=0.000
+  pres  mlp_vs_linear             +0.5037 [+0.3924, +0.6689]  p=0.000
+  pres  lstm_vs_mlp               -0.2889 [-0.4668, -0.1672]  p=0.000
+  wind  lstm_vs_linear            -0.0027 [-0.0298, +0.0276]  p=0.696
+  wind  mlp_vs_linear             +0.0047 [-0.0256, +0.0246]  p=0.875
+  wind  lstm_vs_mlp               -0.0074 [-0.0190, +0.0165]  p=0.720
+  ghi   lstm_vs_linear            -0.0016 [-0.0059, +0.0025]  p=0.320
+  ghi   mlp_vs_linear             -0.0032 [-0.0062, -0.0003]  p=0.039
+  ghi   lstm_vs_mlp               +0.0015 [-0.0004, +0.0032]  p=0.148
+
+=== Forecast MAE by horizon (TEST, deployed seeds) h = 1, 6, 12, 24 ===
+  temp  persistence       1.052    3.388    4.534    2.171
+  temp  seasonal24        2.140    2.142    2.148    2.171
+  temp  climatology       2.953    2.956    2.964    2.983
+  temp  linear            1.027    1.685    1.861    2.013
+  temp  lstm/3            1.116    1.968    2.120    2.202
+  temp  mlp/4             1.365    1.784    2.082    2.203
+  hum   persistence       0.035    0.145    0.202    0.094
+  hum   seasonal24        0.094    0.094    0.094    0.094
+  hum   climatology       0.087    0.087    0.087    0.087
+  hum   linear            0.031    0.072    0.080    0.081
+  hum   lstm/4            0.035    0.070    0.077    0.078
+  hum   mlp/3             0.038    0.070    0.081    0.083
+  pres  persistence       0.209    1.031    1.848    3.153
+  pres  seasonal24        3.084    3.084    3.096    3.153
+  pres  climatology       4.805    4.788    4.760    4.712
+  pres  linear            0.152    0.784    1.460    2.653
+  pres  lstm/1            0.564    1.165    1.709    2.865
+  pres  mlp/1             1.012    1.343    1.914    2.946
+  wind  persistence       0.492    1.260    1.644    1.350
+  wind  seasonal24        1.367    1.362    1.355    1.350
+  wind  climatology       1.360    1.364    1.365    1.367
+  wind  linear            0.494    0.969    1.143    1.168
+  wind  lstm/0            0.535    0.965    1.144    1.180
+  wind  mlp/1             0.577    0.926    1.092    1.154
+  ghi   persistence       0.062    0.273    0.392    0.073
+  ghi   seasonal24        0.072    0.072    0.073    0.073
+  ghi   climatology       0.064    0.064    0.064    0.064
+  ghi   linear            0.040    0.069    0.069    0.067
+  ghi   lstm/1            0.038    0.067    0.070    0.071
+  ghi   mlp/2             0.040    0.061    0.068    0.068
+
+=== DPS per variable, TEST, deployed seeds: tx % / inferences per day ===
+
+eps = 2%
+var     persistence   seasonal24  climatology       linear        MLP hourly         MLP anch.       LSTM hourly        LSTM anch.
+temp           47.0         75.6         81.9         45.1     54.2  24.0/d      54.4  13.1/d      62.6  24.0/d      62.1  14.9/d 
+hum            59.2         81.5         89.6         70.4     76.0  24.0/d      74.2  17.8/d      76.0  24.0/d      76.1  18.3/d 
+pres            9.6         76.5         83.8          7.2     26.7  24.0/d      19.6   4.9/d      57.2  24.0/d      33.2   8.2/d 
+wind           54.9         84.7         82.6         57.8     61.7  24.0/d      63.2  15.2/d      64.1  24.0/d      65.8  15.8/d 
+ghi            61.7         51.9         53.8         60.4     56.4  24.0/d      54.4  13.1/d      54.6  24.0/d      54.7  13.1/d 
+
+eps = 5%
+var     persistence   seasonal24  climatology       linear        MLP hourly         MLP anch.       LSTM hourly        LSTM anch.
+temp           22.2         42.1         59.8         17.7     24.1  24.0/d      21.2   5.2/d      29.2  24.0/d      29.0   7.1/d 
+hum            44.3         71.7         76.6         39.6     44.6  24.0/d      44.2  10.6/d      49.1  24.0/d      47.8  11.5/d 
+pres            3.2         40.5         63.0          6.4      8.5  24.0/d       4.3   1.7/d      24.1  24.0/d       8.0   2.5/d 
+wind           26.2         65.0         60.8         26.7     29.5  24.0/d      30.3   7.3/d      33.0  24.0/d      31.6   7.6/d 
+ghi            50.9         39.7         43.2         36.9     33.4  24.0/d      33.0   7.9/d      34.8  24.0/d      32.3   7.8/d 
+
+eps = 10%
+var     persistence   seasonal24  climatology       linear        MLP hourly         MLP anch.       LSTM hourly        LSTM anch.
+temp           10.3         19.0         30.4          7.2      8.3  24.0/d       7.8   2.2/d       9.7  24.0/d       9.8   2.8/d 
+hum            28.0         57.0         49.0         18.9     19.1  24.0/d      18.7   4.5/d      21.4  24.0/d      20.8   5.1/d 
+pres            1.2         19.6         28.4          7.4      3.0  24.0/d       1.2   1.1/d      10.9  24.0/d       1.9   1.3/d 
+wind           11.5         37.1         33.7          9.5     10.0  24.0/d       9.5   2.6/d      11.7  24.0/d      10.6   2.9/d 
+ghi            36.0         29.8         31.2         20.0     18.8  24.0/d      18.2   4.4/d      19.6  24.0/d      18.2   4.4/d 
+
+=== DPS anchored, TEST, mean+-std over 5 seeds (tx %) ===
+temp    lstm 2%:  51.9+-1.4  lstm 5%:  20.5+-1.2  lstm 10%:   7.0+-0.5  mlp 2%:  61.7+-3.5  mlp 5%:  29.0+-3.8  mlp 10%:   9.9+-1.3
+hum     lstm 2%:  77.4+-3.1  lstm 5%:  51.0+-5.3  lstm 10%:  24.3+-4.3  mlp 2%:  78.7+-2.5  mlp 5%:  51.3+-3.0  mlp 10%:  23.5+-1.7
+pres    lstm 2%:  15.5+-2.2  lstm 5%:   3.8+-0.4  lstm 10%:   1.0+-0.1  mlp 2%:  30.7+-4.5  mlp 5%:   7.7+-0.9  mlp 10%:   1.9+-0.1
+wind    lstm 2%:  63.9+-1.7  lstm 5%:  30.8+-2.0  lstm 10%:  10.3+-1.3  mlp 2%:  69.1+-3.7  mlp 5%:  36.4+-4.4  mlp 10%:  11.9+-2.1
+ghi     lstm 2%:  57.6+-2.6  lstm 5%:  34.7+-1.3  lstm 10%:  19.2+-1.0  mlp 2%:  55.1+-2.3  mlp 5%:  32.6+-0.7  mlp 10%:  17.8+-0.4
+
+=== Node node5 (temp, hum, pres, wind, ghi), TEST, deployed seeds ===
+eps   model        mode          packets %  values/h   inf/h
+2%    persistence  independent        93.9      2.32    0.00
+2%    persistence  piggyback          91.9      4.60    0.00
+2%    linear       hourly             97.0      2.45    5.00
+2%    linear       independent        96.2      2.41    2.42
+2%    linear       piggyback          95.5      4.78    4.78
+2%    lstm         hourly             98.4      2.75    5.00
+2%    lstm         independent        98.4      2.66    2.67
+2%    lstm         piggyback          98.0      4.90    4.90
+2%    mlp          hourly             99.4      3.15    5.00
+2%    mlp          independent        98.8      2.92    2.93
+2%    mlp          piggyback          99.0      4.95    4.95
+5%    persistence  independent        79.8      1.47    0.00
+5%    persistence  piggyback          75.5      3.78    0.00
+5%    linear       hourly             76.0      1.29    5.00
+5%    linear       independent        74.6      1.27    1.30
+5%    linear       piggyback          68.4      3.42    3.42
+5%    lstm         hourly             79.8      1.40    5.00
+5%    lstm         independent        78.0      1.33    1.36
+5%    lstm         piggyback          72.4      3.62    3.62
+5%    mlp          hourly             85.7      1.70    5.00
+5%    mlp          independent        81.5      1.49    1.52
+5%    mlp          piggyback          77.6      3.88    3.88
+10%   persistence  independent        61.1      0.87    0.00
+10%   persistence  piggyback          55.8      2.79    0.00
+10%   linear       hourly             45.4      0.60    5.00
+10%   linear       independent        47.3      0.63    0.67
+10%   linear       piggyback          37.2      1.86    1.86
+10%   lstm         hourly             44.5      0.59    5.00
+10%   lstm         independent        42.0      0.55    0.62
+10%   lstm         piggyback          37.4      1.87    1.87
+10%   mlp          hourly             52.0      0.73    5.00
+10%   mlp          independent        45.2      0.61    0.68
+10%   mlp          piggyback          39.2      1.96    1.96
+
+=== Node node4 (temp, hum, pres, ghi), TEST, deployed seeds ===
+eps   model        mode          packets %  values/h   inf/h
+2%    persistence  independent        87.2      1.77    0.00
+2%    persistence  piggyback          85.7      3.43    0.00
+2%    linear       hourly             94.2      1.88    4.00
+2%    linear       independent        93.1      1.83    1.84
+2%    linear       piggyback          92.1      3.68    3.68
+2%    lstm         hourly             96.7      2.13    4.00
+2%    lstm         independent        95.8      2.03    2.03
+2%    lstm         piggyback          95.0      3.80    3.80
+2%    mlp          hourly             98.4      2.50    4.00
+2%    mlp          independent        97.3      2.26    2.27
+2%    mlp          piggyback          97.1      3.89    3.89
+5%    persistence  independent        75.5      1.21    0.00
+5%    persistence  piggyback          71.9      2.87    0.00
+5%    linear       hourly             69.3      1.03    4.00
+5%    linear       independent        67.4      1.01    1.03
+5%    linear       piggyback          62.6      2.51    2.51
+5%    lstm         hourly             72.5      1.11    4.00
+5%    lstm         independent        70.2      1.03    1.06
+5%    lstm         piggyback          66.3      2.65    2.65
+5%    mlp          hourly             80.5      1.37    4.00
+5%    mlp          independent        75.4      1.17    1.20
+5%    mlp          piggyback          71.7      2.87    2.87
+10%   persistence  independent        57.3      0.76    0.00
+10%   persistence  piggyback          54.3      2.17    0.00
+10%   linear       hourly             40.4      0.50    4.00
+10%   linear       independent        43.0      0.53    0.57
+10%   linear       piggyback          33.9      1.36    1.36
+10%   lstm         hourly             39.4      0.49    4.00
+10%   lstm         independent        37.1      0.46    0.51
+10%   lstm         piggyback          33.5      1.34    1.34
+10%   mlp          hourly             46.5      0.62    4.00
+10%   mlp          independent        39.7      0.51    0.56
+10%   mlp          piggyback          34.8      1.39    1.39

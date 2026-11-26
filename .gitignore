@@ -1,8 +1,16 @@
 .venv/
 __pycache__/
 *.pyc
-# generated models / per-seed results (regenerate with compare_models.py)
-out/
+# generated models / per-seed results (regenerate with compare_models.py); only the summaries the chapter
+# tables are built from are tracked (top-level JSON / MD / logs in out/ and out/jena/)
+out/*
+!out/*.json
+!out/*.md
+!out/*.log
+!out/jena/
+out/jena/*
+!out/jena/*.json
+!out/jena/*.log
 # obsolete logs (old PV-power experiment, superseded runs)
 out_run.log
 out_run_*.log
