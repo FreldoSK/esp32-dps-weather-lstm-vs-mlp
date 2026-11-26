@@ -9,6 +9,12 @@ Editor chce: najlepšia predikcia vs. najsilnejší baseline, skutočná redukci
 latencia a pamäť ESP32-S3, najlepšia architektúra pre každú veličinu. Body 1, 2, 4, 5, 6 sú v návrhu, bod 3 (energia)
 je len čiastočne (časy z čipu × prúdy z datasheetov).
 
+> **Zlúčené 2026-11-26 s vetvou z domáceho PC.** Rozhodnutie z rána 26. 11. (porovnávať len s persistence / SoD,
+> AR-X vyhodiť) je **zrušené**: editor chce porovnanie s najsilnejším baseline, to je AR-X (sekcia 6.1, tabuľka H).
+> Ponechané: AR-X, NLMS, SoD s extrapoláciou, rebase. Prevzaté z domáceho PC: paralelný TF export
+> (`compare_models.py --jobs`), uzly node3 / node4w pre každý dataset, priečinok `results/` (domáce výsledky;
+> SOLETE z domácich modelov s pretrénovaným tlakom, Jena v1). Modely tlaku na pracovnom PC sú správne (rozsah 64.55 mbar).
+
 ### 1. Prepočty (PC má 16 GB RAM: púšťať postupne, nie súbežne; 26. 11. ich Claude Code zastavil pre nedostatok pamäte)
 - [ ] **Tréning NREL**: max 2–3 procesy naraz, popri tom nič iné (~1.5 h). Dáta sú už v `data/nrel_bms_hourly.csv`.
       ```
@@ -50,6 +56,16 @@ je len čiastočne (časy z čipu × prúdy z datasheetov).
 - [ ] Na ESP32 je benchmark firmvér (`build_bench_lan`); živú ukážku vrátiš cez `cd firmware; idf.py -p COM36 flash`.
 - [ ] Mosquitto: po meraní `Start-Service mosquitto` (služba počúva iba na localhost; pre ESP32 treba
       `mosquitto.exe -c mosquitto.conf -v` ako správca, firewall pravidlo „Mosquitto 1883“ je už vytvorené).
+
+## Domáci PC (setup hotový 2026-11-25)
+
+- [x] Mosquitto 2.1.4 (služba na Manual, firewall TCP 1883 len LocalSubnet), `paho-mqtt` v `.venv`.
+- [x] ESP32-S3 na COM3, Wi-Fi + broker `mqtt://192.168.0.21:1883`, živý beh: 0 porušení ε, 69/69 CRC OK.
+- [x] Modely tlaku (`out/clock`, `out/noclock`) boli zastarané (tréning pred opravou v2 tlaku, rozsah 3.38
+      namiesto 64.55 mbar → 100 % tx). Pretrénované; ostatné veličiny a `clock_L48` overené.
+- Pozn.: `out/` nie je v gite, modely sa medzi PC líšia (iné TF, iný tréning) → aj počty tx.
+- Pozn.: ESP-IDF 6.1 cez EIM: po `Microsoft.v6.1.PowerShell_profile.ps1` treba znova nastaviť PATH
+  (profil ho prepíše, chýba `cmake`). **Server spúšťať skôr ako ESP32.**
 
 ## Hotovo
 
