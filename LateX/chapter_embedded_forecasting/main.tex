@@ -1,0 +1,65 @@
+% Book chapter: Embedded Long-Horizon Forecasting of Environmental Variables
+% Format required by the editor: single column, single spacing, 10-point font, 15-20 pages.
+% svproc (Springer) is a single-column 10 pt class, as in the authors' previous project.
+% Build: latexmk -pdf main.tex   (or pdflatex -> bibtex -> pdflatex -> pdflatex)
+\documentclass{svproc}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{changepage}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage[section]{placeins}
+
+\def\UrlFont{\rmfamily}
+\renewcommand{\thesection}{\Roman{section}}
+
+% notation used throughout the chapter
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Etx}{E_{\mathrm{tx}}}
+\newcommand{\Einf}{E_{\mathrm{inf}}}
+
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\pagestyle{empty}
+\mainmatter
+
+\title{Embedded Long-Horizon Forecasting of Environmental Variables}
+
+\titlerunning{Embedded Long-Horizon Forecasting of Environmental Variables}
+
+\author{Peter Kolok*\and Michal Hodoň \and Lukáš Čechovič \and Ján Kapitulík}
+
+\authorrunning{Peter Kolok et al.}
+
+\tocauthor{Peter Kolok, Michal Hodoň, Lukáš Čechovič, and Ján Kapitulík}
+
+\institute{Faculty of Management Science and Informatics, University of Žilina,\\
+Univerzitná 8215/1, 010 26 Žilina, Slovakia\\
+\email{peter.kolok@fri.uniza.sk, michal.hodon@fri.uniza.sk, lukas.cechovic@fri.uniza.sk, jan.kapitulik@fri.uniza.sk}}
+
+\maketitle
+\input{templates/Abstract}
+\input{templates/Introduction}
+\input{templates/RelatedWorks}
+\input{templates/MethodologyandMaterials}
+\input{templates/EmbeddedImplementation}
+\input{templates/Results}
+\input{templates/Discussion}
+\input{templates/Conclusion}
+
+\bibliographystyle{spmpsci_unsrt}
+\bibliography{references}
+
+\end{document}

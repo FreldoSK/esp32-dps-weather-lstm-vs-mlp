@@ -1,0 +1,37 @@
+\section{Related Work}
+\label{sec:related}
+
+This chapter combines three lines of research: transmission reduction in sensor networks, deep learning for environmental time series, and machine learning on microcontrollers (TinyML). Table~\ref{tab:related} summarises how the approaches differ.
+
+\subsection{Transmission Reduction in Sensor Networks}
+
+Edge data reduction comprises compression, aggregation and prediction; the review by Pioli et al.\ \cite{pioli2024reduction} shows a growing use of artificial intelligence, but also that the cost of the AI component itself is often not reported. Prediction-based reduction exploits the temporal correlation of the measured signal: Liazid et al.\ \cite{liazid2023transmission} combine prediction with aggregation in IoT-based sensor networks, Płaczek proposed prediction-based reduction with dynamic selection of target nodes \cite{placzek2024prediction} and a multi-agent method that jointly reduces sampling and transmission \cite{placzek2023multiagent}, and Lee et al.\ \cite{lee2024twin} use twin hybrid filters at the sensor and the receiver for event-triggered transmission in renewable energy management, i.e.\ a dual prediction scheme with model-based filters. Machine learning has also been applied to the routing and transmission layer of sensor networks \cite{surenther2024wsn}. Send-on-delta remains the reference non-learned scheme: it needs no model and guarantees the error bound. Recent work adapts its threshold to the context \cite{martinez2025sod} or decides when to sample with a small on-device model \cite{hinostroza2026adaptive}. As a DPS with a persistence forecaster, it is the natural baseline for a learned model.
+
+\subsection{Deep Learning for Environmental Forecasting}
+
+Data-driven models now match numerical weather prediction at the global scale \cite{bi2023pangu,lam2023graphcast}, but they need accelerators and global reanalysis data. At the station level, recurrent and hybrid convolutional-recurrent networks prevail. Guo et al.\ \cite{guo2024cnnlstm} report that a CNN-LSTM predicts monthly climate variables more accurately than ANN, RNN, LSTM and CNN models alone, Selmy et al.\ \cite{selmy2024predictive} compare classic time-series models with LSTM and CNN-LSTM networks on IoT sensor data, and İşler et al.\ \cite{isler2025fog} place weather prediction in the fog layer of an IoT system. Deep networks are also used for solar irradiance and photovoltaic power \cite{straub2024satellite,abdelsattar2025comparative}. Surveys describe the difficulty of long horizons \cite{chen2023lstf,liu2024survey} and the benchmark datasets \cite{hahn2023datasets}, and Zeng et al.\ \cite{zeng2023transformers} showed that very simple models can outperform Transformers in long-term forecasting. This literature evaluates accuracy offline; the cost of running the model on the sensor and its effect on the number of messages are not considered.
+
+\subsection{Machine Learning on Microcontrollers}
+
+TinyML research has produced toolchains, architectures and system-level optimisations for running neural networks on microcontrollers with kilobytes of memory \cite{lin2023tiny,kallimani2024tinyml,capogrosso2024survey,heydari2025tiny,rajapakse2023intelligence}, within the broader field of edge AI and efficient inference \cite{singh2023edge,shuvo2023efficient}. Quantisation to 8-bit integers is the most widely used compression technique \cite{rokh2023quantization}; pruning and quantisation have been compared directly on TinyML models \cite{shabir2025compression}. Muhoza et al.\ \cite{muhoza2023power} showed that classifying on the device and transmitting only the result reduces the power consumption of an IoT device, and Sabovic et al.\ \cite{sabovic2023energy} schedule tinyML inference on battery-less devices according to the available energy. These studies target classification. Forecasting in a DPS adds a requirement: the model output must be \emph{identical} on the sensor and on the gateway, otherwise the two sides diverge and the error bound is lost.
+
+\begin{table}[htbp]
+\caption{Approach families related to this chapter and the properties evaluated here.}
+\label{tab:related}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.15cm} >{\centering\arraybackslash}p{1.15cm} >{\centering\arraybackslash}p{1.15cm}}
+\toprule
+\textbf{Approach} & \textbf{Typical focus} & \textbf{Learned} & \textbf{Error bound} & \textbf{On MCU} \\
+\midrule
+Send-on-delta, adaptive SoD \cite{martinez2025sod} & Threshold reporting, traffic saving & no & yes & partly \\
+Prediction-based reduction, DPS \cite{liazid2023transmission,placzek2024prediction,placzek2023multiagent,lee2024twin} & Fewer transmissions in WSN, mostly simulated & varies & yes & rarely \\
+Deep environmental forecasting \cite{guo2024cnnlstm,selmy2024predictive,isler2025fog,straub2024satellite} & Accuracy (MAE, RMSE, $R^2$) offline & yes & no & no \\
+TinyML inference \cite{muhoza2023power,sabovic2023energy,shabir2025compression} & Latency, memory, energy of classification & yes & -- & yes \\
+\midrule
+\textbf{This chapter} & Anchored long-horizon DPS vs SoD, 3 datasets, 3 steps & yes & yes & yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
