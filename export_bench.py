@@ -16,6 +16,14 @@ import dps_live as dl
 import long_horizon as lh
 from export_firmware import arr, f32
 
+KINDS = lh.NN + ("cnn_lstm",)   # CNN-LSTM: bit-exact port too (tflm_int8 CONV_2D / PAD / RESHAPE)
+lh.MODEL_FILE.setdefault("cnn_lstm", "cnn_lstm_native_integer_quant.tflite")
+MODEL_FILE = lh.MODEL_FILE
+
+
+def make(v, kind, seed):
+    return lh.Int8Net(v, kind, seed) if kind == "cnn_lstm" else lh.make(v, kind, seed)
+
 FW = Path(__file__).with_name("firmware") / "main"
 MODES = ("hourly", "anchored")
 NODE_MODES = ("hourly", "independent", "piggyback")
@@ -44,9 +52,9 @@ def main():
     models, entries, index = [], [], {}
     a, b = n_va, len(d0["y"])
     for vi, v in enumerate(vars_):
-        for kind in lh.NN:
+        for kind in KINDS:
             seed = lh.deployed_seed(dl.VARS[v], kind)
-            f = lh.make(v, kind, seed)
+            f = make(v, kind, seed)
             ok_axis = (f.d["y"][t0:].astype(np.float32) == dl.Node(v).y).all() if kind == "lstm" else True
             assert ok_axis, f"{v}: replay data differ from dps_data"
             tx, inf, crc = [], [], []
@@ -56,7 +64,7 @@ def main():
                 inf.append([x["n_inf"] for x in r])
                 crc.append([x["crc"] for x in r])
                 print(f"{v} {kind} seed {seed} eps {e:.0%}: tx {tx[-1]}, inf {inf[-1]}", flush=True)
-            mb = np.frombuffer(cm.out_dir(dl.VARS[v], seed).joinpath(lh.MODEL_FILE[kind]).read_bytes(), np.uint8)
+            mb = np.frombuffer(cm.out_dir(dl.VARS[v], seed).joinpath(MODEL_FILE[kind]).read_bytes(), np.uint8)
             p = f"{v}_{kind}"
             qh, qd = dl.time_tables(f.m.in_scale, f.m.in_zp)
             c += [f"// {v} {kind} seed {seed}, {len(mb)} B\n",

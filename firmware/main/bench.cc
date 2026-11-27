@@ -1,7 +1,8 @@
 // On-device benchmark (CONFIG_DPS_BENCH=y): everything the chapter reports for the ESP32-S3, measured on the chip.
 //
 // Phase 1 (after reset, no network): for every variable and both architectures (int8 LSTM, int8 MLP) the
-// replay of the SOLETE TEST split through hourly and anchored DPS at every eps, then the node scenarios
+// replay of the SOLETE TEST split through hourly and anchored DPS (+ int8 CNN-LSTM, checked against the TFLite
+// interpreter) at every eps, then the node scenarios
 // (4 / 5 variables; hourly, independent, piggyback). Every count and a CRC-32 of every int8 model output
 // used are compared with long_horizon.py (bit-exact TFLM port) -> the chip runs exactly the evaluated
 // algorithm. Measured: inference latency, interpreter init (AllocateTensors), arena, heap, compute time.
@@ -54,7 +55,7 @@ static constexpr int kCycWifi = 0;
 static constexpr int kCyc = kCycSilent + kCycReplan + kCycWifi;
 static const int kNode4[4] = {0, 1, 2, 4};  // temp, hum, pres, ghi (dps_vars order), LSTM
 
-static tflite::MicroMutableOpResolver<5> s_res;
+static tflite::MicroMutableOpResolver<8> s_res;
 
 static void add_ops() {
   s_res.AddQuantize();
@@ -62,6 +63,9 @@ static void add_ops() {
   s_res.AddFullyConnected();
   s_res.AddStridedSlice();
   s_res.AddUnidirectionalSequenceLSTM();
+  s_res.AddConv2D();  // CNN-LSTM front end (Conv1D -> PAD + RESHAPE + CONV_2D in TFLite)
+  s_res.AddPad();
+  s_res.AddReshape();
 }
 
 static uint32_t crc_upd(uint32_t crc, const int8_t *p, int n) {  // == zlib.crc32(bytes, crc)
@@ -471,7 +475,7 @@ static void phase2_cycle() {
   if (rtc_cyc < kCyc) sleep_now();
 
   vTaskDelay(pdMS_TO_TICKS(3000));  // let USB enumerate before printing
-  for (int r = 0; r < 3; r++) {     // printed 3x in case the host attaches late
+  for (;;) {                        // printed every 5 s until the host has it (USB re-enumeration can drop lines)
     printf("BENCH {\"type\":\"wake\",\"sleep_us\":%d,\"silent\":%d,\"replan\":%d,\"wifi\":%d,\"boot_us\":[", kSleepUs,
            kCycSilent, kCycReplan, kCycWifi);
     for (int i = 0; i < kCyc; i++) printf("%s%ld", i ? "," : "", (long)rtc_boot[i]);
@@ -496,7 +500,6 @@ static void phase2_cycle() {
     );
     vTaskDelay(pdMS_TO_TICKS(5000));
   }
-  for (;;) vTaskDelay(portMAX_DELAY);
 }
 
 void dps_bench() {
