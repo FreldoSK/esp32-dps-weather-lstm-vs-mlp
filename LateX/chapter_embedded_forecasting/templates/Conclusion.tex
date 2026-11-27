@@ -1,0 +1,12 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This chapter evaluated learned long-horizon forecasters in a dual prediction scheme on an ESP32-S3 microcontroller against send-on-delta on three datasets and three sampling steps. The proposed anchored scheme computes one 24-step plan after every transmission, keeps the hard error bound of the classic DPS and runs inference only on events, and a bit-exact port of the TFLM kernels at the gateway keeps both sides identical, as confirmed by all 126 on-chip scenarios and a live Wi-Fi/MQTT run without a single tolerance violation.
+
+In terms of accuracy, the networks reduce the 24-step RMSE of persistence on all three datasets by about 70\,\% for irradiance ($R^2$ of 0.82--0.84), by 38--44\,\% for temperature and by 22--49\,\% for humidity, but by only 7--15\,\% for slowly varying pressure, and wind speed remains poorly predictable ($R^2 \le 0.44$). Persistence is competitive at the first step, so the advantage of a network appears only when a long part of its plan is used.
+
+At $\eps = 10\,\%$ of the range, single-variable DPS on SOLETE removes 80.5--98.9\,\% of the messages, and a four-sensor node sends a message in 33.5\,\% of the hours instead of 57.3\,\% with send-on-delta. The node then needs 307.6 instead of 698.3\,mJ per hour, an energy saving of 55.9\,\% compared with periodic reporting and 30.8\,\% compared with send-on-delta. One inference takes 0.82--10.72\,ms on the ESP32-S3 and the models need less than 20\,kB of flash and 4\,kB of RAM, while one Wi-Fi/MQTT message costs as much energy as about 170 LSTM inference events. The anchored LSTM is the best architecture for the reference node, and the CNN-LSTM offers the same accuracy at 63\,\% of its latency.
+
+Learned forecasters pay off at moderate tolerances ($\eps \ge 5\,\%$) at the hourly step, for variables with a daily cycle and with several years of training data, whereas at tight tolerances and short steps send-on-delta remains competitive at zero computational cost.
+
+Future work will measure the current of a dedicated low-power board to replace the datasheet-based energy model, deploy the node in the field with the reference sensors, and add resynchronisation after lost messages. Further directions are DPS-aware training objectives, adaptive tolerances, multivariate inputs and the extension of the evaluation to low-power radios such as BLE and LoRaWAN, where the balance between inference and transmission energy is different.

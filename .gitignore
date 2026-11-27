@@ -45,3 +45,17 @@ firmware/build_bench_lan.log
 firmware/flash_lan.log
 # logs of the Jena Climate runs (results live in out/jena/)
 out_jena_*.log
+# RMSE / R2 summaries for the chapter (accuracy_metrics.py)
+!out/accuracy/
+out/accuracy/*
+!out/accuracy/*.json
+!out/accuracy/*.md
+# LaTeX build by-products
+LateX/**/*.aux
+LateX/**/*.bbl
+LateX/**/*.blg
+LateX/**/*.log
+LateX/**/*.out
+LateX/**/*.synctex.gz
+LateX/**/*.fdb_latexmk
+LateX/**/*.fls
