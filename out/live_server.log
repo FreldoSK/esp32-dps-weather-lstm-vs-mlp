@@ -1,0 +1,66 @@
+connected to localhost:1883, waiting for a sensor ...
+[esp32s3] start t0=9299 n=1670 eps=10% vars=['temp', 'hum', 'pres', 'wind', 'ghi']
+[esp32s3] temp self-test OK: 64/64 windows bit-exact; replay 1646/1646 hours bit-exact; esp-nn on
+[esp32s3] hum self-test OK: 64/64 windows bit-exact; replay 1646/1646 hours bit-exact; esp-nn on
+[esp32s3] pres self-test OK: 64/64 windows bit-exact; replay 1646/1646 hours bit-exact; esp-nn on
+[esp32s3] wind self-test OK: 64/64 windows bit-exact; replay 1646/1646 hours bit-exact; esp-nn on
+[esp32s3] ghi self-test OK: 64/64 windows bit-exact; replay 1646/1646 hours bit-exact; esp-nn on
+[esp32s3] 2019-06-30  temp:12  hum:24  pres:5  wind:12  ghi:26
+[esp32s3] 2019-06-30  temp:12  hum:24  pres:5  wind:12  ghi:26
+[esp32s3] 2019-06-30  temp:12  hum:24  pres:5  wind:12  ghi:26
+[esp32s3] 2019-06-30  temp:12  hum:24  pres:5  wind:12  ghi:26
+[esp32s3] 2019-06-30  temp:12  hum:24  pres:5  wind:12  ghi:26
+[esp32s3] 2019-07-07  temp:43  hum:67  pres:9  wind:52  ghi:69
+[esp32s3] 2019-07-07  temp:43  hum:67  pres:9  wind:52  ghi:69
+[esp32s3] 2019-07-07  temp:43  hum:67  pres:9  wind:52  ghi:69
+[esp32s3] 2019-07-07  temp:43  hum:67  pres:9  wind:52  ghi:69
+[esp32s3] 2019-07-07  temp:43  hum:67  pres:9  wind:52  ghi:69
+[esp32s3] 2019-07-14  temp:62  hum:91  pres:13  wind:69  ghi:94
+[esp32s3] 2019-07-14  temp:62  hum:91  pres:13  wind:69  ghi:94
+[esp32s3] 2019-07-14  temp:62  hum:91  pres:13  wind:69  ghi:94
+[esp32s3] 2019-07-14  temp:62  hum:91  pres:13  wind:70  ghi:94
+[esp32s3] 2019-07-14  temp:62  hum:91  pres:13  wind:70  ghi:95
+[esp32s3] 2019-07-21  temp:80  hum:119  pres:17  wind:79  ghi:122
+[esp32s3] 2019-07-21  temp:80  hum:119  pres:17  wind:79  ghi:122
+[esp32s3] 2019-07-21  temp:80  hum:119  pres:17  wind:79  ghi:122
+[esp32s3] 2019-07-21  temp:80  hum:119  pres:17  wind:79  ghi:122
+[esp32s3] 2019-07-21  temp:80  hum:119  pres:17  wind:79  ghi:122
+[esp32s3] 2019-07-28  temp:89  hum:149  pres:22  wind:92  ghi:144
+[esp32s3] 2019-07-28  temp:89  hum:150  pres:22  wind:92  ghi:144
+[esp32s3] 2019-07-28  temp:89  hum:150  pres:22  wind:92  ghi:144
+[esp32s3] 2019-07-28  temp:89  hum:150  pres:22  wind:93  ghi:144
+[esp32s3] 2019-07-28  temp:89  hum:150  pres:22  wind:93  ghi:144
+[esp32s3] 2019-08-04  temp:108  hum:186  pres:23  wind:99  ghi:176
+[esp32s3] 2019-08-04  temp:108  hum:186  pres:23  wind:99  ghi:176
+[esp32s3] 2019-08-04  temp:108  hum:186  pres:23  wind:99  ghi:176
+[esp32s3] 2019-08-04  temp:108  hum:186  pres:23  wind:99  ghi:176
+[esp32s3] 2019-08-04  temp:108  hum:186  pres:23  wind:99  ghi:176
+[esp32s3] 2019-08-11  temp:124  hum:212  pres:24  wind:118  ghi:212
+[esp32s3] 2019-08-11  temp:124  hum:212  pres:24  wind:118  ghi:212
+[esp32s3] 2019-08-11  temp:124  hum:212  pres:24  wind:118  ghi:212
+[esp32s3] 2019-08-11  temp:124  hum:212  pres:24  wind:118  ghi:212
+[esp32s3] 2019-08-11  temp:124  hum:212  pres:24  wind:118  ghi:212
+[esp32s3] 2019-08-18  temp:141  hum:244  pres:27  wind:128  ghi:242
+[esp32s3] 2019-08-18  temp:141  hum:244  pres:27  wind:128  ghi:242
+[esp32s3] 2019-08-18  temp:141  hum:244  pres:27  wind:128  ghi:242
+[esp32s3] 2019-08-18  temp:141  hum:244  pres:27  wind:129  ghi:242
+[esp32s3] 2019-08-18  temp:141  hum:244  pres:27  wind:129  ghi:242
+[esp32s3] 2019-08-25  temp:154  hum:280  pres:29  wind:139  ghi:266
+[esp32s3] 2019-08-25  temp:154  hum:280  pres:29  wind:139  ghi:266
+[esp32s3] 2019-08-25  temp:154  hum:280  pres:29  wind:139  ghi:266
+[esp32s3] 2019-08-25  temp:154  hum:280  pres:29  wind:139  ghi:266
+[esp32s3] 2019-08-25  temp:154  hum:280  pres:29  wind:139  ghi:266
+[esp32s3] temp sensor stats: {'tx': 162, 'hours': 1646, 'inf_us_mean': 11338.3, 'inf_us_max': 14222, 'arena': 3448}
+[esp32s3] hum sensor stats: {'tx': 315, 'hours': 1646, 'inf_us_mean': 11367.7, 'inf_us_max': 19050, 'arena': 3448}
+[esp32s3] pres sensor stats: {'tx': 34, 'hours': 1646, 'inf_us_mean': 11719.6, 'inf_us_max': 19519, 'arena': 3448}
+[esp32s3] wind sensor stats: {'tx': 150, 'hours': 1646, 'inf_us_mean': 11127.4, 'inf_us_max': 16059, 'arena': 3448}
+[esp32s3] ghi sensor stats: {'tx': 290, 'hours': 1646, 'inf_us_mean': 11364.0, 'inf_us_max': 18127, 'arena': 3448}
+
+[esp32s3] replay finished in 510 s
+var   hours    tx   tx %       MAE   max err      eps  viol  sync ok/bad  late
+temp   1646   162    9.8     1.811     3.826    3.828     0    69/0        0  degC
+hum    1646   315   19.1     0.026     0.069    0.070     0    69/0        0  %
+pres   1646    34    2.1     2.558     6.445    6.455     0    69/0        0  mbar
+wind   1646   150    9.1     0.591     1.496    1.497     0    69/0        0  m/s
+ghi    1646   290   17.6     0.019     0.077    0.078     0    69/0        0  kW/m2
+series -> D:\school\MLP_LSTM\out\live.sqlite

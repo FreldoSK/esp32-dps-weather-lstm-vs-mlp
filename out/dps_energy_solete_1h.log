@@ -1,0 +1,27 @@
+[solete 1h pres] persistence done: MAE 1.837 mbar
+[solete 1h temp] persistence done: MAE 3.329 degC
+[solete 1h hum] persistence done: MAE 0.144 %
+[solete 1h pres] linear done: MAE 1.490 mbar
+[solete 1h temp] linear done: MAE 1.775 degC
+[solete 1h hum] linear done: MAE 0.074 %
+[solete 1h pres] mlp done: MAE 1.982 mbar
+[solete 1h temp] mlp done: MAE 1.969 degC
+[solete 1h hum] mlp done: MAE 0.074 %
+[solete 1h pres] lstm done: MAE 1.680 mbar
+[solete 1h pres] cnn_lstm done: MAE 1.726 mbar
+[solete 1h wind] persistence done: MAE 1.372 m/s
+[solete 1h wind] linear done: MAE 1.048 m/s
+[solete 1h wind] mlp done: MAE 1.066 m/s
+[solete 1h temp] lstm done: MAE 1.975 degC
+[solete 1h temp] cnn_lstm done: MAE 1.936 degC
+[solete 1h ghi] persistence done: MAE 0.255 kW/m2
+[solete 1h ghi] linear done: MAE 0.067 kW/m2
+[solete 1h ghi] mlp done: MAE 0.064 kW/m2
+[solete 1h hum] lstm done: MAE 0.072 %
+[solete 1h wind] lstm done: MAE 1.042 m/s
+[solete 1h wind] cnn_lstm done: MAE 1.046 m/s
+[solete 1h hum] cnn_lstm done: MAE 0.072 %
+[solete 1h ghi] lstm done: MAE 0.065 kW/m2
+[solete 1h ghi] cnn_lstm done: MAE 0.064 kW/m2
+-> D:\school\MLP_LSTM\out\dps_energy.json
+-> D:\school\MLP_LSTM\out\dps_energy.md

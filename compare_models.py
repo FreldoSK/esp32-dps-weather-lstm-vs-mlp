@@ -34,7 +34,10 @@ TARGETS = list(VALID)
 # pressure signal, so pressure is taken from v2 and everything else from v3.
 DATA = Path(__file__).with_name("data")
 DATASETS = {"v3": ("https://ndownloader.figshare.com/files/40097800", "c0795d19ea933fec892271d90f6cedb4"),
-            "v2": ("https://ndownloader.figshare.com/files/33953186", "b03926291f956b3d40d9799802679c5e")}
+            "v2": ("https://ndownloader.figshare.com/files/33953186", "b03926291f956b3d40d9799802679c5e"),
+            # 5 min files of the same versions (DPS_STEP=10min)
+            "v3_5min": ("https://ndownloader.figshare.com/files/40097797", "475f6f2a96e430cdb340cf4aba49f16e"),
+            "v2_5min": ("https://ndownloader.figshare.com/files/33953192", "d5beb0104a74e03526b6896c3c7c0c16")}
 SOURCE = {"Pressure[mbar]": "v2"}   # default v3
 # exact placeholder values the logger writes instead of a measurement -> NaN -> interpolated
 # (v2 pressure: 1000 = no reading, 2000/3000 = same with a +1000 offset at 00:00)
@@ -51,6 +54,14 @@ MODELS = ("mlp", "lstm", "cnn_lstm")
 # Biogeochemistry, Jena, DE; 10 min, here hourly means). No GHI. Results go to out/jena/. Set as an environment
 # variable so that the tf_convert.py subprocess and the multiprocessing workers see the same dataset.
 DATASET = os.environ.get("DPS_DATASET", "solete")
+# Sampling step: DPS_STEP=10min -> 10 min grid, the finest step all three datasets share (Jena 10 min, SOLETE 5 min,
+# NREL 1 min). L and H stay 24 steps (= 4 h at 10 min), so the networks and their inference cost are unchanged;
+# results go to out/<dataset>/clock_10min. DPS_STEP=20min works the same way (L = H = 24 steps = 8 h, resampled
+# from the same 5 / 10 min files, results in clock_20min). Default 1h.
+STEP = os.environ.get("DPS_STEP", "1h")
+STEPS_PER_H = {"1h": 1, "20min": 3, "10min": 6}.get(STEP)
+if STEPS_PER_H is None:
+    raise SystemExit(f"unknown DPS_STEP={STEP!r} (1h | 20min | 10min)")
 JENA_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip"
 # Jena column -> SOLETE column name (so dps_live.VARS / long_horizon work unchanged); rh in % -> fraction
 JENA_COLS = {"T (degC)": "TEMPERATURE[degC]", "rh (%)": "HUMIDITY[%]", "p (mbar)": "Pressure[mbar]",
@@ -108,7 +119,8 @@ def set_clock(on):
 def fetch(version):
     """Path to SOLETE_Pombo_60min.h5 of the given DTU Data version; downloads it once (md5-checked)."""
     url, md5 = DATASETS[version]
-    path = DATA / f"SOLETE_Pombo_60min_{version}.h5"
+    path = DATA / (f"SOLETE_Pombo_5min_{version[:2]}.h5" if version.endswith("_5min") else
+                   f"SOLETE_Pombo_60min_{version}.h5")
     if not path.exists():
         DATA.mkdir(exist_ok=True)
         print(f"downloading SOLETE {version} -> {path}", flush=True)
@@ -123,7 +135,7 @@ def fetch(version):
 
 def fetch_jena():
     """Hourly CSV of Jena Climate 2009-2016 (columns renamed to the SOLETE names); built once from the zip."""
-    path = DATA / "jena_climate_hourly.csv"
+    path = DATA / ("jena_climate_hourly.csv" if STEP == "1h" else "jena_climate_10min.csv")
     if not path.exists():
         import io
         import zipfile
@@ -141,15 +153,15 @@ def fetch_jena():
         df = df.sort_index()
         df = df[~df.index.duplicated()]
         # a 10 min stamp belongs to the interval ending at it -> hourly mean of (t-1h, t], labelled t
-        df.resample("1h", closed="right", label="right").mean().to_csv(path)
+        df.resample(STEP, closed="right", label="right").mean().to_csv(path)
     return path
 
 
 def _nrel_month(y, m):
-    """One month of BMS 1 min data -> hourly means of the NREL_COLS (SOLETE names, units as SOLETE)."""
+    """One month of BMS 1 min data -> 10 min means of the NREL_COLS (SOLETE names, units as SOLETE)."""
     import io
     import calendar
-    path = DATA / "nrel_bms" / f"{y}{m:02d}.csv"
+    path = DATA / "nrel_bms10" / f"{y}{m:02d}.csv"
     if path.exists():
         return pd.read_csv(path, index_col=0, parse_dates=True)
     url = NREL_API.format(f"{y}{m:02d}01", f"{y}{m:02d}{calendar.monthrange(y, m)[1]:02d}")
@@ -175,22 +187,26 @@ def _nrel_month(y, m):
     out["GHI[kW1m2]"] = out["GHI[kW1m2]"].clip(lower=0) / 1000.0     # night offsets of the pyranometer -> 0
     out = out[out.index.notna()].sort_index()
     out = out[~out.index.duplicated()]
-    # hour h = stamps h:00 .. h:59, so every hour lies inside the requested month (no 1 min hours at the seams)
-    h = out.resample("1h", closed="left", label="left").mean()
+    # 10 min block = stamps h:00 .. h:09 etc., so every block (and hour) lies inside the requested month
+    h = out.resample("10min", closed="left", label="left").mean()
     h = h[(h.index.year == y) & (h.index.month == m)]
     path.parent.mkdir(parents=True, exist_ok=True)
     h.to_csv(path)
-    print(f"  NREL BMS {y}-{m:02d}: {len(df)} rows, {int(h.notna().all(axis=1).sum())}/{len(h)} complete hours",
+    print(f"  NREL BMS {y}-{m:02d}: {len(df)} rows, {int(h.notna().all(axis=1).sum())}/{len(h)} complete 10 min blocks",
           flush=True)
     return h
 
 
 def fetch_nrel():
     """Hourly CSV of NREL SRRL BMS for NREL_YEARS (columns renamed to the SOLETE names); built once."""
-    path = DATA / "nrel_bms_hourly.csv"
+    path = DATA / ("nrel_bms_hourly.csv" if STEP == "1h" else "nrel_bms_10min.csv")
     if not path.exists():
         print(f"downloading NREL SRRL BMS {NREL_YEARS.start}-{NREL_YEARS.stop - 1} -> {path}", flush=True)
-        df = pd.concat([_nrel_month(y, m) for y in NREL_YEARS for m in range(1, 13)])
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(4) as ex:      # 4 months at a time (each request ~64 MB, server-side slow)
+            df = pd.concat(list(ex.map(lambda ym: _nrel_month(*ym), [(y, m) for y in NREL_YEARS for m in range(1, 13)])))
+        if STEP == "1h":                   # hour h = 10 min blocks h:00 .. h:50
+            df = df.resample("1h", closed="left", label="left").mean()
         df.to_csv(path)
     return path
 
@@ -201,7 +217,7 @@ def data_path(col, data=None):
         return Path(data)
     if DATASET == "nrel":
         return fetch_nrel()
-    return fetch_jena() if DATASET == "jena" else fetch(SOURCE.get(col, "v3"))
+    return fetch_jena() if DATASET == "jena" else fetch(SOURCE.get(col, "v3") + ("" if STEP == "1h" else "_5min"))
 
 
 def load(path, col):
@@ -214,6 +230,7 @@ def load(path, col):
         s = s.mask(bad | bad.shift(1, fill_value=False) | bad.shift(-1, fill_value=False))
     if col in STUCK:
         v, n = STUCK[col]
+        n *= STEPS_PER_H                       # STUCK is given in hours
         eq = s == v
         run = eq.groupby((~eq).cumsum()).transform("sum")
         s = s.mask(eq & (run >= n))
@@ -222,7 +239,10 @@ def load(path, col):
     if col in SPIKE:
         s = s.mask((s - s.rolling(5, center=True, min_periods=3).median()).abs() > SPIKE[col])
     # enforce a regular hourly grid; gaps and invalid values are interpolated
-    return s.resample("1h").mean().interpolate(limit_direction="both")
+    s = s.resample(STEP).mean().interpolate(limit_direction="both")
+    if STEP != "1h":   # same length for every dataset at 10 min: the last 15 months (= all of SOLETE)
+        s = s[s.index > s.index[-1] - pd.DateOffset(months=15)]
+    return s
 
 
 def unit(col):
@@ -242,7 +262,8 @@ def prepare(path, col):
     z = ((y - lo) / scale).astype(np.float32)
 
     h, doy, mon = idx.hour.to_numpy(), idx.day_of_year.to_numpy(), idx.month.to_numpy()
-    T = np.stack([np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24),
+    hf = h + idx.minute.to_numpy() / 60.0      # == h on the hourly grid
+    T = np.stack([np.sin(2 * np.pi * hf / 24), np.cos(2 * np.pi * hf / 24),
                   np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)], 1).astype(np.float32)
     # climatology: mean z per (month, hour) on train; months missing in train -> hour mean
     cl = pd.DataFrame({"z": z[:n_tr], "m": mon[:n_tr], "h": h[:n_tr]})
@@ -263,7 +284,7 @@ def windows(d, t_from, t_to):
 
 
 def out_dir(col, seed):
-    return OUT / (("clock" if CLOCK else "noclock") + ("" if L == 24 else f"_L{L}")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
+    return OUT / (("clock" if CLOCK else "noclock") + ("" if L == 24 else f"_L{L}") + ("" if STEP == "1h" else f"_{STEP}")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
 
 
 # ---------------------------------------------------------------- metrics + baselines (numpy only)
@@ -414,7 +435,9 @@ def run_seed(d, seed, out):
     Xva, Yva, _ = windows(d, n_tr, n_va)
     sets = eval_sets(d)
 
-    res = {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF}
+    prev = out / "torch_results.json"         # --models subset: keep the other models' entries
+    res = json.loads(prev.read_text()) if prev.exists() else {}
+    res |= {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF}
     for b in BASELINES:
         batch, one = baseline(b, d)
         res[b] = {"torch": {s: score(batch(X, ts), one, d, ts, a, bb) for s, (X, ts, a, bb) in sets.items()}}
@@ -485,11 +508,16 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
     ap.add_argument("--hist", type=int, default=24, help="history length L [h] (default 24)")
+    ap.add_argument("--models", nargs="+", choices=("mlp", "lstm", "cnn_lstm"),
+                    help="train only these models; entries of the other models in the seed dirs are kept")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4),
                     help="parallel TF conversion/eval processes (CPU); torch training stays sequential on the GPU")
     args = ap.parse_args()
     set_clock(args.clock)
     set_hist(args.hist)
+    if args.models:
+        global MODELS
+        MODELS = tuple(args.models)
 
     # tf_convert.py is CPU-bound (1-sample TFLite DPS loop) and writes only into its own seed dir, so the
     # next seed trains on the GPU while up to --jobs TF processes run; threads are split between them.
@@ -508,7 +536,7 @@ def main():
         n = len(d["y"])
         print(f"\n>>> target={col} rows={n} train/val/test={n_tr}/{n_va - n_tr}/{n - n_va}  "
               f"lo={d['lo']:.3f} range={d['scale']:.3f} {d['unit']}", flush=True)
-        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L)]
+        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L), "--models", *MODELS]
         for seed in args.seeds:
             run_seed(d, seed, out_dir(col, seed))
             wait_jobs(args.jobs)
