@@ -59,3 +59,16 @@ LateX/**/*.out
 LateX/**/*.synctex.gz
 LateX/**/*.fdb_latexmk
 LateX/**/*.fls
+# LaTeX build by-products (the PDF itself is tracked)
+LateX/**/*.aux
+LateX/**/*.log
+LateX/**/*.fls
+LateX/**/*.fdb_latexmk
+LateX/**/*.synctex.gz
+LateX/**/*.idx
+LateX/**/*.out
+LateX/**/*.bbl
+LateX/**/*.blg
+LateX/**/*-eps-converted-to.pdf
+LateX/**/*.ilg
+LateX/**/*.ind

@@ -1,0 +1,5 @@
+
+>>> target=TEMPERATURE[degC] rows=35064 train/val/test=24544/5259/5261  lo=-20.549 range=55.320 degC
+[seed 0] [mlp] epochs=61 best val loss=0.00720 (cpu, 33 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:438: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
