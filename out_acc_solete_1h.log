@@ -1,0 +1,21 @@
+﻿[solete 1h hum] persistence: RMSE 0.1835 R2 -0.728
+[solete 1h temp] persistence: RMSE 4.4463 R2 -0.312
+[solete 1h pres] persistence: RMSE 2.5668 R2 0.798
+[solete 1h hum] mlp: RMSE 0.0972 R2 0.515
+[solete 1h temp] mlp: RMSE 2.7933 R2 0.482
+[solete 1h pres] mlp: RMSE 2.7344 R2 0.771
+[solete 1h hum] lstm: RMSE 0.0952 R2 0.535
+[solete 1h temp] lstm: RMSE 2.7624 R2 0.494
+[solete 1h pres] lstm: RMSE 2.3947 R2 0.824
+[solete 1h hum] cnn_lstm: RMSE 0.0939 R2 0.548
+[solete 1h wind] persistence: RMSE 1.8355 R2 0.096
+[solete 1h temp] cnn_lstm: RMSE 2.7351 R2 0.503
+[solete 1h ghi] persistence: RMSE 0.3413 R2 -0.906
+[solete 1h wind] mlp: RMSE 1.4508 R2 0.435
+[solete 1h pres] cnn_lstm: RMSE 2.4266 R2 0.820
+[solete 1h ghi] mlp: RMSE 0.1030 R2 0.826
+[solete 1h ghi] lstm: RMSE 0.1040 R2 0.823
+[solete 1h wind] lstm: RMSE 1.4578 R2 0.430
+[solete 1h wind] cnn_lstm: RMSE 1.4476 R2 0.438
+[solete 1h ghi] cnn_lstm: RMSE 0.1040 R2 0.823
+-> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\out\accuracy\solete_1h.json

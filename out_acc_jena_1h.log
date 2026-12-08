@@ -1,0 +1,17 @@
+﻿[jena 1h temp] persistence: RMSE 4.2317 R2 0.703
+[jena 1h hum] persistence: RMSE 0.1651 R2 -0.141
+[jena 1h pres] persistence: RMSE 3.7278 R2 0.821
+[jena 1h temp] mlp: RMSE 2.4133 R2 0.903
+[jena 1h hum] mlp: RMSE 0.0934 R2 0.635
+[jena 1h pres] mlp: RMSE 3.3339 R2 0.857
+[jena 1h hum] lstm: RMSE 0.0924 R2 0.643
+[jena 1h temp] lstm: RMSE 2.3839 R2 0.906
+[jena 1h pres] lstm: RMSE 3.2378 R2 0.865
+[jena 1h hum] cnn_lstm: RMSE 0.0924 R2 0.643
+[jena 1h wind] persistence: RMSE 1.6766 R2 -0.215
+[jena 1h temp] cnn_lstm: RMSE 2.3714 R2 0.907
+[jena 1h pres] cnn_lstm: RMSE 3.2050 R2 0.868
+[jena 1h wind] mlp: RMSE 1.2540 R2 0.321
+[jena 1h wind] lstm: RMSE 1.2537 R2 0.321
+[jena 1h wind] cnn_lstm: RMSE 1.2527 R2 0.322
+-> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\out\accuracy\jena_1h.json
