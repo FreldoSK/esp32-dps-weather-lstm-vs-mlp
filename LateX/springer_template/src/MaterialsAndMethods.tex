@@ -142,7 +142,7 @@ A DPS works only if the node and the gateway compute exactly the same forecast; 
 
 With its microsecond timer the chip measures the inference latency, the interpreter initialisation, the memory use, the wake-up time, the awake time of silent and re-plan samples and the time to deliver one MQTT message from deep sleep, including Wi-Fi association, IP configuration, MQTT CONNECT and PUBLISH until the PUBACK, both with the default connection and with a fast reconnect that uses a static IP address and the stored channel and BSSID.
 
-The evaluation uses three operating modes. The offline simulation evaluates the int8 models in Python on all datasets, steps and tolerances and produces the accuracy and message results. In the hardware replay, the ESP32-S3 reads the historical SOLETE test period from flash instead of from its sensors and runs the complete DPS on the chip; this mode verifies the 126 scenarios and provides the latency, memory and timing measurements. The over-the-air replay additionally publishes every transmission over Wi-Fi and MQTT to a real gateway, but the measurements still come from the historical record. Live environmental monitoring with the SHT40, LPS22HB and BH1750 of the node in the field was not performed; the sensors were used only to time a measurement cycle.
+The evaluation uses three operating modes. The offline simulation evaluates the int8 models in Python on all datasets, steps and tolerances. In the hardware replay, the ESP32-S3 runs the complete DPS on the SOLETE test period read from flash instead of from its sensors, which provides the 126 verified scenarios and the timing measurements. The over-the-air replay additionally publishes every transmission over Wi-Fi and MQTT to a real gateway. Live monitoring in the field was not performed; the sensors of the node were used only to time a measurement cycle.
 
 \subsection{Node-to-Gateway Communication}
 \label{sec:mqtt}
@@ -150,18 +150,20 @@ The evaluation uses three operating modes. The offline simulation evaluates the 
 In the over-the-air replay the ESP32-S3 ran the DPS firmware (per-sample DPS, int8 LSTM, $\varepsilon = 10\,\%$) on the SOLETE test period and published to a Mosquitto broker on the gateway, where a Python service ran the same int8 models with the bit-exact kernels and stored the reconstructed series. The messages use MQTT with quality of service 1, a short JSON payload and the topics listed in Table~\ref{tab:mqtt}.
 
 \begin{table}[!htb]
-\caption{MQTT messages between the node and the gateway (QoS 1, JSON payload). The node identifier in the experiment was \texttt{esp32s3}}
+\caption{MQTT messages between the node and the gateway (QoS 1, JSON payload). Topics are listed without the common prefix \texttt{dps/esp32s3/}; \texttt{temp} stands for each of the five variables (\texttt{temp}, \texttt{hum}, \texttt{pres}, \texttt{wind}, \texttt{ghi})}
 \label{tab:mqtt}
 \tablestyle
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\ttfamily}l>{\ttfamily}ll@{}}
 \hline\noalign{\smallskip}
-Topic & Payload & Meaning \\
+\textrm{Topic} & \textrm{Payload} & Sent when and content \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
-\texttt{dps/<node>/start} & \texttt{t0, n, eps, vars} & start of a run, both sides reset their buffers \\
-\texttt{dps/<node>/<var>/tx} & \texttt{t, y, q} & measurement outside the tolerance (or during the first $L$ samples): time index, physical value and its int8 code \\
-\texttt{dps/<node>/<var>/sync} & \texttt{t, crc} & CRC-32 of the last 24 int8 buffer entries, every 24 samples \\
-\texttt{dps/<node>/<var>/stats} & \texttt{tx, hours, inf\_us, arena} & message count, inference time and arena use at the end of a run \\
-\texttt{dps/<node>/end} & \texttt{t} & end of a run \\
+start & t0, n, eps, vars & Start of a run; both sides reset their buffers \\
+temp/tx & t, y, q & Deviation above $\varepsilon$ or one of the first $L$ samples \\
+ & & (time index $t$, physical value $y$, int8 code $q$) \\
+temp/sync & t, crc & Every 24 samples: CRC-32 of the shared buffer \\
+temp/stats & tx, hours, inf\char`\_us, arena & End of a run: messages, inference time, arena use \\
+end & t & End of a run \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}

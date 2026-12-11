@@ -52,22 +52,29 @@ def save(fig, name):
 
 # ---------------------------------------------------------------- energy saving vs eps, per step
 def fig_energy():
-    fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.05), sharey=True)
+    fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.25), sharey=True)
     w = 0.2
-    for ax, step in zip(axs, STEPS):
-        J = [json.loads(energy_json(ds, step).read_text()) for ds in DS if energy_json(ds, step).exists()]
-        for i, m in enumerate(MODELS):
-            v = [100 * np.mean([j["summary"]["models"][m][e]["rebase"]["saving"]["Wi-Fi"] for j in J]) for e in EPS]
-            x = np.arange(3) + (i - 1.5) * w
-            ax.bar(x, v, w * 0.9, color=C[m], hatch=HATCH[m], edgecolor="white", linewidth=0.4, label=LBL_SCHEME[m])
-        ax.set_xticks(range(3), ["2 %", "5 %", "10 %"])
-        ax.set_title(f"step {STEPS[step]}")
-        ax.set_xlabel("tolerance ε (of range)")
-        ax.set_ylim(40, 100)
-        ax.grid(axis="x", visible=False)
-    axs[0].set_ylabel("energy saving vs periodic [%]")
-    h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.07))
+    hatch = {"persistence": "", "mlp": "////", "lstm": "\\\\\\\\", "cnn_lstm": "...."}   # finer than HATCH
+    with plt.rc_context({"hatch.linewidth": 0.45}):
+        for ax, step in zip(axs, STEPS):
+            J = [json.loads(energy_json(ds, step).read_text()) for ds in DS if energy_json(ds, step).exists()]
+            for i, m in enumerate(MODELS):
+                v = [100 * np.mean([j["summary"]["models"][m][e]["rebase"]["saving"]["Wi-Fi"] for j in J])
+                     for e in EPS]
+                x = np.arange(3) + (i - 1.5) * w
+                ax.bar(x, v, w * 0.88, color=C[m], hatch=hatch[m], edgecolor="white", linewidth=0.5,
+                       label=LBL_SCHEME[m], zorder=2)
+            ax.set_xticks(range(3), ["2 %", "5 %", "10 %"])
+            ax.tick_params(axis="x", length=0)
+            ax.set_title(f"sampling step {STEPS[step]}")
+            ax.set_ylim(40, 100)
+            ax.grid(axis="x", visible=False)
+        axs[1].set_xlabel("tolerance ε [% of range]")
+        axs[0].set_ylabel("energy saving [%]")
+        h, l = axs[0].get_legend_handles_labels()
+        fig.legend(h, l, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.97),
+                   handlelength=1.6, columnspacing=1.8)
+        fig.tight_layout(w_pad=1.0)
     save(fig, "fig_energy_saving")
 
 
@@ -99,27 +106,36 @@ def fig_horizon():
         print("skip fig_horizon (no out/accuracy/solete_1h.json)")
         return
     J = json.loads(p.read_text())["per_var"]
+    ps = OUT / "review" / "seasonal_acc_solete.json"        # review_extra.py seasacc
+    SEA = json.loads(ps.read_text()) if ps.exists() else {}
     names = {"temp": "Temperature [°C]", "hum": "Rel. humidity [–]", "pres": "Pressure [hPa]",
              "wind": "Wind speed [m/s]", "ghi": "GHI [kW/m²]"}
     vs = [v for v in names if v in J]
-    fig, axs = plt.subplots(2, len(vs), figsize=(7.0, 2.8), sharex=True)
+    fig, axs = plt.subplots(2, len(vs), figsize=(7.0, 2.7), sharex=True)
     h = np.arange(1, 25)
+    style = {"persistence": dict(ls="--", marker=None), "mlp": dict(ls="-", marker="o"),
+             "lstm": dict(ls="-.", marker="^"), "cnn_lstm": dict(ls=":", marker="D")}
     for c, v in enumerate(vs):
         for m in MODELS:
             if m not in J[v]["models"] or "rmse_h" not in J[v]["models"][m]:
                 continue
             R = J[v]["models"][m]
-            kw = dict(color=C[m], label=LBL[m], lw=1.4, ls="--" if m == "persistence" else "-")
+            kw = dict(color=C[m], label=LBL[m], lw=1.3, markevery=(1 + 2 * MODELS.index(m) % 4, 6), markersize=3.2,
+                      **style[m])
             axs[0, c].plot(h, R["rmse_h"], **kw)
             axs[1, c].plot(h, R["r2_h"], **kw)
+        if v in SEA:
+            kw = dict(color="#7b5ea7", label="Seasonal naive", lw=1.2, ls=(0, (1, 1)))
+            axs[0, c].plot(h, SEA[v]["rmse_h"], **kw)
+            axs[1, c].plot(h, SEA[v]["r2_h"], **kw)
         axs[0, c].set_title(names[v], fontsize=8)
-        axs[1, c].set_xlabel("horizon h [h]")
-        axs[1, c].set_ylim(-1, 1)
+        axs[1, c].set_xlabel("horizon k [h]")
+        axs[1, c].set_ylim(-2.5, 1)
         axs[1, c].set_xticks([1, 6, 12, 18, 24])
     axs[0, 0].set_ylabel("RMSE")
     axs[1, 0].set_ylabel("R²")
     h, l = axs[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, ncol=4, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.98))
+    fig.legend(h, l, ncol=5, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.98))
     fig.align_ylabels(axs[:, 0])
     fig.tight_layout(h_pad=0.4, w_pad=0.6)
     save(fig, "fig_rmse_r2_horizon")
@@ -173,32 +189,89 @@ def trace(f, t_from, t_to, eps, mode):
     return np.array(rec), np.array(tx)
 
 
-def fig_trace(var="temp", days=6, eps=0.10, seed=0):
+def fig_trace(var="temp", days=6, eps=0.10):
+    """Representative window: the int8 LSTM is the deployed seed, both schemes run over the whole test part, and
+    the shown 6-day window (starting at midnight) is the one whose message counts of both schemes are closest to
+    their test-part means (sum of relative deviations)."""
+    import compare_models as cm
     import long_horizon as lh
+    from dps_live import VARS
     d = lh.data(var)
-    a = d["split"][1] + 24 * 30
-    b = a + 24 * days
+    a0, b0 = d["split"][1], len(d["y"])
+    seed = lh.deployed_seed(VARS[var], "lstm")
+    rows = [("persistence", lh.make(var, "persistence")), ("lstm", lh.make(var, "lstm", seed))]
+    full = {m: trace(f, a0, b0, eps, "rebase") for m, f in rows}
+    w = 24 * days
+    first = (24 - d["idx"][a0].hour) % 24
+    starts = range(first, b0 - a0 - w + 1, 24)
+    mean = {m: full[m][1].mean() * w for m in full}
+    cost = lambda s0: sum(abs(full[m][1][s0:s0 + w].sum() - mean[m]) / mean[m] for m in full)
+    s0 = min(starts, key=cost)
+    a, b = a0 + s0, a0 + s0 + w
     y = d["y"][a:b].astype(float)
     thr = eps * d["scale"]
-    rows = [("persistence", lh.make(var, "persistence")), ("lstm", lh.make(var, "lstm", seed))]
-    fig, axs = plt.subplots(2, 1, figsize=(7.0, 2.7), sharex=True)
-    t = np.arange(b - a)
+    fig, axs = plt.subplots(2, 1, figsize=(7.0, 2.35), sharex=True)
+    t = np.arange(w)
     for ax, (m, f) in zip(axs, rows):
-        rec, tx = trace(f, a, b, eps, "rebase")
-        ax.fill_between(t, rec - thr, rec + thr, color=C[m], alpha=0.15, lw=0, label="sink value ± ε")
+        rec, tx = full[m][0][s0:s0 + w], full[m][1][s0:s0 + w]
+        ax.fill_between(t, rec - thr, rec + thr, color=C[m], alpha=0.15, lw=0, label="gateway value ± ε")
         ax.plot(t, y, color="#222222", lw=1.1, label="measurement")
-        ax.step(t, rec, where="mid", color=C[m], lw=1.4, label="sink reconstruction")
+        ax.step(t, rec, where="mid", color=C[m], lw=1.4, label="gateway reconstruction")
         ax.plot(t[tx], y[tx], ls="none", marker="v", ms=5, color="#c0392b", label="transmission")
         ax.set_title(f"{LBL_SCHEME[m] if m == 'persistence' else 'Anchored DPS, int8 LSTM'}: "
-                     f"{tx.sum()} messages in {len(t)} h ({100 * tx.mean():.1f} %)", loc="left", fontsize=8)
+                     f"{tx.sum()} messages in {w} h ({100 * tx.mean():.1f} %; whole test part "
+                     f"{100 * full[m][1].mean():.1f} %)", loc="left", fontsize=8)
         ax.set_ylabel("temperature [°C]")
-        ax.set_ylim(10, 34)
+        ax.set_ylim(min(y.min(), rec.min()) - thr - 1, max(y.max(), rec.max()) + thr + 1)
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, ncol=4, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.97))
     fig.tight_layout(h_pad=0.6)
-    axs[1].set_xlabel(f"hour of the test window (SOLETE, ε = 10 % of range = {thr:.2f} °C)")
-    axs[1].set_xticks(range(0, len(t) + 1, 24))
+    axs[1].set_xlabel(f"hour from {d['idx'][a]:%d %B %Y} (SOLETE, ε = 10 % of range = {thr:.2f} °C)")
+    axs[1].set_xticks(range(0, w + 1, 24))
     save(fig, "fig_dps_trace")
+    print(f"trace window {d['idx'][a]} .. {d['idx'][b - 1]}, seed {seed}")
+
+
+# ---------------------------------------------------------------- message difference network - SoD (dot plot)
+def fig_delta():
+    """Messages of each network minus send-on-delta [percentage points] for every dataset-variable pair
+    (temperature, humidity, pressure, wind), per step and eps; dots = pairs, marker = mean, bar = 95 % CI of the
+    mean over the pairs (t distribution). Hourly: with heartbeats (review_extra.py sv); sub-hourly: dps_energy.json."""
+    T975 = {9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160}   # t quantiles, df = pairs - 1
+    fig, axs = plt.subplots(1, 3, figsize=(7.0, 1.9), sharey=True)
+    nets = ("mlp", "lstm", "cnn_lstm")
+    rng = np.random.default_rng(0)
+    for ax, step in zip(axs, STEPS):
+        for i, m in enumerate(nets):
+            for j, e in enumerate(EPS):
+                dv = []
+                for ds in DS:
+                    pr = OUT / "review" / f"sv_{ds}_{step}.json"
+                    if step == "1h" and pr.exists():
+                        S = json.loads(pr.read_text())["per_var"]
+                        dv += [100 * (S[v]["summary"][m][e]["tx_hb"] - S[v]["summary"]["persistence"][e]["tx_hb"])
+                               for v in ("temp", "hum", "pres", "wind") if v in S]
+                    else:
+                        J = json.loads(energy_json(ds, step).read_text())["per_var"]
+                        dv += [100 * (J[v]["models"][m][e]["rebase"]["tx"] - J[v]["models"]["persistence"][e]["rebase"]["tx"])
+                               for v in ("temp", "hum", "pres", "wind") if v in J]
+                dv = np.array(dv)
+                x = j + (i - 1) * 0.25
+                ax.plot(x + rng.uniform(-0.06, 0.06, len(dv)), dv, ls="none", marker=MK[m], ms=2.6, color=C[m],
+                        alpha=0.45, mec="none")
+                ci = T975[len(dv) - 1] * dv.std(ddof=1) / np.sqrt(len(dv))
+                ax.errorbar(x, dv.mean(), yerr=ci, marker=MK[m], ms=5, color=C[m], mec="white", mew=0.6,
+                            capsize=2, lw=1.2, label=LBL[m] if j == 0 else None)
+        ax.axhline(0, color="#555555", lw=0.8)
+        ax.set_xticks(range(3), ["2 %", "5 %", "10 %"])
+        ax.set_title(f"step {STEPS[step]}")
+        ax.set_xlabel("tolerance ε (of range)")
+        ax.grid(axis="x", visible=False)
+    axs[0].set_ylabel("messages minus send-on-delta [pp]")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.98))
+    fig.tight_layout(w_pad=0.6)
+    save(fig, "fig_delta_messages")
 
 
 def tab_accuracy():
@@ -235,10 +308,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--trace", action="store_true")
     args = ap.parse_args()
-    fig_energy()
-    fig_mae_steps()
-    fig_esp32()
+    fig_delta()
     fig_horizon()
-    tab_accuracy()
     if args.trace:
         fig_trace()
