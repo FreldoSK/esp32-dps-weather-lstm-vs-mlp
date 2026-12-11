@@ -2,9 +2,9 @@
 \section{Materials and Methods}
 \label{sec:methods}
 
-Figure~\ref{fig:system} gives an overview of the system. A battery-powered sensor node and a gateway run the same quantised forecaster on identical history buffers, and the node transmits a measurement only when it leaves the tolerance band around the shared forecast. This section describes the datasets, the forecasting models, the dual prediction schemes, the embedded implementation, the evaluation metrics and the energy model.
+Figure~\ref{fig:system} gives an overview of the system. A battery-powered sensor node and a gateway run the same quantised forecaster on identical history buffers, and the node transmits a measurement only when it leaves the tolerance band around the shared forecast.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -43,7 +43,7 @@ Figure~\ref{fig:system} gives an overview of the system. A battery-powered senso
 
 Three public weather-station datasets from different climates were used (Table~\ref{tab:datasets}): SOLETE from the Ris{\o} campus of the Technical University of Denmark~\cite{pombo2022solete}, Jena Climate from the Max Planck Institute for Biogeochemistry~\cite{mpibgc2026jena} and the Baseline Measurement System of the NREL Solar Radiation Research Laboratory in Golden, Colorado~\cite{stoffel1981srrl}. The target variables are air temperature, relative humidity, barometric pressure, wind speed and global horizontal irradiance (GHI); Jena Climate has no irradiance sensor.
 
-Each variable is treated separately. Invalid values, stuck readings and spikes are masked, the series is resampled to a regular grid of hourly, 20~min or 10~min means, and short gaps are interpolated. For the sub-hourly steps the last 15 months of each dataset are used. Every series is split chronologically into a training (70\,\%), a validation (15\,\%) and a test (15\,\%) part. All model choices use only the first two parts, and every reported number comes from the test part.
+Each variable is treated separately. Invalid values, stuck readings and spikes are masked, the series is resampled to hourly, 20~min or 10~min means, and short gaps are interpolated. The sub-hourly steps use the last 15 months of each dataset. Every series is split chronologically into training (70\,\%), validation (15\,\%) and test (15\,\%) parts; all model choices use only the first two, and every reported number comes from the test part.
 
 The variable $y_t$ is scaled with a robust range estimated on the training part only,
 \begin{equation}
@@ -52,7 +52,7 @@ z_t = \frac{y_t - q_{0.1}}{s}, \qquad s = q_{99.9} - q_{0.1},
 \end{equation}
 where $q_{0.1}$ and $q_{99.9}$ are the 0.1th and 99.9th percentiles. The range $s$ is also the unit of the DPS tolerance: $\varepsilon = 10\,\%$ means $0.1\,s$, for example 3.83\,$^\circ$C for temperature, 6.46\,hPa for pressure, 1.50\,m/s for wind speed and 0.078\,kW/m$^2$ for GHI on SOLETE.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \caption{Datasets. Samples are given as training / validation / test for the hourly step; the sub-hourly steps use the last 15 months of each dataset}
 \label{tab:datasets}
 \tablestyle
@@ -80,11 +80,11 @@ Every model is a direct multi-step forecaster. From the last $L = 24$ samples it
 \end{equation}
 where $h_t$ is the hour of the day and $d_t$ the day of the year. The input thus contains only the history of the variable and the timestamp from the real-time clock of the node. With $L = H = 24$ samples, the horizon is 24~h at the hourly step, 8~h at 20~min and 4~h at 10~min, while the network and its inference cost stay the same.
 
-Three architectures that fit comfortably into a microcontroller were compared (Table~\ref{tab:models}). The MLP has two dense layers of 64 ReLU units on the flattened input window. The LSTM has 32 units, and its last hidden state feeds a linear output layer with 24 units. In the CNN-LSTM, a strided one-dimensional convolution with 16 filters, kernel size 3 and stride 2 halves the sequence before a 32-unit LSTM. The baseline is persistence, $\hat{y}_{t+k} = y_t$ for all $k$. In a dual prediction scheme, persistence is exactly send-on-delta reporting. It needs no computation, so a learned model has to beat it both in messages and in energy.
+Three architectures that fit comfortably into a microcontroller were compared (Table~\ref{tab:models}): an MLP with two dense layers of 64 ReLU units on the flattened window, an LSTM with 32 units whose last hidden state feeds a linear output layer with 24 units, and a CNN-LSTM in which a strided one-dimensional convolution (16 filters, kernel 3, stride 2) halves the sequence before a 32-unit LSTM. The baseline is persistence, $\hat{y}_{t+k} = y_t$, which in a DPS is exactly send-on-delta reporting and needs no computation.
 
-The networks were trained in PyTorch with the Adam optimiser (learning rate $10^{-3}$, batch size 128) on the mean squared error of the scaled 24-step output, with early stopping after 25 epochs without improvement of the validation loss. Each network was trained with five random seeds and then converted to a full-integer int8 TensorFlow Lite model by post-training quantisation calibrated on training windows. All network results refer to these int8 models, i.e.\ to the models that run on the microcontroller.
+The networks were trained in PyTorch with Adam (learning rate $10^{-3}$, batch size 128) on the mean squared error of the scaled 24-step output, with early stopping after 25 epochs without improvement, using five random seeds. Each network was converted to a full-integer int8 TensorFlow Lite model by post-training quantisation, and all network results refer to these int8 models.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \caption{Compared forecasters. MACs are multiply--accumulate operations per inference (one 24-step forecast); sizes are those of the int8 TensorFlow Lite models}
 \label{tab:models}
 \tablestyle
@@ -120,7 +120,7 @@ y_t & \text{if transmitted,}\\
 \end{equation}
 so the reconstruction error is bounded by $\varepsilon$ by construction, for any forecaster. Three tolerances were evaluated: $\varepsilon = 2$, 5 and 10\,\% of the range.
 
-Three ways of using a forecaster were compared. In send-on-delta, the forecast $\hat{y}_t$ is simply the last transmitted value and no inference is needed. In the per-sample DPS, the model runs at every sample and only its first output is used. In silent periods its own predictions fill the buffer, so the direct model is in effect applied recursively and 23 of its 24 outputs are discarded.
+Three ways of using a forecaster were compared. In send-on-delta, the forecast is the last transmitted value. In the per-sample DPS, the model runs at every sample and only its first output is used, so in silent periods the direct model is in effect applied recursively and 23 of its 24 outputs are discarded.
 
 The proposed anchored DPS uses the model as the direct multi-step forecaster it was trained to be. After every transmission at time $\tau$, both sides compute one 24-step forecast from the same buffer, the plan $P^{(\tau)} = [\hat{y}_{\tau+1}, \dots, \hat{y}_{\tau+H}]$. At $t = \tau + k$ the node only compares $y_t$ with $P^{(\tau)}_k$, which is the direct $k$-step forecast of the model. On a violation of~\eqref{eq:dps} the node transmits and both sides compute a new plan. If the plan is exhausted after $H$ silent samples, both sides re-plan deterministically without any transmission. Inference therefore runs only on events, not at every sample, and the error bound~\eqref{eq:bound} is unchanged.
 
@@ -131,7 +131,7 @@ b_j \leftarrow b_j + \frac{j - \ell}{t - \ell}\,\delta, \qquad j = \ell+1, \dots
 \end{equation}
 using integer arithmetic on the int8 buffer so that the microcontroller and the gateway obtain identical values. This re-basing changes only the model input, not the values already reported, so it costs no extra bytes and keeps the guarantee.
 
-A real node carries several sensors and sends at most one MQTT message per sample. In the independent mode, the message carries only the variables that are outside their tolerance. In the piggyback mode, whenever any variable is outside its tolerance, the message carries all of them. The radio cost of the message is practically the same, and all variables re-anchor on true values.
+A real node carries several sensors and sends at most one MQTT message per sample. In the independent mode the message carries only the variables outside their tolerance; in the piggyback mode it carries all of them whenever any variable is outside, at practically the same radio cost, so all variables re-anchor on true values.
 
 \subsection{Embedded Implementation}
 \label{sec:embedded}
@@ -140,42 +140,52 @@ The reference node is built around an ESP32-S3-DevKitC-1 (v1.1) board with an ex
 
 A DPS works only if the node and the gateway compute exactly the same forecast; otherwise the buffers drift apart and the bound~\eqref{eq:bound} no longer holds. The gateway therefore runs a NumPy port of the TFLM int8 kernels used by the three models (fully connected, unidirectional sequence LSTM, convolution, padding and reshaping). Every conversion between the physical value and its int8 representation goes through a shared lookup table of the 256 possible values, evaluated in double precision on both sides. To verify this, the ESP32-S3 replays the SOLETE test period (1\,646 hours) from flash and runs all combinations of 5 variables, 3 architectures, 3 tolerances and 2 DPS modes, plus 36 node scenarios. For each run it reports the number of messages, the number of inferences and a CRC-32 checksum over every int8 model output it used. All 126 runs reproduced the offline results exactly, also with the ESP-NN kernels enabled.
 
-With its microsecond timer the chip measures the inference latency, the interpreter initialisation and the memory use. In deep-sleep cycles it further measures the wake-up time, the awake time of silent and re-plan samples and the time to deliver one MQTT message from deep sleep, which includes Wi-Fi association, IP configuration, MQTT CONNECT and PUBLISH until the PUBACK. The message time is measured both with the default connection and with a fast reconnect that uses a static IP address and the stored channel and BSSID.
+With its microsecond timer the chip measures the inference latency, the interpreter initialisation, the memory use, the wake-up time, the awake time of silent and re-plan samples and the time to deliver one MQTT message from deep sleep, including Wi-Fi association, IP configuration, MQTT CONNECT and PUBLISH until the PUBACK, both with the default connection and with a fast reconnect that uses a static IP address and the stored channel and BSSID.
 
-Finally, a live run was performed. The ESP32-S3 executed the DPS firmware (per-sample DPS, int8 LSTM, $\varepsilon = 10\,\%$) on the SOLETE test period and published over Wi-Fi to a Mosquitto broker, from which a server reconstructed every sample with the same int8 models. Over 1\,646 hours per variable there was no violation of the tolerance, the number of messages equalled the offline simulation for all five variables (162, 315, 34, 150 and 290), and all 69 periodic CRC checks of the shared buffers per variable matched.
+The evaluation uses three operating modes. The offline simulation evaluates the int8 models in Python on all datasets, steps and tolerances and produces the accuracy and message results. In the hardware replay, the ESP32-S3 reads the historical SOLETE test period from flash instead of from its sensors and runs the complete DPS on the chip; this mode verifies the 126 scenarios and provides the latency, memory and timing measurements. The over-the-air replay additionally publishes every transmission over Wi-Fi and MQTT to a real gateway, but the measurements still come from the historical record. Live environmental monitoring with the SHT40, LPS22HB and BH1750 of the node in the field was not performed; the sensors were used only to time a measurement cycle.
+
+\subsection{Node-to-Gateway Communication}
+\label{sec:mqtt}
+
+In the over-the-air replay the ESP32-S3 ran the DPS firmware (per-sample DPS, int8 LSTM, $\varepsilon = 10\,\%$) on the SOLETE test period and published to a Mosquitto broker on the gateway, where a Python service ran the same int8 models with the bit-exact kernels and stored the reconstructed series. The messages use MQTT with quality of service 1, a short JSON payload and the topics listed in Table~\ref{tab:mqtt}.
+
+\begin{table}[!htb]
+\caption{MQTT messages between the node and the gateway (QoS 1, JSON payload). The node identifier in the experiment was \texttt{esp32s3}}
+\label{tab:mqtt}
+\tablestyle
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
+\hline\noalign{\smallskip}
+Topic & Payload & Meaning \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+\texttt{dps/<node>/start} & \texttt{t0, n, eps, vars} & start of a run, both sides reset their buffers \\
+\texttt{dps/<node>/<var>/tx} & \texttt{t, y, q} & measurement outside the tolerance (or during the first $L$ samples): time index, physical value and its int8 code \\
+\texttt{dps/<node>/<var>/sync} & \texttt{t, crc} & CRC-32 of the last 24 int8 buffer entries, every 24 samples \\
+\texttt{dps/<node>/<var>/stats} & \texttt{tx, hours, inf\_us, arena} & message count, inference time and arena use at the end of a run \\
+\texttt{dps/<node>/end} & \texttt{t} & end of a run \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+\end{tabular*}
+\end{table}
+
+A silent sample produces no traffic; the gateway stores the shared forecast as the reconstructed value. For example, on 26 June 2019 the air temperature rose from 17.6\,$^\circ$C at 03:00 to 20.6\,$^\circ$C at 05:00. The forecast of the gateway (16.5 and 17.7\,$^\circ$C) stayed within $\pm 3.83$\,$^\circ$C of these values, so no message was sent. At 06:00 the measured 23.40\,$^\circ$C left the tolerance band, and the node published the payload \texttt{\{"t":9366,"y":23.40467,"q":78\}} on the topic \texttt{dps/esp32s3/temp/tx}, where 9366 is the absolute hour index and 78 the int8 code of the value. Both sides then continued from the same buffer, and once a day the \texttt{sync} message confirmed that the buffers were identical.
+
+Over 1\,646 hours per variable there was no violation of the tolerance at the gateway, the number of messages equalled the offline simulation for all five variables (162, 315, 34, 150 and 290), and all 69 CRC checks of the shared buffers per variable matched.
 
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
 
-Forecasting accuracy is evaluated open-loop on the test part. For every test window the model forecasts the next 24 samples from the true history, and the errors are computed in the physical unit of the variable. Let $y_{i,k}$ be the measured value and $\hat{y}_{i,k}$ its forecast for test window $i = 1,\dots,N$ and horizon $k = 1,\dots,H$. Three standard accuracy measures are reported.
-
-The mean absolute error (MAE) is the average size of the forecast error,
+Forecasting accuracy is evaluated open-loop on the test part. For every test window $i = 1,\dots,N$ the model forecasts the next $H$ samples from the true history, and the error $e_{i,k} = y_{i,k}-\hat{y}_{i,k}$ is computed in the physical unit of the variable for every horizon $k = 1,\dots,H$. We report
 \begin{equation}
-\mathrm{MAE} = \frac{1}{NH}\sum_{i=1}^{N}\sum_{k=1}^{H}\left|y_{i,k}-\hat{y}_{i,k}\right| .
-\label{eq:mae}
+\mathrm{MAE} = \frac{1}{NH}\sum_{i,k}\left|e_{i,k}\right|, \quad
+\mathrm{RMSE} = \sqrt{\frac{1}{NH}\sum_{i,k}e_{i,k}^2}, \quad
+R^2 = 1 - \frac{\sum_{i,k}e_{i,k}^2}{\sum_{i,k}\left(y_{i,k}-\bar{y}\right)^2},
+\label{eq:metrics}
 \end{equation}
-It is expressed in the unit of the variable and tells by how much the forecast typically misses the measurement, regardless of the sign of the error.
-
-The root mean squared error (RMSE) averages the squared errors before taking the square root,
-\begin{equation}
-\mathrm{RMSE} = \sqrt{\frac{1}{NH}\sum_{i=1}^{N}\sum_{k=1}^{H}\left(y_{i,k}-\hat{y}_{i,k}\right)^2} .
-\label{eq:rmse}
-\end{equation}
-It has the same unit as the MAE, but because the errors are squared, large errors weigh more than small ones. The RMSE is therefore always at least as large as the MAE, and a large difference between the two indicates occasional large misses, for example when a cloud suddenly reduces the irradiance.
-
-The coefficient of determination ($R^2$) relates the squared error of the forecast to the variance of the measured values,
-\begin{equation}
-R^2 = 1 - \frac{\sum_{i=1}^{N}\sum_{k=1}^{H}\left(y_{i,k}-\hat{y}_{i,k}\right)^2}{\sum_{i=1}^{N}\sum_{k=1}^{H}\left(y_{i,k}-\bar{y}\right)^2},
-\label{eq:r2}
-\end{equation}
-where $\bar{y}$ is the mean of the measured values in the test part. Unlike the MAE and the RMSE, $R^2$ has no unit, so it can be compared across variables. A value of 1 means a perfect forecast, 0 means that the forecast is as good as always predicting the mean $\bar{y}$, and a negative value means that it is even worse. All three measures are also computed separately for each horizon $k$, to show how the accuracy decreases with the distance from the last known measurement.
-
-The communication metric is the message ratio $\rho = N_{\mathrm{tx}}/N$, the share of samples at which a message is sent; the message reduction with respect to periodic reporting is $1-\rho$. The computational metric is the number of inferences per sample $\nu$.
+where $\bar{y}$ is the mean of the measured values in the test part. The RMSE weighs large misses more than the MAE, and $R^2$ has no unit, so it can be compared across variables; a negative $R^2$ means a forecast worse than the mean. All three are also computed for each horizon $k$ separately. The communication metric is the message ratio $\rho = N_{\mathrm{tx}}/N$, the share of samples at which a message is sent; the message reduction with respect to periodic reporting is $1-\rho$. The computational metric is the number of inferences per sample $\nu$.
 
 \subsection{Energy Model}
 \label{sec:energy}
 
-The energy combines times measured on the ESP32-S3 (Sect.~\ref{sec:embedded}) with the currents given in the ESP32-S3 datasheet~\cite{espressif_esp32s3}. For a single variable sampled $s_h$ times per hour, the energy per hour of a scheme with message ratio $\rho$ and inference rate $\nu$ is
+The energy values in this chapter are estimates, not direct measurements. They combine times measured on the ESP32-S3 (Sect.~\ref{sec:embedded}) with the currents given in the ESP32-S3 datasheet~\cite{espressif_esp32s3}. The supply current itself was not measured, because the USB-to-UART bridge, power LED and regulator of the development board would dominate a direct measurement in deep sleep. The estimates are therefore more reliable for comparing the schemes, which differ mainly in the number of messages, than for the absolute battery lifetime. For a single variable sampled $s_h$ times per hour, the energy per hour of a scheme with message ratio $\rho$ and inference rate $\nu$ is
 \begin{equation}
 E = s_h\left(\nu\,E_{\mathrm{inf}} + \rho\,E_{\mathrm{tx}}\right), \qquad E_{\mathrm{inf}} = V\, I_{\mathrm{cpu}}\, t_{\mathrm{inf}},
 \label{eq:energy}
