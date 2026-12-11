@@ -1,0 +1,46 @@
+% RelatedWork
+\section{Related Work}
+\label{sec:related}
+
+This chapter combines four lines of research: data reduction in sensor networks, dual prediction schemes, data-driven forecasting of solar and meteorological variables, and machine learning on microcontrollers (TinyML). Table~\ref{tab:related} summarises how these approaches differ from the one proposed here.
+
+\subsection{Data Reduction in Sensor Networks}
+\label{sec:related_reduction}
+
+Reducing the amount of transmitted data is the most direct way to extend the lifetime of a battery-powered sensor node. A systematic review of wireless body sensor networks by Nassra and Capella~\cite{nassra2023data} classifies compression techniques and their effect on the quality of service, and Pioli et~al.~\cite{pioli2025intelligent} propose a context-driven framework that selects among data reduction methods according to the application. Huang et~al.~\cite{huang2024intelligent} move a machine learning model next to the sensor so that only the relevant information is transmitted, Konecny et~al.~\cite{konecny2023fuzzy} combine wavelet-based compression with fuzzy control on energy-harvesting IoT sensors, and Krekovi{\'c} et~al.~\cite{krekovic2025edge} apply lightweight predictive data reduction at the edge of a smart agriculture network. Adaptive sampling lowers the traffic by measuring less often when the signal changes slowly, using spatio-temporal correlation and residual energy~\cite{fattoum2023adaptive} or an energy-aware adaptive sensing framework~\cite{bensaid2024energy}. At the network level, cluster head selection~\cite{lewandowski2025cluster} and latency prediction across heterogeneous networks~\cite{balota2024multi} address how the remaining messages are delivered, and event-triggered estimation~\cite{zhang2024event} studies how a receiver reconstructs the state of a system from measurements that are not sent at every step.
+
+Send-on-delta remains the reference non-learned scheme. It needs no model, it costs nothing to compute and it guarantees that the receiver never deviates from the measurement by more than the tolerance. Mart{\'i}nez-S{\'a}nchez et~al.~\cite{martinezsanchez2025context} recently showed that adapting the threshold to the context saves further traffic. Because send-on-delta is a dual prediction scheme with a persistence forecaster, it is the natural baseline against which a learned model has to be compared.
+
+\subsection{Dual Prediction Schemes}
+\label{sec:related_dps}
+
+In a dual prediction scheme the sensor and the receiver run the same predictor, and the sensor transmits only when the prediction error exceeds a tolerance. P{\l}aczek proposed a prediction-based reduction with dynamic selection of the target node that holds the shared model~\cite{placzek2024prediction} and a multi-agent method that reduces both sampling and transmission in IoT sensor networks~\cite{placzek2023multiagent}. These methods use simple predictors that are cheap to evaluate on the node. Wu et~al. introduced deep learning into the scheme: in a cloud-edge collaborative system the edge decides whether to transmit or to let the cloud predict the industrial data~\cite{wu2023transmit}, and LI-DPS uses an Informer network to predict long sequences of high-frequency data~\cite{wu2024lidps}. Their models run on edge servers rather than on the sensor node, and the data are sampled at high frequency. Whether a long-horizon forecaster that fits into a microcontroller pays off for slowly sampled environmental variables, and how the node and the gateway keep their forecasts identical, remains open.
+
+\subsection{Forecasting of Solar and Meteorological Variables}
+\label{sec:related_forecasting}
+
+Data-driven models are widely used to forecast solar irradiance and photovoltaic power. Mazen et~al.~\cite{mazen2023forecasting} combine a gated recurrent unit with a temporal fusion transformer and a shape-aware loss function, Sedai et~al.~\cite{sedai2023performance} compare statistical, machine learning and deep learning models for long-term forecasting of solar power production, and Rashid et~al.~\cite{rashid2025machine} evaluate several models for direct solar radiation and show the benefit of encoding the daily and yearly cycles. Hayajneh et~al.~\cite{hayajneh2024intelligent} discuss the role of TinyML in solar yield prediction, and Popovi{\'c} et~al.~\cite{popovic2025optimizing} tune lightweight recurrent networks with metaheuristics so that they fit TinyML targets. This literature evaluates forecast accuracy offline. The cost of running the model on the sensor and its effect on the number of transmitted messages are not considered.
+
+\subsection{Machine Learning on Microcontrollers}
+\label{sec:related_tinyml}
+
+Recent surveys describe the toolchains, models and applications of on-device inference~\cite{heydari2025tiny} and of TinyML in the industrial IoT~\cite{alharthi2026tinyml}. Applications range from transfer learning for UAV-assisted smart farming~\cite{hayajneh2023tiny} and the estimation of the remaining useful life of UAV batteries~\cite{chaoraingern2025embedded} to intrusion detection in smart thermostats~\cite{javed2024embedding} and feature detection on miniature in-pipe robots~\cite{yang2025tinyml}. Moura et~al.~\cite{moura2026ondevice} demonstrated energy forecasting directly on an ESP32-S3, the microcontroller used in this chapter. Quantised networks reduce memory and energy~\cite{thakur2024hardware}, and the energy of inference can be profiled on the device itself~\cite{muller2024tinyep}. On the communication side, Mayo et~al.~\cite{mayo2026energy} profiled the energy of secure MQTT communication over Wi-Fi on ESP32-based devices, which is the cost a dual prediction scheme tries to avoid. Most TinyML studies target classification or a single forecast evaluated on the device. Forecasting in a dual prediction scheme adds a further requirement: the model output must be identical on the sensor and on the gateway, otherwise the two sides diverge and the error bound is lost.
+
+\begin{table}[t]
+\caption{Approach families related to this chapter and the properties evaluated here}
+\label{tab:related}
+\tablestyle
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{1.0cm}@{}}
+\hline\noalign{\smallskip}
+Approach & Typical focus & Learned & Error bound & On MCU \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+Send-on-delta, adaptive SoD~\cite{martinezsanchez2025context} & Threshold reporting, traffic saving & no & yes & yes \\
+Data reduction, adaptive sampling~\cite{nassra2023data,pioli2025intelligent,fattoum2023adaptive,bensaid2024energy} & Compression, sampling rate, network lifetime & varies & varies & partly \\
+Dual prediction schemes~\cite{placzek2024prediction,placzek2023multiagent,wu2023transmit,wu2024lidps} & Fewer transmissions, mostly simulated or on edge servers & varies & yes & rarely \\
+Solar and weather forecasting~\cite{mazen2023forecasting,sedai2023performance,rashid2025machine} & Accuracy evaluated offline & yes & no & no \\
+TinyML inference~\cite{heydari2025tiny,moura2026ondevice,muller2024tinyep} & Latency, memory and energy of on-device models & yes & -- & yes \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+This chapter & Anchored long-horizon DPS vs SoD, 3 datasets, 3 steps & yes & yes & yes \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+\end{tabular*}
+\end{table}

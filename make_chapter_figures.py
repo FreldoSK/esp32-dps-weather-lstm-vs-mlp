@@ -1,4 +1,4 @@
-"""Figures for the book chapter (LaTeX, LateX/chapter_embedded_forecasting/templates/figures).
+"""Figures for the book chapter (LaTeX, LateX/springer_template/fig).
 
   .venv\\Scripts\\python make_chapter_figures.py            # all figures whose inputs exist
   .venv\\Scripts\\python make_chapter_figures.py --trace    # also the DPS trace (runs the int8 LSTM, SOLETE)
@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "out"
-FIG = ROOT / "LateX" / "chapter_embedded_forecasting" / "templates" / "figures"
+FIG = ROOT / "LateX" / "springer_template" / "fig"
 
 # reference categorical palette (dataviz skill, light mode, fixed order); persistence = neutral gray
 C = {"persistence": "#8a8a8a", "mlp": "#257de0", "lstm": "#f47230", "cnn_lstm": "#00b894"}
