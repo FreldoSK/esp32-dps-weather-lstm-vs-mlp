@@ -1,0 +1,81 @@
+%%%%%%%%%%%%%%%%%%%% main.tex %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% sample root file for your "contribution" to a contributed volume
+%
+% Use this file as a template for your own input.
+%
+%%%%%%%%%%%%%%%% Springer Nature %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+% RECOMMENDED %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[graybox]{SNmult}
+
+%\usepackage{mathptmx}       % selects Times Roman as basic font
+%\usepackage{helvet}         % selects Helvetica as sans-serif font
+%\usepackage{courier}        % selects Courier as typewriter font
+\usepackage{type1cm}        % activate if the above 3 fonts are
+                            % not available on your system
+%
+\usepackage{makeidx}         % allows index generation
+\usepackage{graphicx}        % standard LaTeX graphics tool
+                             % when including figure files
+\usepackage{multicol}        % used for the two-column index
+\usepackage[bottom]{footmisc}% places footnotes at page bottom
+\usepackage{marvosym}        % \Letter = envelope for the corresponding author
+\usepackage{array}            % column types with \raggedright in tables
+\usepackage{cite}             % sorts and compresses numeric citations, e.g. [1, 6, 7]
+
+% one style for every table: footnote size, 4 pt column padding, full text width (tabular* with \extracolsep{\fill})
+\newcommand{\tablestyle}{\footnotesize\setlength{\tabcolsep}{4pt}}
+
+
+\usepackage{amsmath}          % gathered, cases, \eqref (before newtxmath)
+\usepackage{url}              % dataset URLs in footnotes
+\usepackage{tikz}             % system diagram
+\usetikzlibrary{positioning,fit,arrows.meta}
+
+\usepackage{newtxtext}       % 
+\usepackage[varvw]{newtxmath}       % selects Times Roman as basic font
+
+% same horizontal position of the text on odd and even pages, centred on the paper
+% (the class is two-sided and would otherwise shift every other page by 54 pt)
+\setlength{\oddsidemargin}{\dimexpr(\paperwidth-\textwidth)/2-1in\relax}
+\setlength{\evensidemargin}{\oddsidemargin}
+
+\makeindex             % used for the subject index
+                       % please use the style svind.ist with
+                       % your makeindex program
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+\title*{Embedded Long-Horizon Forecasting of Environmental Variables}
+\titlerunning{Embedded Long-Horizon Forecasting of Environmental Variables}
+\author{Peter Kolok\orcidID{0009-0009-8309-5634},
+Michal Hodoň\orcidID{0000-0001-6090-2389},\\
+Lukáš Čechovič\orcidID{0000-0001-5504-0892} and Ján Kapitulík\orcidID{0000-0001-9948-2932}}
+\authorrunning{P. Kolok et al.}
+\institute{P.~Kolok (\Letter) $\cdot$ M.~Hodoň $\cdot$ L.~Čechovič $\cdot$ J.~Kapitulík \at Faculty of Management Science and Informatics, University of Žilina, Univerzitná 8215/1, 010 26 Žilina, Slovakia,\\
+\email{peter.kolok@fri.uniza.sk}}
+%
+\maketitle
+\abstract*{In battery-powered IoT nodes the radio dominates the energy budget, so a forecast is useful only if it removes transmissions. In a dual prediction scheme (DPS) the node and the gateway run the same model, and the node transmits only when a measurement deviates from the shared forecast by more than a tolerance $\varepsilon$. We evaluate quantised (int8) MLP, LSTM and CNN-LSTM models that forecast five weather variables 24 steps ahead on three datasets (SOLETE, Jena Climate, NREL SRRL), deploy them on an ESP32-S3 microcontroller and compare them with send-on-delta. We propose an anchored DPS, in which both sides compute one 24-step plan after each transmission, and a bit-exact gateway port of the TensorFlow Lite Micro kernels, verified in all 126 on-chip scenarios. The networks reduce the RMSE of persistence by about 70\,\% for irradiance ($R^2 = 0.82$--0.84), by 38--44\,\% for temperature and by 7--15\,\% for pressure. At $\varepsilon = 10\,\%$ of the range, a four-sensor Wi-Fi/MQTT node transmits in 33.5\,\% of the hours versus 57.3\,\% for send-on-delta, saving 55.9\,\% of the energy versus periodic reporting and 30.8\,\% versus send-on-delta. Inference takes 0.8--10.7~ms; the models need 11--20~kB of flash and less than 4~kB of RAM. \endgraf Across three sampling steps (1~h, 20~min and 10~min), a learned forecaster pays off at loose tolerances, where the plan is used deep into the horizon, and for variables with a daily cycle and several years of training data: on Jena Climate the networks send fewer messages than send-on-delta for three of the four variables already at $\varepsilon = 2\,\%$. One Wi-Fi/MQTT message costs as much energy as about 170 LSTM inferences, and the CNN-LSTM matches the accuracy of the LSTM at 63\,\% of its latency. At tight tolerances and short steps, send-on-delta remains competitive at zero computational cost.
+\keywords{Internet of Things $\cdot$ dual prediction scheme $\cdot$ send-on-delta $\cdot$ long-horizon forecasting $\cdot$ LSTM $\cdot$ CNN-LSTM $\cdot$ TinyML $\cdot$ ESP32-S3 $\cdot$ energy efficiency}}
+
+\abstract{In battery-powered IoT nodes the radio dominates the energy budget, so a forecast is useful only if it removes transmissions. In a dual prediction scheme (DPS) the node and the gateway run the same model, and the node transmits only when a measurement deviates from the shared forecast by more than a tolerance $\varepsilon$. We evaluate quantised (int8) MLP, LSTM and CNN-LSTM models that forecast five weather variables 24 steps ahead on three datasets (SOLETE, Jena Climate, NREL SRRL), deploy them on an ESP32-S3 microcontroller and compare them with send-on-delta. We propose an anchored DPS, in which both sides compute one 24-step plan after each transmission, and a bit-exact gateway port of the TensorFlow Lite Micro kernels, verified in all 126 on-chip scenarios. The networks reduce the RMSE of persistence by about 70\,\% for irradiance ($R^2 = 0.82$--0.84), by 38--44\,\% for temperature and by 7--15\,\% for pressure. At $\varepsilon = 10\,\%$ of the range, a four-sensor Wi-Fi/MQTT node transmits in 33.5\,\% of the hours versus 57.3\,\% for send-on-delta, saving 55.9\,\% of the energy versus periodic reporting and 30.8\,\% versus send-on-delta. Inference takes 0.8--10.7~ms; the models need 11--20~kB of flash and less than 4~kB of RAM. \endgraf Across three sampling steps (1~h, 20~min and 10~min), a learned forecaster pays off at loose tolerances, where the plan is used deep into the horizon, and for variables with a daily cycle and several years of training data: on Jena Climate the networks send fewer messages than send-on-delta for three of the four variables already at $\varepsilon = 2\,\%$. One Wi-Fi/MQTT message costs as much energy as about 170 LSTM inferences, and the CNN-LSTM matches the accuracy of the LSTM at 63\,\% of its latency. At tight tolerances and short steps, send-on-delta remains competitive at zero computational cost.
+\keywords{Internet of Things $\cdot$ dual prediction scheme $\cdot$ send-on-delta $\cdot$ long-horizon forecasting $\cdot$ LSTM $\cdot$ CNN-LSTM $\cdot$ TinyML $\cdot$ ESP32-S3 $\cdot$ energy efficiency}}
+
+\clearpage % main text starts on page 2, title page holds only title, authors and abstract
+
+\input{src/Introduction}
+\input{src/RelatedWork}
+\input{src/MaterialsAndMethods}
+\input{src/Results}
+\input{src/ConclusionAndFutureWork}
+
+% \begin{acknowledgement} ... \end{acknowledgement}
+% \ethics{Competing Interests}{The authors have no conflicts of interest to declare that are relevant to the content of this chapter.}
+
+\bibliographystyle{spmpsci} % Springer numbered style
+\bibliography{references}
+\end{document}
