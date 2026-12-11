@@ -1,0 +1,200 @@
+{
+ "i_cpu": 0.0879,
+ "latency_s": {
+  "mlp": 0.0008268670976187204,
+  "lstm": 0.010719598715083798,
+  "cnn_lstm": 0.006772410156225831
+ },
+ "init_s": {
+  "mlp": 0.0012973199999999998,
+  "lstm": 0.00162708,
+  "cnn_lstm": 0.0022972999999999995
+ },
+ "E_inf_mJ": {
+  "mlp": 0.23984933900626224,
+  "lstm": 3.109433999284357,
+  "cnn_lstm": 1.9644730140164268
+ },
+ "E_event_mJ": {
+  "mlp": 0.6161629514062621,
+  "lstm": 3.581401094884357,
+  "cnn_lstm": 2.630850825016427
+ },
+ "E_msg_mJ": 594.3879473399999,
+ "rows": {
+  "2": {
+   "periodic": {
+    "messages": 1.0,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 698.2788288156521,
+    "saving_vs_periodic": 0.0,
+    "saving_vs_sod": -0.12248227230703113
+   },
+   "send-on-delta": {
+    "messages": 0.8718104495747266,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 622.0845050679364,
+    "saving_vs_periodic": 0.10911733336803087,
+    "saving_vs_sod": 0.0
+   },
+   "lstm hourly": {
+    "messages": 0.9586877278250304,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 688.048916537158,
+    "saving_vs_periodic": 0.014650182500656639,
+    "saving_vs_sod": -0.10603770216398134
+   },
+   "lstm independent": {
+    "messages": 0.9501822600243013,
+    "inf_per_h": 1.919805589307412,
+    "mJ_per_h": 675.5433584498893,
+    "saving_vs_periodic": 0.03255930070846391,
+    "saving_vs_sod": -0.0859350344630665
+   },
+   "lstm piggyback": {
+    "messages": 0.9277035236938032,
+    "inf_per_h": 3.7108140947752126,
+    "mJ_per_h": 668.596588326037,
+    "saving_vs_periodic": 0.04250771935898301,
+    "saving_vs_sod": -0.07476811089037017
+   },
+   "mlp hourly": {
+    "messages": 0.9738760631834751,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 685.215727440463,
+    "saving_vs_periodic": 0.018707571869743478,
+    "saving_vs_sod": -0.10148335452533419
+   },
+   "mlp independent": {
+    "messages": 0.968408262454435,
+    "inf_per_h": 2.137910085054678,
+    "mJ_per_h": 680.8183817708883,
+    "saving_vs_periodic": 0.025004978418690427,
+    "saving_vs_sod": -0.09441462731263117
+   },
+   "mlp piggyback": {
+    "messages": 0.9702308626974484,
+    "inf_per_h": 3.8809234507897936,
+    "mJ_per_h": 682.9756936479262,
+    "saving_vs_periodic": 0.02191550786908647,
+    "saving_vs_sod": -0.09788250323537628
+   }
+  },
+  "5": {
+   "periodic": {
+    "messages": 1.0,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 698.2788288156521,
+    "saving_vs_periodic": 0.0,
+    "saving_vs_sod": -0.2641043694196079
+   },
+   "send-on-delta": {
+    "messages": 0.7545565006075334,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 552.3901710238174,
+    "saving_vs_periodic": 0.20892607905537663,
+    "saving_vs_sod": 0.0
+   },
+   "lstm hourly": {
+    "messages": 0.6998784933171325,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 534.2158268853718,
+    "saving_vs_periodic": 0.23495342427687071,
+    "saving_vs_sod": 0.03290128081888333
+   },
+   "lstm independent": {
+    "messages": 0.6719319562575942,
+    "inf_per_h": 0.996962332928311,
+    "mJ_per_h": 506.84965969846206,
+    "saving_vs_periodic": 0.27414431201053635,
+    "saving_vs_sod": 0.08244265324444333
+   },
+   "lstm piggyback": {
+    "messages": 0.6324422843256379,
+    "inf_per_h": 2.5297691373025515,
+    "mJ_per_h": 488.86707062512863,
+    "saving_vs_periodic": 0.29989704620675084,
+    "saving_vs_sod": 0.11499679706637977
+   },
+   "mlp hourly": {
+    "messages": 0.7837181044957473,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 572.1881287057,
+    "saving_vs_periodic": 0.18057356876165642,
+    "saving_vs_sod": -0.035840532146306
+   },
+   "mlp independent": {
+    "messages": 0.7393681652490887,
+    "inf_per_h": 1.1385176184690158,
+    "mJ_per_h": 544.0639199226237,
+    "saving_vs_periodic": 0.22085004231703798,
+    "saving_vs_sod": 0.01507313405986499
+   },
+   "mlp piggyback": {
+    "messages": 0.7253948967193196,
+    "inf_per_h": 2.9015795868772782,
+    "mJ_per_h": 536.8447109895502,
+    "saving_vs_periodic": 0.23118861859224582,
+    "saving_vs_sod": 0.028142173502933132
+   }
+  },
+  "10": {
+   "periodic": {
+    "messages": 1.0,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 698.2788288156521,
+    "saving_vs_periodic": 0.0,
+    "saving_vs_sod": -0.5712204287999483
+   },
+   "send-on-delta": {
+    "messages": 0.5729040097205347,
+    "inf_per_h": 0.0,
+    "mJ_per_h": 444.41811983629617,
+    "saving_vs_periodic": 0.3635520633067568,
+    "saving_vs_sod": 0.0
+   },
+   "lstm hourly": {
+    "messages": 0.38578371810449574,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 347.521678176514,
+    "saving_vs_periodic": 0.5023167482165483,
+    "saving_vs_sod": 0.2180299077262523
+   },
+   "lstm independent": {
+    "messages": 0.34933171324422846,
+    "inf_per_h": 0.4756986634264885,
+    "mJ_per_h": 313.2331091656853,
+    "saving_vs_periodic": 0.5514211569367516,
+    "saving_vs_sod": 0.29518375785157813
+   },
+   "lstm piggyback": {
+    "messages": 0.3159173754556501,
+    "inf_per_h": 1.2636695018226003,
+    "mJ_per_h": 296.1940691391755,
+    "saving_vs_periodic": 0.5758226414489052,
+    "saving_vs_sod": 0.3335238688101192
+   },
+   "mlp hourly": {
+    "messages": 0.468408262454435,
+    "inf_per_h": 4.0,
+    "mJ_per_h": 384.7717589186648,
+    "saving_vs_periodic": 0.44897118022141014,
+    "saving_vs_sod": 0.13421226150635457
+   },
+   "mlp independent": {
+    "messages": 0.39003645200486026,
+    "inf_per_h": 0.5388821385176185,
+    "mJ_per_h": 336.05588677952665,
+    "saving_vs_periodic": 0.5187368241573217,
+    "saving_vs_sod": 0.243829466486842
+   },
+   "mlp piggyback": {
+    "messages": 0.35479951397326853,
+    "inf_per_h": 1.4191980558930741,
+    "mJ_per_h": 315.65389356620193,
+    "saving_vs_periodic": 0.5479543693146458,
+    "saving_vs_sod": 0.2897366703174147
+   }
+  }
+ }
+}

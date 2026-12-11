@@ -11,7 +11,7 @@ Table~\ref{tab:accuracy} lists the RMSE and $R^2$ of the 24-step forecasts at th
 
 The three architectures differ much less from one another than from persistence. For temperature, humidity, wind speed and GHI their RMSE values lie within 4\,\% of each other. The recurrent models are the most accurate in 13 of the 14 rows (CNN-LSTM in 9, LSTM in 4), and the MLP falls behind mainly for pressure, where its RMSE is 4--14\,\% higher, because the recurrent state helps to follow the slow trend.
 
-\begin{table}[!h]
+\begin{table}[H]
 \caption{Forecasting accuracy at the hourly step: RMSE in the unit of the variable and coefficient of determination $R^2$ of the 24-step open-loop forecasts on the test part, pooled over all horizons. Pers. stands for persistence and CNN-L. for CNN-LSTM. Networks are int8 models, mean over five seeds (NREL three)}
 \label{tab:accuracy}
 \tablestyle
@@ -40,9 +40,9 @@ NREL & Temp.\ [$^\circ$C] & 6.046 & 3.895 & 3.768 & 3.773 & 0.683 & 0.868 & 0.87
 \end{tabular*}
 \end{table}
 
-Fig.~\ref{fig:horizon} shows how the error grows with the horizon on SOLETE. At the first step persistence is competitive or better. For pressure its RMSE is 0.27\,hPa, compared with 0.66--1.10\,hPa for the networks, and for humidity and wind speed it lies within the spread of the networks. With a longer horizon, however, the persistence error grows quickly and peaks around $k = 12$, when the daily cycle is in the opposite phase (temperature RMSE 5.4\,$^\circ$C, $R^2 \approx -1$). It recovers towards $k = 24$, when the value from one day earlier is in phase again ($R^2 = 0.71$ for GHI). The error of the networks saturates instead. For GHI their $R^2$ stays at about 0.81 over the whole horizon, and for temperature it decreases only from 0.73 to 0.40. For pressure the error of all models grows almost linearly, and the recurrent networks are better than persistence beyond about 8~h. Tight tolerances therefore use only the first steps of a forecast, where persistence is hard to beat, whereas loose tolerances use the whole plan.
+Fig.~\ref{fig:horizon} shows how the error grows with the horizon on SOLETE. At the first step persistence is competitive or better. For pressure its RMSE is 0.27\,hPa, compared with 0.66--1.10\,hPa for the networks, and for humidity and wind speed it lies within the spread of the networks. With a longer horizon, however, the persistence error grows quickly and peaks around $k = 12$, when the daily cycle is in the opposite phase (temperature RMSE 5.4\,$^\circ$C, $R^2 \approx -1$). It recovers towards $k = 24$, when the value from one day earlier is in phase again ($R^2 = 0.71$ for GHI). The error of the networks saturates instead. For GHI their $R^2$ decreases from 0.93 at the first step to about 0.81 at $k = 12$ and then stays constant, and for temperature it decreases only from 0.73 to 0.40. For pressure the error of all models grows almost linearly, and the recurrent networks are better than persistence from $k = 6$--7 onwards. Tight tolerances therefore use only the first steps of a forecast, where persistence is hard to beat, whereas loose tolerances use the whole plan.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_rmse_r2_horizon.pdf}
 \caption{RMSE (top) and $R^2$ (bottom) as a function of the forecast horizon on the SOLETE test part (hourly step, int8 networks, mean over seeds). Persistence is dashed, and $R^2$ is clipped at $-1$}
@@ -56,7 +56,7 @@ The advantage of the networks shrinks with the sampling step. Averaged over temp
 
 Fig.~\ref{fig:trace} illustrates the two schemes on six days of the SOLETE test period at $\varepsilon = 10\,\%$. Send-on-delta keeps the last reported value, so every daily rise and fall of the temperature forces a new message. The anchored LSTM plan follows the diurnal cycle, and the measurement leaves the tolerance band only when the weather deviates from the expected course. In this window the node sends 4 instead of 17 messages, and both reconstructions stay within $\pm 3.83$\,$^\circ$C of the measurement at every hour.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_dps_trace.pdf}
 \caption{Send-on-delta (top) and anchored DPS with the int8 LSTM (bottom) on six days of SOLETE air temperature, $\varepsilon = 10\,\%$ of the range. The step line is the value known at the gateway, the band its tolerance and the triangles the transmitted measurements}
@@ -65,7 +65,7 @@ Fig.~\ref{fig:trace} illustrates the two schemes on six days of the SOLETE test 
 
 Table~\ref{tab:messages_solete} gives the message ratios for every variable of SOLETE at the hourly step. At $\varepsilon = 10\,\%$ the networks send fewer messages than send-on-delta for all five variables, and the best network reduces the messages with respect to periodic reporting by 80.5\,\% for humidity up to 98.9\,\% for pressure. The largest relative gain is for GHI, where the MLP sends a message in 17.1\,\% of the hours compared with 36.0\,\% for send-on-delta. At $\varepsilon = 2\,\%$, by contrast, send-on-delta sends the fewest messages for four of the five variables, and only for GHI is a network better (CNN-LSTM, 54.0 vs 61.7\,\%).
 
-\begin{table}[!htb]
+\begin{table}[H]
 \caption{Messages in \% of hours for single variables on SOLETE at the hourly step, anchored DPS with re-basing (int8 networks, mean $\pm$ standard deviation over five seeds)}
 \label{tab:messages_solete}
 \tablestyle
@@ -96,11 +96,9 @@ GHI & 2\,\% & 61.7 & 56.4 $\pm$ 1.0 & 56.3 $\pm$ 2.3 & 54.0 $\pm$ 1.8 \\
 \end{tabular*}
 \end{table}
 
-The anchored scheme is also much cheaper to run than the per-sample DPS. On the ESP32-S3 replay of SOLETE at $\varepsilon = 10\,\%$ it sends the same number of messages or fewer while running 4.7 to 18 times fewer inferences.
+The anchored scheme is also much cheaper to run than the per-sample DPS. On the ESP32-S3 replay of SOLETE at $\varepsilon = 10\,\%$ it sends fewer messages than the per-sample DPS in 13 of the 15 variable--architecture pairs, and at most 9 more in the other two, while running 4.5 to 21 times fewer inferences.
 
-Table~\ref{tab:messages_all} extends the comparison to the three datasets and the three sampling steps. At the hourly step the LSTM and the CNN-LSTM send fewer messages than send-on-delta at $\varepsilon = 5$ and 10\,\% (for example 9.1 vs 12.2\,\% at 10\,\%) and the same number at 2\,\%. At the sub-hourly steps the networks win only at $\varepsilon = 10\,\%$, with 4.6 vs 5.3\,\% at 20~min and 3.1 vs 3.6\,\% at 10~min, and send-on-delta is clearly better at $\varepsilon = 2\,\%$. Re-planning without a message occurs at most once per plan length, so the inference rate stays close to the message rate, between 0.06 and 0.52 inferences per sample. The dataset matters as well. On Jena Climate, with 5.6 years of hourly training data compared with 10.5 months for SOLETE and 2.8 years for NREL, the networks send fewer messages than send-on-delta for three of the four variables already at $\varepsilon = 2\,\%$.
-
-\begin{table}[!htb]
+\begin{table}[H]
 \caption{Messages in \% of samples, mean over the three datasets and over temperature, humidity, pressure and wind speed (anchored DPS with re-basing, int8 networks, mean over five seeds)}
 \label{tab:messages_all}
 \tablestyle
@@ -123,12 +121,14 @@ Step & $\varepsilon$ & Send-on-delta & MLP & LSTM & CNN-LSTM \\
 \end{tabular*}
 \end{table}
 
+Table~\ref{tab:messages_all} extends the comparison to the three datasets and the three sampling steps. At the hourly step the LSTM and the CNN-LSTM send fewer messages than send-on-delta at $\varepsilon = 5$ and 10\,\% (for example 9.1 vs 12.2\,\% at 10\,\%) and the same number at 2\,\%. At the sub-hourly steps the networks win only at $\varepsilon = 10\,\%$, with 4.6 vs 5.3\,\% at 20~min and 3.1 vs 3.6\,\% at 10~min, and send-on-delta is clearly better at $\varepsilon = 2\,\%$. Re-planning without a message occurs at most once per plan length, so the inference rate stays close to the message rate, between 0.06 and 0.52 inferences per sample. The dataset matters as well. On Jena Climate, with 5.6 years of hourly training data compared with 10.5 months for SOLETE and 2.8 years for NREL, the networks send fewer messages than send-on-delta for three of the four variables already at $\varepsilon = 2\,\%$.
+
 \subsection{Message Reduction of the Complete Node}
 \label{sec:res_node}
 
-The reference node carries four sensors (temperature, humidity, pressure and GHI) and sends at most one MQTT message per hour. Table~\ref{tab:node} shows the share of hours with a message on SOLETE at $\varepsilon = 10\,\%$. All 36 node scenarios were run on the ESP32-S3 and reproduced the offline results exactly. Send-on-delta needs a message in 57.3\,\% of the hours. The anchored DPS with the LSTM and piggybacking needs a message in 33.5\,\% of the hours, a reduction of 66.5\,\% with respect to periodic reporting, while running 1.34 inference events per hour for the four variables together. Piggybacking saves a further 3.6 percentage points compared with independent anchoring, because every message re-anchors all four plans on true values at no extra radio cost. At $\varepsilon = 5\,\%$ the reduction is 33.7\,\% and at $\varepsilon = 2\,\%$ only 5\,\%, because some variable then leaves its band in almost every hour.
+The reference node carries four sensors (temperature, humidity, pressure and GHI) and sends at most one MQTT message per hour. Table~\ref{tab:node} shows the share of hours with a message on SOLETE at $\varepsilon = 10\,\%$. All 36 node scenarios were run on the ESP32-S3 and reproduced the offline results exactly. Send-on-delta needs a message in 57.3\,\% of the hours. The anchored DPS with the LSTM and piggybacking needs a message in 31.6\,\% of the hours, a reduction of 68.4\,\% with respect to periodic reporting, while running 1.26 inference events per hour for the four variables together. Piggybacking saves a further 3.3 percentage points compared with independent anchoring, because every message re-anchors all four plans on true values at no extra radio cost. At $\varepsilon = 5\,\%$ the reduction is 36.8\,\% and at $\varepsilon = 2\,\%$ only 7.2\,\%, because some variable then leaves its band in almost every hour.
 
-\begin{table}[!htb]
+\begin{table}[H]
 \caption{Four-sensor node (temperature, humidity, pressure, GHI) on SOLETE at $\varepsilon = 10\,\%$ with at most one MQTT message per hour. Deployed int8 models, message counts reproduced on the ESP32-S3, energy according to~\eqref{eq:enode}}
 \label{tab:node}
 \tablestyle
@@ -138,10 +138,10 @@ Scheme & Msg.\ hours & Reduction & Inf./h & mJ/h & vs periodic & vs SoD \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 Periodic reporting & 100.0\,\% & -- & 0 & 698.3 & -- & -- \\
 Send-on-delta & 57.3\,\% & 42.7\,\% & 0 & 444.4 & 36.4\,\% & -- \\
-LSTM, per-sample DPS & 39.4\,\% & 60.6\,\% & 4.00 & 352.0 & 49.6\,\% & 20.8\,\% \\
-LSTM, anchored, independent & 37.1\,\% & 62.9\,\% & 0.51 & 326.0 & 53.3\,\% & 26.7\,\% \\
-LSTM, anchored, piggyback & 33.5\,\% & 66.5\,\% & 1.34 & 307.6 & 55.9\,\% & 30.8\,\% \\
-MLP, anchored, piggyback & 34.8\,\% & 65.2\,\% & 1.39 & 311.3 & 55.4\,\% & 29.9\,\% \\
+LSTM, per-sample DPS & 38.6\,\% & 61.4\,\% & 4.00 & 347.5 & 50.2\,\% & 21.8\,\% \\
+LSTM, anchored, independent & 34.9\,\% & 65.1\,\% & 0.48 & 313.2 & 55.1\,\% & 29.5\,\% \\
+LSTM, anchored, piggyback & 31.6\,\% & 68.4\,\% & 1.26 & 296.2 & 57.6\,\% & 33.4\,\% \\
+MLP, anchored, piggyback & 35.5\,\% & 64.5\,\% & 1.42 & 315.7 & 54.8\,\% & 29.0\,\% \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}
@@ -149,9 +149,9 @@ MLP, anchored, piggyback & 34.8\,\% & 65.2\,\% & 1.39 & 311.3 & 55.4\,\% & 29.9\
 \subsection{Energy Savings}
 \label{sec:res_energy}
 
-Table~\ref{tab:energy_events} lists the energy of the individual events of the reference node. Delivering one message from deep sleep took 1.79\,s (median of five deliveries over a mobile hotspot to a public broker), which with the Wi-Fi current profile gives 594\,mJ per message. One message thus costs as much energy as about 170 LSTM inference events, including the re-initialisation of the interpreter after deep sleep.
+Table~\ref{tab:energy_events} lists the energy of the individual events of the reference node. Delivering one message from deep sleep took 1.79\,s (median of five deliveries over a mobile hotspot to a public broker), which with the Wi-Fi current profile gives 594\,mJ per message. One message thus costs as much energy as about 165 LSTM inference events, including the re-initialisation of the interpreter after deep sleep.
 
-\begin{table}[!htb]
+\begin{table}[H]
 \caption{Energy of the events of the reference node. Times measured on the ESP32-S3, currents from the datasheets}
 \label{tab:energy_events}
 \tablestyle
@@ -162,14 +162,15 @@ Event & Energy \\
 Deep sleep incl.\ sensor idle & 96.1 mJ/h \\
 Wake-up from deep sleep & 7.7 mJ \\
 Measurement, four sensors & 0.11 mJ \\
-LSTM inference event (init + forecast) & 3.54 mJ \\
-MLP inference event & 0.63 mJ \\
+LSTM inference event (init + forecast) & 3.58 mJ \\
+CNN-LSTM inference event & 2.63 mJ \\
+MLP inference event & 0.62 mJ \\
 Wi-Fi/MQTT message (1.79\,s to PUBACK) & 594 mJ \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}
 
-\begin{table}[!htb]
+\begin{table}[H]
 \caption{int8 models on the ESP32-S3 (240\,MHz, TFLM, ESP-NN)}
 \label{tab:mcu}
 \tablestyle
@@ -187,18 +188,18 @@ Energy/inference [mJ] & 0.24 & 3.11 & 1.96 \\
 \end{tabular*}
 \end{table}
 
-The last three columns of Table~\ref{tab:node} combine these energies with the node results. The anchored LSTM with piggybacking needs 307.6 instead of 698.3\,mJ per hour, which is a saving of 55.9\,\% compared with periodic reporting and 30.8\,\% compared with send-on-delta, which itself saves 36.4\,\%. Anchoring reduces the inference energy of the LSTM node from 14.1 to 4.7\,mJ per hour, so the remaining energy is dominated by messages and deep sleep. At $\varepsilon = 5\,\%$ the saving is 27.3\,\% with respect to periodic reporting and 8.1\,\% with respect to send-on-delta.
+The last three columns of Table~\ref{tab:node} combine these energies with the node results. The anchored LSTM with piggybacking needs 296.2 instead of 698.3\,mJ per hour, which is a saving of 57.6\,\% compared with periodic reporting and 33.4\,\% compared with send-on-delta, which itself saves 36.4\,\%. Anchoring reduces the inference energy of the LSTM node from 14.3 to 4.5\,mJ per hour, so the remaining energy is dominated by messages and deep sleep. At $\varepsilon = 5\,\%$ the saving is 30.0\,\% with respect to periodic reporting and 11.5\,\% with respect to send-on-delta.
 
 Fig.~\ref{fig:energy} extends the energy comparison of single variables to all datasets and steps. At the hourly step the LSTM and the CNN-LSTM save 77.7--77.8\,\% of the radio and inference energy at $\varepsilon = 5\,\%$ and 90.7--90.8\,\% at $\varepsilon = 10\,\%$, compared with 75.3 and 87.8\,\% for send-on-delta. At $\varepsilon = 2\,\%$ send-on-delta is as good as the best network at the hourly step (54.2 vs 54.1\,\%) and better at the sub-hourly steps (71.1 vs 66.6\,\% at 20~min and 77.1 vs 73.9\,\% at 10~min). At 20 and 10~min the networks gain at most 0.7 percentage points, and only at $\varepsilon = 10\,\%$.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_energy_saving.pdf}
 \caption{Energy saving of single variables with respect to periodic reporting (radio and inference energy over Wi-Fi), mean over the three datasets and over temperature, humidity, pressure and wind speed, anchored DPS with re-basing}
 \label{fig:energy}
 \end{figure}
 
-With a fast reconnect that uses a static IP address and the stored channel and BSSID, a message took 0.23 instead of 1.95\,s in the local network. This narrows the differences between the schemes but does not change their order, because the inference energy stays one to two orders of magnitude below the message energy. With 594\,mJ per message, one percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most about 2.6\,mJ per hour and variable on inference at $\varepsilon = 2\,\%$ and well below 1\,mJ at $\varepsilon = 10\,\%$. A network therefore saves energy as soon as it removes a fraction of a percentage point of messages.
+With a fast reconnect that uses a static IP address and the stored channel and BSSID, a message took 0.23 instead of 1.95\,s in the local network. This narrows the differences between the schemes but does not change their order, because the inference energy stays one to two orders of magnitude below the message energy. With 594\,mJ per message, one percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most about 2.8\,mJ per hour and variable on inference at $\varepsilon = 2\,\%$ and well below 1\,mJ at $\varepsilon = 10\,\%$. A network therefore saves energy as soon as it removes a fraction of a percentage point of messages.
 
 \subsection{Latency and Memory on the ESP32-S3}
 \label{sec:res_mcu}
@@ -210,8 +211,8 @@ The complete firmware, with Wi-Fi, MQTT, TFLM, five LSTM models and the replay d
 \subsection{Best Architecture per Variable}
 \label{sec:res_best}
 
-\begin{table}[!htb]
-\caption{Most accurate forecaster (lowest 24-step MAE) and scheme with the fewest messages at the hourly step (anchored DPS with re-basing, mean over five seeds). SoD stands for send-on-delta}
+\begin{table}[H]
+\caption{Most accurate forecaster (lowest 24-step MAE in the evaluation of Table~\ref{tab:accuracy}) and scheme with the fewest messages at the hourly step (anchored DPS with re-basing, mean over five seeds). SoD stands for send-on-delta}
 \label{tab:best}
 \tablestyle
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}
@@ -220,23 +221,23 @@ The complete firmware, with Wi-Fi, MQTT, TFLM, five LSTM models and the replay d
 Dataset & Variable & MAE & $\varepsilon = 2\,\%$ & $\varepsilon = 5\,\%$ & $\varepsilon = 10\,\%$ \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 SOLETE & Temperature & CNN-LSTM & SoD & CNN-LSTM & CNN-LSTM \\
- & Humidity & LSTM & SoD & SoD & CNN-LSTM \\
+ & Humidity & CNN-LSTM & SoD & SoD & CNN-LSTM \\
  & Pressure & LSTM & SoD & SoD & LSTM \\
- & Wind speed & LSTM & SoD & SoD & LSTM \\
- & GHI & CNN-LSTM & CNN-LSTM & MLP & MLP \\
+ & Wind speed & CNN-LSTM & SoD & SoD & LSTM \\
+ & GHI & MLP & CNN-LSTM & MLP & MLP \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 Jena & Temperature & CNN-LSTM & CNN-LSTM & LSTM & CNN-LSTM \\
  & Humidity & CNN-LSTM & LSTM & LSTM & LSTM \\
  & Pressure & CNN-LSTM & CNN-LSTM & CNN-LSTM & CNN-LSTM \\
- & Wind speed & LSTM & SoD & SoD & LSTM \\
+ & Wind speed & MLP & SoD & SoD & LSTM \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 NREL & Temperature & CNN-LSTM & LSTM & CNN-LSTM & LSTM \\
  & Humidity & CNN-LSTM & SoD & LSTM & CNN-LSTM \\
  & Pressure & CNN-LSTM & CNN-LSTM & CNN-LSTM & CNN-LSTM \\
- & Wind speed & MLP & SoD & SoD & LSTM \\
- & GHI & CNN-LSTM & CNN-LSTM & CNN-LSTM & LSTM \\
+ & Wind speed & LSTM & SoD & SoD & LSTM \\
+ & GHI & LSTM & CNN-LSTM & CNN-LSTM & LSTM \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:best} identifies the most accurate forecaster and the scheme with the fewest messages for each variable at the hourly step. The recurrent models dominate. The CNN-LSTM has the lowest MAE for 9 of the 14 dataset--variable pairs and the LSTM for 4, and at $\varepsilon = 10\,\%$ a network sends the fewest messages for all 14 pairs (LSTM 7, CNN-LSTM 6, MLP 1). At $\varepsilon = 2\,\%$ send-on-delta remains the best choice for 7 of the 14 pairs, in particular for wind speed on all three datasets. On the SOLETE reference node the anchored LSTM is the best architecture overall, because it sends the fewest messages and needs the least energy among the networks (307.6\,mJ/h, compared with 311.3\,mJ/h for the MLP). The MLP is best for GHI on SOLETE, where it is also the cheapest model to run.
+Table~\ref{tab:best} identifies the most accurate forecaster and the scheme with the fewest messages for each variable at the hourly step. The recurrent models dominate. The CNN-LSTM has the lowest MAE for 9 of the 14 dataset--variable pairs, the LSTM for 3 and the MLP for 2, and at $\varepsilon = 10\,\%$ a network sends the fewest messages for all 14 pairs (LSTM 7, CNN-LSTM 6, MLP 1). At $\varepsilon = 2\,\%$ send-on-delta remains the best choice for 7 of the 14 pairs, in particular for wind speed on all three datasets. On the SOLETE reference node the anchored LSTM is the best architecture overall, because it sends the fewest messages and needs the least energy among the networks (296.2\,mJ/h, compared with 315.7\,mJ/h for the MLP). The MLP is best for GHI on SOLETE, where it is also the cheapest model to run.
