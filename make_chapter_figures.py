@@ -21,7 +21,9 @@ FIG = ROOT / "LateX" / "springer_template" / "fig"
 
 # reference categorical palette (dataviz skill, light mode, fixed order); persistence = neutral gray
 C = {"persistence": "#8a8a8a", "mlp": "#257de0", "lstm": "#f47230", "cnn_lstm": "#00b894"}
-LBL = {"persistence": "Persistence / SoD", "mlp": "MLP", "lstm": "LSTM", "cnn_lstm": "CNN-LSTM"}
+LBL = {"persistence": "Persistence", "mlp": "MLP", "lstm": "LSTM", "cnn_lstm": "CNN-LSTM"}
+# in transmission figures the persistence forecaster inside the DPS is send-on-delta
+LBL_SCHEME = {**LBL, "persistence": "Send-on-delta"}
 MK = {"persistence": "s", "mlp": "o", "lstm": "^", "cnn_lstm": "D"}
 HATCH = {"persistence": "", "mlp": "//", "lstm": "\\\\", "cnn_lstm": ".."}
 MODELS = ("persistence", "mlp", "lstm", "cnn_lstm")
@@ -57,7 +59,7 @@ def fig_energy():
         for i, m in enumerate(MODELS):
             v = [100 * np.mean([j["summary"]["models"][m][e]["rebase"]["saving"]["Wi-Fi"] for j in J]) for e in EPS]
             x = np.arange(3) + (i - 1.5) * w
-            ax.bar(x, v, w * 0.9, color=C[m], hatch=HATCH[m], edgecolor="white", linewidth=0.4, label=LBL[m])
+            ax.bar(x, v, w * 0.9, color=C[m], hatch=HATCH[m], edgecolor="white", linewidth=0.4, label=LBL_SCHEME[m])
         ax.set_xticks(range(3), ["2 %", "5 %", "10 %"])
         ax.set_title(f"step {STEPS[step]}")
         ax.set_xlabel("tolerance ε (of range)")
@@ -187,7 +189,7 @@ def fig_trace(var="temp", days=6, eps=0.10, seed=0):
         ax.plot(t, y, color="#222222", lw=1.1, label="measurement")
         ax.step(t, rec, where="mid", color=C[m], lw=1.4, label="sink reconstruction")
         ax.plot(t[tx], y[tx], ls="none", marker="v", ms=5, color="#c0392b", label="transmission")
-        ax.set_title(f"{LBL[m] if m == 'persistence' else 'Anchored DPS, int8 LSTM'}: "
+        ax.set_title(f"{LBL_SCHEME[m] if m == 'persistence' else 'Anchored DPS, int8 LSTM'}: "
                      f"{tx.sum()} messages in {len(t)} h ({100 * tx.mean():.1f} %)", loc="left", fontsize=8)
         ax.set_ylabel("temperature [°C]")
         ax.set_ylim(10, 34)

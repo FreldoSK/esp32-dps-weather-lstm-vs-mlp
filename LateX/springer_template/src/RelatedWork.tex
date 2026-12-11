@@ -26,7 +26,7 @@ Data-driven models are widely used to forecast solar irradiance and photovoltaic
 
 Recent surveys describe the toolchains, models and applications of on-device inference~\cite{heydari2025tiny} and of TinyML in the industrial IoT~\cite{alharthi2026tinyml}. Applications range from transfer learning for UAV-assisted smart farming~\cite{hayajneh2023tiny} and the estimation of the remaining useful life of UAV batteries~\cite{chaoraingern2025embedded} to intrusion detection in smart thermostats~\cite{javed2024embedding} and feature detection on miniature in-pipe robots~\cite{yang2025tinyml}. Moura et~al.~\cite{moura2026ondevice} demonstrated energy forecasting directly on an ESP32-S3, the microcontroller used in this chapter. Quantised networks reduce memory and energy~\cite{thakur2024hardware}, and the energy of inference can be profiled on the device itself~\cite{muller2024tinyep}. On the communication side, Mayo et~al.~\cite{mayo2026energy} profiled the energy of secure MQTT communication over Wi-Fi on ESP32-based devices, which is the cost a dual prediction scheme tries to avoid. Most TinyML studies target classification or a single forecast evaluated on the device. Forecasting in a dual prediction scheme adds a further requirement: the model output must be identical on the sensor and on the gateway, otherwise the two sides diverge and the error bound is lost.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Approach families related to this chapter and the properties evaluated here}
 \label{tab:related}
 \tablestyle

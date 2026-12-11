@@ -4,7 +4,7 @@
 
 Figure~\ref{fig:system} gives an overview of the system. A battery-powered sensor node and a gateway run the same quantised forecaster on identical history buffers, and the node transmits a measurement only when it leaves the tolerance band around the shared forecast. This section describes the datasets, the forecasting models, the dual prediction schemes, the embedded implementation, the evaluation metrics and the energy model.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -52,7 +52,7 @@ z_t = \frac{y_t - q_{0.1}}{s}, \qquad s = q_{99.9} - q_{0.1},
 \end{equation}
 where $q_{0.1}$ and $q_{99.9}$ are the 0.1th and 99.9th percentiles. The range $s$ is also the unit of the DPS tolerance: $\varepsilon = 10\,\%$ means $0.1\,s$, for example 3.83\,$^\circ$C for temperature, 6.46\,hPa for pressure, 1.50\,m/s for wind speed and 0.078\,kW/m$^2$ for GHI on SOLETE.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Datasets. Samples are given as training / validation / test for the hourly step; the sub-hourly steps use the last 15 months of each dataset}
 \label{tab:datasets}
 \tablestyle
@@ -84,7 +84,7 @@ Three architectures that fit comfortably into a microcontroller were compared (T
 
 The networks were trained in PyTorch with the Adam optimiser (learning rate $10^{-3}$, batch size 128) on the mean squared error of the scaled 24-step output, with early stopping after 25 epochs without improvement of the validation loss. Each network was trained with five random seeds and then converted to a full-integer int8 TensorFlow Lite model by post-training quantisation calibrated on training windows. All network results refer to these int8 models, i.e.\ to the models that run on the microcontroller.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Compared forecasters. MACs are multiply--accumulate operations per inference (one 24-step forecast); sizes are those of the int8 TensorFlow Lite models}
 \label{tab:models}
 \tablestyle
