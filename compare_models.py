@@ -98,6 +98,13 @@ elif DATASET == "nrel":
     MODELS = ("mlp", "lstm")
 elif DATASET != "solete":
     raise SystemExit(f"unknown DPS_DATASET={DATASET!r} (solete | jena | nrel)")
+# Residual output (DPS_RESID=1, reviewer M1): the network predicts z[t+k] - z[t-1] and the forecast is the last
+# input value plus the network output, so the plan is anchored on the value of the last sample (k = 1 can reproduce
+# persistence exactly). Models and results go to out/<dataset>/clock_resid[...].
+RESID = os.environ.get("DPS_RESID", "0") == "1"
+# Training-data ablation (DPS_TRAIN_HOURS=n, reviewer M7): train only on the last n hours of the training part;
+# the range s (eps unit), the validation and the test part are unchanged. Output tree gets the suffix _tr<n>.
+TRAIN_HOURS = int(os.environ.get("DPS_TRAIN_HOURS", "0"))
 CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
 
 
@@ -283,8 +290,17 @@ def windows(d, t_from, t_to):
     return X, Y, ts
 
 
+def last_z(X):
+    """Last input value z[t-1] of windows X [N, L, NF] (or one window [L, NF]); 0 without residual output."""
+    X = np.asarray(X)
+    if not RESID:
+        return np.zeros(X.shape[:-2] + (1,), np.float32)
+    return X[..., -1, :1].astype(np.float32)
+
+
 def out_dir(col, seed):
-    return OUT / (("clock" if CLOCK else "noclock") + ("" if L == 24 else f"_L{L}") + ("" if STEP == "1h" else f"_{STEP}")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
+    return OUT / (("clock" if CLOCK else "noclock") + ("_resid" if RESID else "") + ("" if L == 24 else f"_L{L}") +
+                  ("" if STEP == "1h" else f"_{STEP}") + (f"_tr{TRAIN_HOURS}" if TRAIN_HOURS else "")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
 
 
 # ---------------------------------------------------------------- metrics + baselines (numpy only)
@@ -431,9 +447,10 @@ def run_seed(d, seed, out):
     import onnxsim
     out.mkdir(parents=True, exist_ok=True)
     n_tr, n_va = d["split"]
-    Xtr, Ytr, _ = windows(d, 0, n_tr)
+    Xtr, Ytr, _ = windows(d, max(0, n_tr - TRAIN_HOURS * STEPS_PER_H) if TRAIN_HOURS else 0, n_tr)
     Xva, Yva, _ = windows(d, n_tr, n_va)
     sets = eval_sets(d)
+    print(f"[seed {seed}] training windows: {len(Xtr)}" + (" (residual output)" if RESID else ""), flush=True)
 
     prev = out / "torch_results.json"         # --models subset: keep the other models' entries
     res = json.loads(prev.read_text()) if prev.exists() else {}
@@ -445,11 +462,11 @@ def run_seed(d, seed, out):
     calib = Xtr[rng.choice(len(Xtr), 500, replace=False)]   # int8 calibration: train only
 
     for name in MODELS:
-        model = train(name, seed, Xtr, Ytr, Xva, Yva)
+        model = train(name, seed, Xtr, Ytr - last_z(Xtr), Xva, Yva - last_z(Xva))
         with torch.no_grad():
-            pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item()
+            pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item() + float(last_z(x)[0])
             res[name] = {"params": sum(p.numel() for p in model.parameters()), "macs": macs(name), "torch": {
-                s: score(model(torch.tensor(model_input(name, X))).numpy(), pred1, d, ts, a, b)
+                s: score(model(torch.tensor(model_input(name, X))).numpy() + last_z(X), pred1, d, ts, a, b)
                 for s, (X, ts, a, b) in sets.items()}}
         np.save(out / f"calib_{name}.npy", model_input(name, calib))
         if name != "mlp":    # weights for native Keras rebuild in tf_convert.py

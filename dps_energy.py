@@ -44,8 +44,11 @@ DATASETS = {"solete": "SOLETE (Risø, DK)", "jena": "Jena Climate (DE)", "nrel":
 STEPS = {"1h": "hourly", "20min": "20 min", "10min": "10 min"}
 
 
-def json_path(ds, step):
-    return OUT / ("" if ds == "solete" else ds) / ("dps_energy.json" if step == "1h" else f"dps_energy_{step}.json")
+def json_path(ds, step, tag=None):
+    """tag: '' = original models, '_resid' = residual output, '_resid_tr7678' etc.; default from the environment."""
+    if tag is None:
+        tag = ("_resid" if cm.RESID else "") + (f"_tr{cm.TRAIN_HOURS}" if cm.TRAIN_HOURS else "")
+    return OUT / ("" if ds == "solete" else ds) / (f"dps_energy{tag}.json" if step == "1h" else f"dps_energy{tag}_{step}.json")
 
 
 lh.MODEL_FILE.setdefault("cnn_lstm", "cnn_lstm_native_integer_quant.tflite")

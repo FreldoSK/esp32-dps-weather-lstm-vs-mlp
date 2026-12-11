@@ -81,7 +81,8 @@ def main():
     with Pool(min(args.jobs, len(avail))) as p:
         per_var = {r["var"]: r for r in p.map(run_var, avail)}
     OUT.mkdir(parents=True, exist_ok=True)
-    f = OUT / f"{cm.DATASET}_{cm.STEP}.json"
+    tag = ("_resid" if cm.RESID else "") + (f"_tr{cm.TRAIN_HOURS}" if cm.TRAIN_HOURS else "")
+    f = OUT / f"{cm.DATASET}_{cm.STEP}{tag}.json"
     f.write_text(json.dumps({"dataset": cm.DATASET, "step": cm.STEP, "per_var": per_var}, indent=1))
     print(f"-> {f}")
 

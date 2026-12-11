@@ -121,7 +121,8 @@ def main():
     for name, models in tfl.items():
         print(f"[seed {args.seed}] [tf] evaluating {name} ...", flush=True)
         for kind, m in zip(("f32", "i8"), models):
-            res[name][kind] = {s: score(np.stack([m(x) for x in X]), lambda x, t: m(x)[0], d, ts, a, b)
+            res[name][kind] = {s: score(np.stack([m(x) for x in X]) + cm.last_z(X), lambda x, t: m(x)[0] + float(cm.last_z(x)[0]),
+                                        d, ts, a, b)
                                for s, (X, ts, a, b) in sets.items()} | {"kb": m.kb, "ops": m.ops}
     prev = out / "results.json"               # keep converted results of models not in this run
     if prev.exists():

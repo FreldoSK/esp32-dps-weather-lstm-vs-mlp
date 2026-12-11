@@ -86,6 +86,11 @@ class Int8Net:
         self.flat = model == "mlp"
         self.meas = self.qF[:, 0].copy()                      # measurement -> buffer value
         self.macs = cm.macs(model)
+        # residual output (cm.RESID): forecast z = z of the last buffer value + network output. Both sides add the
+        # two dequantised values in float64 (exact for these int8 grids) and requantise with the same rounding.
+        self.resid = cm.RESID
+        self.in_z = (q.astype(np.float64) - zi) * si                     # int8 input code -> z
+        self.out_z = (q.astype(np.float64) - zo) * so                    # int8 output code -> z (residual)
 
     def new_buffer(self):
         return self.qF[:, 0].copy()
@@ -98,17 +103,27 @@ class Int8Net:
     def raw(self, buf, ts):
         return self.m.predict(self._x(buf, ts)).astype(np.int8)          # [B, H] int8
 
+    def _resid(self, qlast, qo):
+        """Residual output: last buffer code qlast [B] + int8 outputs qo [B, H] -> (values, buffer codes)."""
+        z = self.in_z[np.asarray(qlast, np.int64)[:, None] + 128] + self.out_z[qo + 128]
+        si, zi = self.m.in_scale, self.m.in_zp
+        return self.d["lo"] + self.d["scale"] * z, quant(z, si, zi)
+
     def plan(self, buf, t):
         """-> (values [H] float64, buffer values [H], int8 outputs [H]) for hours t .. t+H-1."""
         qo = self.raw(buf, [t])[0].astype(np.int64)
+        if self.resid:
+            v, b = self._resid([buf[t - 1]], qo[None])
+            return v[0], b[0], qo.astype(np.int8)
         return self.val[qo + 128], self.out2in[qo + 128], qo.astype(np.int8)
 
     def forecast(self, ts):
         """Open-loop forecasts on true history: values [B, H]."""
         out = []
+        ts = np.asarray(ts)
         for i in range(0, len(ts), 2048):
             qo = self.raw(self.meas, ts[i:i + 2048]).astype(np.int64)
-            out.append(self.val[qo + 128])
+            out.append(self._resid(self.meas[ts[i:i + 2048] - 1], qo)[0] if self.resid else self.val[qo + 128])
         return np.concatenate(out)
 
 
