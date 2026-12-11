@@ -1,0 +1,9 @@
+
+>>> target=Pressure[mbar] rows=10969 train/val/test=7678/1645/1646  lo=976.733 range=64.554 mbar
+[seed 0] training windows: 7631 (residual output)
+[seed 0] [mlp] epochs=54 best val loss=0.00276 (cpu, 5 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:478: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=71 best val loss=0.00245 (cpu, 25 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
