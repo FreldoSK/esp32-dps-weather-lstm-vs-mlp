@@ -72,3 +72,7 @@ LateX/**/*.blg
 LateX/**/*-eps-converted-to.pdf
 LateX/**/*.ilg
 LateX/**/*.ind
+
+# author instructions (not part of the chapter)
+LateX/springer_template/instructions.pdf
+LateX/springer_template/InstructionsForAuthors.docx
