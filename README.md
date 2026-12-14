@@ -61,43 +61,6 @@ tx % = share of hours in which the sensor transmits (lower is better). Logs: `ou
 
 Next step: residual output (forecasting the change from the last value) + scheduled sampling (training consistent with the DPS).
 
-## 48 h history: MLP vs LSTM vs CNN-LSTM (with the clock, int8, 5 seeds, ε = 10 %)
-
-`compare_models.py --seeds 0 1 2 3 4 --clock --hist 48` → `out_L48_clock.log`, outputs in `out/clock_L48/`
-(GPU RTX 3060, about 30 min). CNN-LSTM = Conv1d (16 channels, k = 3, stride 2 → 24 steps) + ReLU before the LSTM(32).
-Baselines: persistence, seasonal persistence (24 h) and climatology; the best one is chosen on VAL.
-
-| variable | best baseline (VAL) | base | MLP | LSTM | CNN-LSTM | | base TEST | MLP TEST | LSTM TEST | CNN-LSTM TEST |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Temperature | persistence | 10.1 | 9.8 | **7.0** | 8.3 | | **10.3** | 13.9 | 13.3 | 11.8 |
-| Humidity | persistence | **27.0** | 35.1 | 29.5 | 30.4 | | 28.0 | 29.1 | **25.2** | 26.0 |
-| Pressure | persistence | **2.0** | 8.0 | 5.9 | 8.0 | | **1.2** | 11.6 | 2.7 | 6.8 |
-| Wind | persistence | **13.3** | 21.2 | 15.8 | 17.0 | | **11.5** | 15.7 | 12.3 | 13.1 |
-| GHI | seasonal 24 h | 32.2 | 22.7 | 23.2 | **22.3** | | 29.8 | 19.3 | 19.1 | **18.6** |
-| **mean** | | 16.9 | 19.4 | **16.3** | 17.2 | | 16.2 | 17.9 | **14.5** | 15.3 |
-
-| model (L = 48) | parameters | MACs / forecast | int8 |
-|---|---|---|---|
-| MLP | 21 144 | 21 k | 27.0 kB |
-| LSTM | 5 784 | 228 k | 10.9 kB |
-| CNN-LSTM | 7 448 | 154 k | 14.4 kB |
-
-**Statistics** (log, "paired tests" sections): Wilcoxon over seeds (with n = 5 the smallest possible p is 0.0625, so
-on its own it is never significant) and a 24 h moving-block bootstrap over hours of the mean tx indicator (it captures
-only the variability over hours, not over seeds). At ε = 10 %:
-- **LSTM < MLP** for temperature, humidity, pressure and wind on both VAL and TEST (mostly in 5/5 or 4/5 seeds, bootstrap
-  p < 0.001, except temperature on TEST). For GHI the three models are the same.
-- **CNN-LSTM vs LSTM:** on VAL the CNN-LSTM is worse for temperature, pressure and wind (+0.8 to +4 points), on TEST it is
-  worse for pressure and wind and better for temperature (−1.5 points). For GHI and humidity the difference is not significant.
-  It needs 1/3 fewer MACs than the LSTM but the model is 1/3 larger.
-- **Network vs baseline:** a clear win only for GHI (−9 to −11 points against seasonal persistence, 5/5 seeds).
-  For temperature the LSTM is better on VAL (−3.1 points, 5/5 seeds) but worse on TEST (+3.0 points). For humidity
-  persistence is better on VAL and the LSTM on TEST. For pressure and wind persistence is better.
-
-**48 h vs 24 h:** the longer history did not help. The LSTM averages 16.3 / 14.5 % (VAL / TEST) against 16.1 / 14.0 %
-with 24 h, and the MLP got worse (18.4 → 19.4 % VAL) because it has 2× more parameters. The LSTM compute doubles
-(114k → 228k MACs).
-
 ## Live demo: ESP32-S3 → MQTT → server (SOLETE replay)
 
 The ESP32-S3 replays the TEST part of SOLETE (24 h warm-up + 1646 h). For every data hour it runs the int8 LSTM (with the clock)
