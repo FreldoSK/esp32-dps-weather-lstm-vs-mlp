@@ -11,6 +11,9 @@ Ported (TFLM build without TFLITE_SINGLE_ROUNDING -> gemmlowp "double rounding")
   FULLY_CONNECTED               reference_integer_ops::FullyConnected[PerChannel]; on the ESP32-S3 this is
                                 esp-nn (bit-exact unless CONFIG_NN_SKIP_NUDGE)
   STRIDED_SLICE                 plain indexing
+  PAD / RESHAPE                 plain numpy (int8 PAD fills with the output zero point, kernels/pad.cc)
+  CONV_2D                       reference_integer_ops::ConvPerChannel (CNN-LSTM front end); on the ESP32-S3
+                                esp-nn, same rounding as FULLY_CONNECTED
   QUANTIZE / DEQUANTIZE         skipped: predict() takes the int8 model input and returns the int8 output
                                 (dps_live feeds exactly representable floats, so QUANTIZE is the identity)
 
@@ -186,7 +189,8 @@ class Op:
         self.opts = None
         cls = {fb.BuiltinOptions.UnidirectionalSequenceLSTMOptions: fb.UnidirectionalSequenceLSTMOptions,
                fb.BuiltinOptions.FullyConnectedOptions: fb.FullyConnectedOptions,
-               fb.BuiltinOptions.StridedSliceOptions: fb.StridedSliceOptions}.get(o.BuiltinOptionsType())
+               fb.BuiltinOptions.StridedSliceOptions: fb.StridedSliceOptions,
+               fb.BuiltinOptions.Conv2DOptions: fb.Conv2DOptions}.get(o.BuiltinOptionsType())
         if cls is not None:
             tab = o.BuiltinOptions()
             self.opts = cls()
@@ -332,11 +336,81 @@ class StridedSliceOp:
         return x[tuple(idx)]
 
 
+def _act_range(act, y):
+    lo, hi = I8
+    if act == fb.ActivationFunctionType.RELU:
+        lo = max(lo, y.z)
+    elif act == fb.ActivationFunctionType.RELU6:
+        lo, hi = max(lo, y.z), min(hi, y.z + int(tflite_round(6.0 / y.s)))
+    elif act != fb.ActivationFunctionType.NONE:
+        raise NotImplementedError(f"activation {act}")
+    return lo, hi
+
+
+class PadOp:
+    def __init__(self, op, T):
+        self.pads = T[op.inputs[1]].data.astype(int)          # [rank, 2]
+        y = T[op.outputs[0]]
+        if len(op.inputs) > 2 and op.inputs[2] >= 0 and T[op.inputs[2]].data is not None:
+            self.value = int(T[op.inputs[2]].data.reshape(-1)[0])
+        else:
+            self.value = y.z
+
+    def __call__(self, x):
+        pads = [(0, 0)] + [tuple(p) for p in self.pads[1:]]    # axis 0 = window batch
+        return np.pad(x, pads, constant_values=self.value).astype(np.int8)
+
+
+class ReshapeOp:
+    def __init__(self, op, T):
+        self.shape = T[op.outputs[0]].shape
+
+    def __call__(self, x):
+        return x.reshape((x.shape[0],) + tuple(self.shape[1:]))
+
+
+class Conv2DOp:
+    """CONV_2D int8, per-channel weights [OC, KH, KW, IC], int32 bias, NHWC, no dilation."""
+
+    def __init__(self, op, T):
+        x, w = T[op.inputs[0]], T[op.inputs[1]]
+        b = T[op.inputs[2]] if len(op.inputs) > 2 and op.inputs[2] >= 0 else None
+        y = T[op.outputs[0]]
+        assert x.type == w.type == y.type == fb.TensorType.INT8, "only int8 conv"
+        o = op.opts
+        assert o.DilationHFactor() == 1 and o.DilationWFactor() == 1, "dilation not supported"
+        assert o.Padding() == fb.Padding.VALID or (w.shape[1] == 1 and w.shape[2] == 1), "only VALID padding"
+        self.sh, self.sw = o.StrideH(), o.StrideW()
+        self.w = w.data.astype(np.int64)
+        self.b = None if b is None else b.data.astype(np.int64)
+        scales = w.scale if len(w.scale) == w.shape[0] else np.repeat(w.scale, w.shape[0])
+        ms = [quantize_multiplier(float(x.s) * float(ws) / float(y.s)) for ws in scales]
+        self.m = np.array([m for m, _ in ms], np.int64)
+        self.s = np.array([s for _, s in ms], np.int64)
+        self.in_off, self.out_off = -x.z, y.z
+        self.rng = _act_range(o.FusedActivationFunction(), y)
+
+    def __call__(self, x):
+        x = x.astype(np.int64) + self.in_off
+        OC, KH, KW, IC = self.w.shape
+        B, H, W, C = x.shape
+        oh, ow = (H - KH) // self.sh + 1, (W - KW) // self.sw + 1
+        acc = np.zeros((B, oh, ow, OC), np.int64)
+        for i in range(KH):
+            for j in range(KW):
+                patch = x[:, i:i + self.sh * (oh - 1) + 1:self.sh, j:j + self.sw * (ow - 1) + 1:self.sw, :]
+                acc += patch @ self.w[:, i, j, :].T
+        if self.b is not None:
+            acc = acc + self.b
+        return _clip(mbqm(acc, self.m, self.s) + self.out_off, self.rng).astype(np.int8)
+
+
 # ------------------------------------------------------------------ model
 class Model:
     """int8 graph of a .tflite file; predict(q) maps the int8 model input to the int8 model output."""
 
-    KERNELS = {"UNIDIRECTIONAL_SEQUENCE_LSTM": LstmOp, "FULLY_CONNECTED": FcOp, "STRIDED_SLICE": StridedSliceOp}
+    KERNELS = {"UNIDIRECTIONAL_SEQUENCE_LSTM": LstmOp, "FULLY_CONNECTED": FcOp, "STRIDED_SLICE": StridedSliceOp,
+               "PAD": PadOp, "RESHAPE": ReshapeOp, "CONV_2D": Conv2DOp}
 
     def __init__(self, path):
         data = bytearray(open(path, "rb").read())

@@ -11,6 +11,7 @@ tf_convert.py can import the numpy-only helpers from here.
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -33,17 +34,77 @@ TARGETS = list(VALID)
 # pressure signal, so pressure is taken from v2 and everything else from v3.
 DATA = Path(__file__).with_name("data")
 DATASETS = {"v3": ("https://ndownloader.figshare.com/files/40097800", "c0795d19ea933fec892271d90f6cedb4"),
-            "v2": ("https://ndownloader.figshare.com/files/33953186", "b03926291f956b3d40d9799802679c5e")}
+            "v2": ("https://ndownloader.figshare.com/files/33953186", "b03926291f956b3d40d9799802679c5e"),
+            # 5 min files of the same versions (DPS_STEP=10min)
+            "v3_5min": ("https://ndownloader.figshare.com/files/40097797", "475f6f2a96e430cdb340cf4aba49f16e"),
+            "v2_5min": ("https://ndownloader.figshare.com/files/33953192", "d5beb0104a74e03526b6896c3c7c0c16")}
 SOURCE = {"Pressure[mbar]": "v2"}   # default v3
 # exact placeholder values the logger writes instead of a measurement -> NaN -> interpolated
 # (v2 pressure: 1000 = no reading, 2000/3000 = same with a +1000 offset at 00:00)
 MISSING = {"Pressure[mbar]": (1000.0, 2000.0, 3000.0)}
 # max |value - centred 5 h median|; larger = 1 h spike (hour partly filled with a placeholder) -> NaN
 SPIKE = {"Pressure[mbar]": 3.0}
-BASELINES = ("persistence", "seasonal24", "ar", "nlms")
-AR_P, NLMS_MU = 6, 0.03          # AR(p)/NLMS order, NLMS step size (picked on VAL; Santini & Römer 2006 style adaptive filter)
+# (value, min hours): a run of exactly this value lasting >= min hours is a stuck sensor -> NaN -> interpolated
+STUCK = {}
+BASELINES = ("persistence", "seasonal24")
 CLOCK = False
 MODELS = ("mlp", "lstm", "cnn_lstm")
+
+# Second dataset (generalisation check): DPS_DATASET=jena -> Jena Climate 2009-2016 (Max Planck Institute for
+# Biogeochemistry, Jena, DE; 10 min, here hourly means). No GHI. Results go to out/jena/. Set as an environment
+# variable so that the tf_convert.py subprocess and the multiprocessing workers see the same dataset.
+DATASET = os.environ.get("DPS_DATASET", "solete")
+# Sampling step: DPS_STEP=10min -> 10 min grid, the finest step all three datasets share (Jena 10 min, SOLETE 5 min,
+# NREL 1 min). L and H stay 24 steps (= 4 h at 10 min), so the networks and their inference cost are unchanged;
+# results go to out/<dataset>/clock_10min. DPS_STEP=20min works the same way (L = H = 24 steps = 8 h, resampled
+# from the same 5 / 10 min files, results in clock_20min). Default 1h.
+STEP = os.environ.get("DPS_STEP", "1h")
+STEPS_PER_H = {"1h": 1, "20min": 3, "10min": 6}.get(STEP)
+if STEPS_PER_H is None:
+    raise SystemExit(f"unknown DPS_STEP={STEP!r} (1h | 20min | 10min)")
+JENA_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip"
+# Jena column -> SOLETE column name (so dps_live.VARS / long_horizon work unchanged); rh in % -> fraction
+JENA_COLS = {"T (degC)": "TEMPERATURE[degC]", "rh (%)": "HUMIDITY[%]", "p (mbar)": "Pressure[mbar]",
+             "wv (m/s)": "WIND_SPEED[m1s]"}
+# Third dataset: DPS_DATASET=nrel -> NREL (since 2025: National Laboratory of the Rockies) Solar Radiation
+# Research Laboratory, Baseline Measurement System (BMS), Golden, Colorado, 1829 m a.s.l., semi-arid; 1 min data
+# 2019-2022, here hourly means. Same five targets as SOLETE (incl. GHI), very different climate. MIDC data API,
+# one request per month (~64 MB), reduced to hourly right away and cached per month in data/nrel_bms/.
+NREL_API = "https://midcdmz.nlr.gov/apps/data_api.pl?site=BMS&begin={}&end={}"
+NREL_YEARS = range(2019, 2023)
+# SOLETE column -> BMS candidates (first present wins; instruments differ over the years)
+NREL_COLS = {"TEMPERATURE[degC]": ("Tower Dry Bulb Temp [deg C]", "Deck Dry Bulb Temp [deg C]"),
+             "HUMIDITY[%]": ("Tower RH [%]", "Deck RH [%]"),
+             "Pressure[mbar]": ("Station Pressure [mBar]",),
+             "WIND_SPEED[m1s]": ("Avg Wind Speed @ 33ft [m/s]", "Avg Wind Speed @ 22ft [m/s]"),   # 33 ft = 10 m
+             "GHI[kW1m2]": ("Global CMP22 (vent/cor) [W/m^2]", "Global PSP (vent/cor) [W/m^2]")}
+if DATASET == "jena":
+    OUT = OUT / "jena"
+    # station at ~155 m a.s.l. -> station pressure ~990 mbar; 1000.0 is a real value here (no placeholders)
+    VALID = {"TEMPERATURE[degC]": (-30, 40), "HUMIDITY[%]": (0.05, 1.0), "Pressure[mbar]": (900, 1050),
+             "WIND_SPEED[m1s]": (0, 40)}
+    TARGETS = list(VALID)
+    MISSING, SPIKE = {}, {}
+    MODELS = ("mlp", "lstm")      # CNN-LSTM is not part of the chapter
+elif DATASET == "nrel":
+    OUT = OUT / "nrel"
+    # station pressure at 1829 m ~ 820 mbar
+    VALID = {"TEMPERATURE[degC]": (-35, 40), "HUMIDITY[%]": (0.01, 1.0), "Pressure[mbar]": (780, 850),
+             "WIND_SPEED[m1s]": (0, 40), "GHI[kW1m2]": (0, 1.4)}
+    TARGETS = list(VALID)
+    MISSING, SPIKE = {}, {}
+    # cup anemometer iced up in snow storms: hourly mean exactly 0 m/s for up to 91 h (Oct 2019, Oct 2020)
+    STUCK = {"WIND_SPEED[m1s]": (0.0, 6)}
+    MODELS = ("mlp", "lstm")
+elif DATASET != "solete":
+    raise SystemExit(f"unknown DPS_DATASET={DATASET!r} (solete | jena | nrel)")
+# Residual output (DPS_RESID=1, reviewer M1): the network predicts z[t+k] - z[t-1] and the forecast is the last
+# input value plus the network output, so the plan is anchored on the value of the last sample (k = 1 can reproduce
+# persistence exactly). Models and results go to out/<dataset>/clock_resid[...].
+RESID = os.environ.get("DPS_RESID", "0") == "1"
+# Training-data ablation (DPS_TRAIN_HOURS=n, reviewer M7): train only on the last n hours of the training part;
+# the range s (eps unit), the validation and the test part are unchanged. Output tree gets the suffix _tr<n>.
+TRAIN_HOURS = int(os.environ.get("DPS_TRAIN_HOURS", "0"))
 CNN_CH, CNN_K, CNN_S = 16, 3, 2  # CNN-LSTM front end: Conv1d channels, kernel, stride (pad 1 -> L/2 steps)
 
 
@@ -58,14 +119,15 @@ def set_clock(on):
     global CLOCK, NF, BASELINES
     CLOCK = on
     NF = 5 if on else 1
-    BASELINES = ("persistence", "seasonal24", "ar", "nlms") + (("climatology",) if on else ())
+    BASELINES = ("persistence", "seasonal24", "climatology") if on else ("persistence", "seasonal24")
 
 
 # ---------------------------------------------------------------- data
 def fetch(version):
     """Path to SOLETE_Pombo_60min.h5 of the given DTU Data version; downloads it once (md5-checked)."""
     url, md5 = DATASETS[version]
-    path = DATA / f"SOLETE_Pombo_60min_{version}.h5"
+    path = DATA / (f"SOLETE_Pombo_5min_{version[:2]}.h5" if version.endswith("_5min") else
+                   f"SOLETE_Pombo_60min_{version}.h5")
     if not path.exists():
         DATA.mkdir(exist_ok=True)
         print(f"downloading SOLETE {version} -> {path}", flush=True)
@@ -78,9 +140,91 @@ def fetch(version):
     return path
 
 
+def fetch_jena():
+    """Hourly CSV of Jena Climate 2009-2016 (columns renamed to the SOLETE names); built once from the zip."""
+    path = DATA / ("jena_climate_hourly.csv" if STEP == "1h" else "jena_climate_10min.csv")
+    if not path.exists():
+        import io
+        import zipfile
+        DATA.mkdir(exist_ok=True)
+        print(f"downloading Jena Climate -> {path}", flush=True)
+        req = urllib.request.Request(JENA_URL, headers={"User-Agent": "python-urllib"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            raw = r.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            df = pd.read_csv(z.open("jena_climate_2009_2016.csv"))
+        df.index = pd.to_datetime(df.pop("Date Time"), format="%d.%m.%Y %H:%M:%S")
+        df = df[list(JENA_COLS)].rename(columns=JENA_COLS)
+        df["HUMIDITY[%]"] /= 100.0
+        df["WIND_SPEED[m1s]"] = df["WIND_SPEED[m1s]"].where(df["WIND_SPEED[m1s]"] >= 0)   # -9999 = no reading
+        df = df.sort_index()
+        df = df[~df.index.duplicated()]
+        # a 10 min stamp belongs to the interval ending at it -> hourly mean of (t-1h, t], labelled t
+        df.resample(STEP, closed="right", label="right").mean().to_csv(path)
+    return path
+
+
+def _nrel_month(y, m):
+    """One month of BMS 1 min data -> 10 min means of the NREL_COLS (SOLETE names, units as SOLETE)."""
+    import io
+    import calendar
+    path = DATA / "nrel_bms10" / f"{y}{m:02d}.csv"
+    if path.exists():
+        return pd.read_csv(path, index_col=0, parse_dates=True)
+    url = NREL_API.format(f"{y}{m:02d}01", f"{y}{m:02d}{calendar.monthrange(y, m)[1]:02d}")
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                raw = r.read()
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(30)
+    df = pd.read_csv(io.BytesIO(raw))
+    # MST = local standard time (UTC-7, no DST) as HHMM; a 1 min value belongs to the minute ending at it
+    t = (pd.to_datetime(df["Year"].astype(str), format="%Y") + pd.to_timedelta(df["DOY"] - 1, "D") +
+         pd.to_timedelta(df["MST"] // 100, "h") + pd.to_timedelta(df["MST"] % 100, "min"))
+    out = pd.DataFrame(index=pd.DatetimeIndex(t))
+    for col, cands in NREL_COLS.items():
+        c = next((c for c in cands if c in df.columns), None)
+        out[col] = df[c].to_numpy(float) if c else np.nan
+    out["HUMIDITY[%]"] /= 100.0
+    out["GHI[kW1m2]"] = out["GHI[kW1m2]"].clip(lower=0) / 1000.0     # night offsets of the pyranometer -> 0
+    out = out[out.index.notna()].sort_index()
+    out = out[~out.index.duplicated()]
+    # 10 min block = stamps h:00 .. h:09 etc., so every block (and hour) lies inside the requested month
+    h = out.resample("10min", closed="left", label="left").mean()
+    h = h[(h.index.year == y) & (h.index.month == m)]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    h.to_csv(path)
+    print(f"  NREL BMS {y}-{m:02d}: {len(df)} rows, {int(h.notna().all(axis=1).sum())}/{len(h)} complete 10 min blocks",
+          flush=True)
+    return h
+
+
+def fetch_nrel():
+    """Hourly CSV of NREL SRRL BMS for NREL_YEARS (columns renamed to the SOLETE names); built once."""
+    path = DATA / ("nrel_bms_hourly.csv" if STEP == "1h" else "nrel_bms_10min.csv")
+    if not path.exists():
+        print(f"downloading NREL SRRL BMS {NREL_YEARS.start}-{NREL_YEARS.stop - 1} -> {path}", flush=True)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(4) as ex:      # 4 months at a time (each request ~64 MB, server-side slow)
+            df = pd.concat(list(ex.map(lambda ym: _nrel_month(*ym), [(y, m) for y in NREL_YEARS for m in range(1, 13)])))
+        if STEP == "1h":                   # hour h = 10 min blocks h:00 .. h:50
+            df = df.resample("1h", closed="left", label="left").mean()
+        df.to_csv(path)
+    return path
+
+
 def data_path(col, data=None):
     """--data overrides the download (same file for every column)."""
-    return Path(data) if data else fetch(SOURCE.get(col, "v3"))
+    if data:
+        return Path(data)
+    if DATASET == "nrel":
+        return fetch_nrel()
+    return fetch_jena() if DATASET == "jena" else fetch(SOURCE.get(col, "v3") + ("" if STEP == "1h" else "_5min"))
 
 
 def load(path, col):
@@ -91,12 +235,21 @@ def load(path, col):
     if col in MISSING:   # hourly means: the hour before/after a placeholder run is a blend -> drop it too
         bad = s.isin(MISSING[col])
         s = s.mask(bad | bad.shift(1, fill_value=False) | bad.shift(-1, fill_value=False))
+    if col in STUCK:
+        v, n = STUCK[col]
+        n *= STEPS_PER_H                       # STUCK is given in hours
+        eq = s == v
+        run = eq.groupby((~eq).cumsum()).transform("sum")
+        s = s.mask(eq & (run >= n))
     lo, hi = VALID.get(col, (-np.inf, np.inf))
     s = s.where((s >= lo) & (s <= hi))
     if col in SPIKE:
         s = s.mask((s - s.rolling(5, center=True, min_periods=3).median()).abs() > SPIKE[col])
     # enforce a regular hourly grid; gaps and invalid values are interpolated
-    return s.resample("1h").mean().interpolate(limit_direction="both")
+    s = s.resample(STEP).mean().interpolate(limit_direction="both")
+    if STEP != "1h":   # same length for every dataset at 10 min: the last 15 months (= all of SOLETE)
+        s = s[s.index > s.index[-1] - pd.DateOffset(months=15)]
+    return s
 
 
 def unit(col):
@@ -116,7 +269,8 @@ def prepare(path, col):
     z = ((y - lo) / scale).astype(np.float32)
 
     h, doy, mon = idx.hour.to_numpy(), idx.day_of_year.to_numpy(), idx.month.to_numpy()
-    T = np.stack([np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24),
+    hf = h + idx.minute.to_numpy() / 60.0      # == h on the hourly grid
+    T = np.stack([np.sin(2 * np.pi * hf / 24), np.cos(2 * np.pi * hf / 24),
                   np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)], 1).astype(np.float32)
     # climatology: mean z per (month, hour) on train; months missing in train -> hour mean
     cl = pd.DataFrame({"z": z[:n_tr], "m": mon[:n_tr], "h": h[:n_tr]})
@@ -136,8 +290,17 @@ def windows(d, t_from, t_to):
     return X, Y, ts
 
 
+def last_z(X):
+    """Last input value z[t-1] of windows X [N, L, NF] (or one window [L, NF]); 0 without residual output."""
+    X = np.asarray(X)
+    if not RESID:
+        return np.zeros(X.shape[:-2] + (1,), np.float32)
+    return X[..., -1, :1].astype(np.float32)
+
+
 def out_dir(col, seed):
-    return OUT / (("clock" if CLOCK else "noclock") + ("" if L == 24 else f"_L{L}")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
+    return OUT / (("clock" if CLOCK else "noclock") + ("_resid" if RESID else "") + ("" if L == 24 else f"_L{L}") +
+                  ("" if STEP == "1h" else f"_{STEP}") + (f"_tr{TRAIN_HOURS}" if TRAIN_HOURS else "")) / "".join(c for c in col.split("[")[0] if c.isalnum()) / f"seed{seed}"
 
 
 # ---------------------------------------------------------------- metrics + baselines (numpy only)
@@ -155,68 +318,14 @@ def baseline(name, d):
     if name == "seasonal24":     # y(t+h-24) = last 24 h of the history window (needs H == 24 <= L)
         assert H == 24 <= L
         return lambda X, ts: X[:, L - 24:, 0].copy(), lambda x, t: x[L - 24, 0]
-    if name == "ar":
-        return ar_baseline(d)
-    if name == "nlms":
-        return nlms_baseline(d)
     c = d["clim"]                # needs the timestamp (month, hour) -> only with --clock
     return lambda X, ts: c[ts[:, None] + np.arange(H)], lambda x, t: c[t]
-
-
-def ar_fit(d, p=AR_P):
-    """AR(p) with intercept, least squares on train z (one-step = what DPS uses)."""
-    z = d["z"][:d["split"][0]]
-    A = np.stack([z[i:len(z) - p + i] for i in range(p)] + [np.ones(len(z) - p, np.float32)], 1)
-    return np.linalg.lstsq(A, z[p:], rcond=None)[0]          # [w_1..w_p (oldest..newest), c]
-
-
-def ar_baseline(d, p=AR_P):
-    w = ar_fit(d, p)
-
-    def batch(X, ts):            # recursive H-step forecast
-        buf = X[:, -p:, 0].astype(np.float64).copy()
-        out = np.empty((len(X), H), np.float32)
-        for h in range(H):
-            out[:, h] = buf @ w[:p] + w[p]
-            buf = np.concatenate([buf[:, 1:], out[:, h:h + 1]], 1)
-        return out
-    return batch, lambda x, t: float(x[-p:, 0] @ w[:p] + w[p])
-
-
-def nlms_step(w, u, target, mu=NLMS_MU):
-    return w + mu * (target - u @ w) * u / (1e-6 + u @ u)
-
-
-def nlms_baseline(d, p=AR_P):
-    """NLMS adaptive linear predictor, starts as persistence (w = e_p) and adapts online.
-    In DPS it adapts on the shared buffer (known to sensor and sink alike) -> both sides stay in sync."""
-    w0 = np.zeros(p)
-    w0[-1] = 1.0
-
-    def batch(X, ts):            # ts consecutive: adapt on the true history, then recursive H-step forecast
-        w, out = w0.copy(), np.empty((len(X), H), np.float32)
-        for i, x in enumerate(X):
-            w = nlms_step(w, x[-p - 1:-1, 0].astype(np.float64), float(x[-1, 0]))
-            buf = list(x[-p:, 0])
-            for h in range(H):
-                out[i, h] = np.clip(np.dot(buf[-p:], w), -1.0, 2.0)   # keep the recursion bounded
-                buf.append(out[i, h])
-        return out
-
-    state = {"w": w0.copy()}
-
-    def one(x, t):
-        state["w"] = nlms_step(state["w"], x[-p - 1:-1, 0].astype(np.float64), float(x[-1, 0]))
-        return float(x[-p:, 0] @ state["w"])
-    one.reset = lambda: state.update(w=w0.copy())
-    return batch, one
 
 
 def dps(predict1, d, t_from, t_to, eps):
     """Simulate DPS: sensor and sink share a z buffer; sensor transmits when |y - y_hat| > eps*range.
     predict1(x[L,NF], t) -> z_hat for hour t. Returns (tx %, reconstruction MAE in unit, tx hours
     relative to t_from - for the block bootstrap in summarize)."""
-    getattr(predict1, "reset", lambda: None)()   # stateful predictors (NLMS) start fresh
     z, y, F = d["z"], d["y"], d["F"]
     Fb = F.copy()                # shared buffer; column 0 = z, time columns are known to both sides
     tx, err = [], 0.0
@@ -339,12 +448,15 @@ def run_seed(d, seed, out):
     import onnxsim
     out.mkdir(parents=True, exist_ok=True)
     n_tr, n_va = d["split"]
-    Xtr, Ytr, _ = windows(d, 0, n_tr)
+    Xtr, Ytr, _ = windows(d, max(0, n_tr - TRAIN_HOURS * STEPS_PER_H) if TRAIN_HOURS else 0, n_tr)
     Xva, Yva, _ = windows(d, n_tr, n_va)
     sets = eval_sets(d)
+    print(f"[seed {seed}] training windows: {len(Xtr)}" + (" (residual output)" if RESID else ""), flush=True)
 
-    res = {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF,
-           "L": L, "n_tr": n_tr, "n_va": n_va, "n": len(d["y"])}
+    prev = out / "torch_results.json"         # --models subset: keep the other models' entries
+    res = json.loads(prev.read_text()) if prev.exists() else {}
+    res |= {"col": d["col"], "unit": d["unit"], "lo": d["lo"], "scale": d["scale"], "clock": CLOCK, "nf": NF,
+            "L": L, "n_tr": n_tr, "n_va": n_va, "n": len(d["y"])}
     for b in BASELINES:
         batch, one = baseline(b, d)
         res[b] = {"torch": {s: score(batch(X, ts), one, d, ts, a, bb) for s, (X, ts, a, bb) in sets.items()}}
@@ -352,11 +464,11 @@ def run_seed(d, seed, out):
     calib = Xtr[rng.choice(len(Xtr), 500, replace=False)]   # int8 calibration: train only
 
     for name in MODELS:
-        model = train(name, seed, Xtr, Ytr, Xva, Yva)
+        model = train(name, seed, Xtr, Ytr - last_z(Xtr), Xva, Yva - last_z(Xva))
         with torch.no_grad():
-            pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item()
+            pred1 = lambda x, t: model(torch.tensor(model_input(name, x[None])))[0, 0].item() + float(last_z(x)[0])
             res[name] = {"params": sum(p.numel() for p in model.parameters()), "macs": macs(name), "torch": {
-                s: score(model(torch.tensor(model_input(name, X))).numpy(), pred1, d, ts, a, b)
+                s: score(model(torch.tensor(model_input(name, X))).numpy() + last_z(X), pred1, d, ts, a, b)
                 for s, (X, ts, a, b) in sets.items()}}
         np.save(out / f"calib_{name}.npy", model_input(name, calib))
         if name != "mlp":    # weights for native Keras rebuild in tf_convert.py
@@ -486,9 +598,26 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
     ap.add_argument("--hist", type=int, default=24, help="history length L [h] (default 24)")
+    ap.add_argument("--models", nargs="+", choices=("mlp", "lstm", "cnn_lstm"),
+                    help="train only these models; entries of the other models in the seed dirs are kept")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4),
+                    help="parallel TF conversion/eval processes (CPU); torch training stays sequential on the GPU")
     args = ap.parse_args()
     set_clock(args.clock)
     set_hist(args.hist)
+    if args.models:
+        global MODELS
+        MODELS = tuple(args.models)
+
+    # tf_convert.py is CPU-bound (1-sample TFLite DPS loop) and writes only into its own seed dir, so the
+    # next seed trains on the GPU while up to --jobs TF processes run; threads are split between them.
+    tf_env = os.environ | {"TF_NUM_INTRAOP_THREADS": str(max(1, (os.cpu_count() or 4) // args.jobs)),
+                           "TF_NUM_INTEROP_THREADS": "1"}
+    jobs = []                                    # (Popen, "target seed n")
+
+    def wait_jobs(limit):
+        while sum(p.poll() is None for p, _ in jobs) >= limit:
+            time.sleep(0.5)
 
     for col in args.targets:
         path = str(data_path(col, args.data))
@@ -497,10 +626,15 @@ def main():
         n = len(d["y"])
         print(f"\n>>> target={col} rows={n} train/val/test={n_tr}/{n_va - n_tr}/{n - n_va}  "
               f"lo={d['lo']:.3f} range={d['scale']:.3f} {d['unit']}", flush=True)
-        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L)]
+        tf_cmd = [sys.executable, str(Path(__file__).with_name("tf_convert.py")), "--data", path, "--target", col] + (["--clock"] if args.clock else []) + ["--hist", str(L), "--models", *MODELS]
         for seed in args.seeds:
             run_seed(d, seed, out_dir(col, seed))
-            subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
+            wait_jobs(args.jobs)
+            jobs.append((subprocess.Popen(tf_cmd + ["--seed", str(seed)], env=tf_env), f"{col} seed {seed}"))   # TF in its own process
+    wait_jobs(1)
+    failed = [name for p, name in jobs if p.returncode]
+    if failed:
+        raise SystemExit(f"tf_convert.py failed for: {', '.join(failed)}")
     for col in args.targets:
         summarize(col, args.seeds)
     overview(args.targets, args.seeds)

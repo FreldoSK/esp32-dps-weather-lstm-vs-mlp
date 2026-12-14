@@ -1,0 +1,113 @@
+{
+ "what": "live run: ESP32-S3 firmware (main.cc, hourly DPS, int8 LSTM, eps 10 %) replaying the SOLETE test split, Wi-Fi + MQTT to Mosquitto on the PC, dps_server.py reconstructing every hour",
+ "date": "2026-11-26",
+ "hour_ms": 250,
+ "replay": "[esp32s3] replay finished in 510 s",
+ "vars": {
+  "temp": {
+   "hours": 1646,
+   "tx": 162,
+   "tx_pct": 9.8,
+   "mae": 1.811,
+   "max_err": 3.826,
+   "eps": 3.828,
+   "violations": 0,
+   "sync_ok": 69,
+   "sync_bad": 0,
+   "late": 0,
+   "unit": "degC",
+   "tx_offline": 162,
+   "sensor": {
+    "tx": 162,
+    "hours": 1646,
+    "inf_us_mean": 11338.3,
+    "inf_us_max": 14222,
+    "arena": 3448
+   }
+  },
+  "hum": {
+   "hours": 1646,
+   "tx": 315,
+   "tx_pct": 19.1,
+   "mae": 0.026,
+   "max_err": 0.069,
+   "eps": 0.07,
+   "violations": 0,
+   "sync_ok": 69,
+   "sync_bad": 0,
+   "late": 0,
+   "unit": "%",
+   "tx_offline": 315,
+   "sensor": {
+    "tx": 315,
+    "hours": 1646,
+    "inf_us_mean": 11367.7,
+    "inf_us_max": 19050,
+    "arena": 3448
+   }
+  },
+  "pres": {
+   "hours": 1646,
+   "tx": 34,
+   "tx_pct": 2.1,
+   "mae": 2.558,
+   "max_err": 6.445,
+   "eps": 6.455,
+   "violations": 0,
+   "sync_ok": 69,
+   "sync_bad": 0,
+   "late": 0,
+   "unit": "mbar",
+   "tx_offline": 34,
+   "sensor": {
+    "tx": 34,
+    "hours": 1646,
+    "inf_us_mean": 11719.6,
+    "inf_us_max": 19519,
+    "arena": 3448
+   }
+  },
+  "wind": {
+   "hours": 1646,
+   "tx": 150,
+   "tx_pct": 9.1,
+   "mae": 0.591,
+   "max_err": 1.496,
+   "eps": 1.497,
+   "violations": 0,
+   "sync_ok": 69,
+   "sync_bad": 0,
+   "late": 0,
+   "unit": "m/s",
+   "tx_offline": 150,
+   "sensor": {
+    "tx": 150,
+    "hours": 1646,
+    "inf_us_mean": 11127.4,
+    "inf_us_max": 16059,
+    "arena": 3448
+   }
+  },
+  "ghi": {
+   "hours": 1646,
+   "tx": 290,
+   "tx_pct": 17.6,
+   "mae": 0.019,
+   "max_err": 0.077,
+   "eps": 0.078,
+   "violations": 0,
+   "sync_ok": 69,
+   "sync_bad": 0,
+   "late": 0,
+   "unit": "kW/m2",
+   "tx_offline": 290,
+   "sensor": {
+    "tx": 290,
+    "hours": 1646,
+    "inf_us_mean": 11364.0,
+    "inf_us_max": 18127,
+    "arena": 3448
+   }
+  }
+ }
+}

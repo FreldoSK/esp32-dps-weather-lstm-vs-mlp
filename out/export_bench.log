@@ -1,0 +1,82 @@
+temp lstm seed 0 eps 2%: tx [899, 867], inf [1646, 867]
+temp lstm seed 0 eps 5%: tx [410, 323], inf [1646, 333]
+temp lstm seed 0 eps 10%: tx [162, 103], inf [1646, 134]
+temp mlp seed 1 eps 2%: tx [992, 956], inf [1646, 956]
+temp mlp seed 1 eps 5%: tx [441, 407], inf [1646, 416]
+temp mlp seed 1 eps 10%: tx [143, 137], inf [1646, 160]
+temp cnn_lstm seed 0 eps 2%: tx [1025, 958], inf [1646, 959]
+temp cnn_lstm seed 0 eps 5%: tx [532, 388], inf [1646, 397]
+temp cnn_lstm seed 0 eps 10%: tx [174, 119], inf [1646, 144]
+hum lstm seed 0 eps 2%: tx [1211, 1203], inf [1646, 1203]
+hum lstm seed 0 eps 5%: tx [708, 667], inf [1646, 667]
+hum lstm seed 0 eps 10%: tx [315, 279], inf [1646, 281]
+hum mlp seed 0 eps 2%: tx [1286, 1284], inf [1646, 1284]
+hum mlp seed 0 eps 5%: tx [861, 807], inf [1646, 808]
+hum mlp seed 0 eps 10%: tx [452, 363], inf [1646, 366]
+hum cnn_lstm seed 4 eps 2%: tx [1229, 1254], inf [1646, 1254]
+hum cnn_lstm seed 4 eps 5%: tx [767, 774], inf [1646, 775]
+hum cnn_lstm seed 4 eps 10%: tx [333, 342], inf [1646, 345]
+pres lstm seed 2 eps 2%: tx [358, 186], inf [1646, 198]
+pres lstm seed 2 eps 5%: tx [117, 55], inf [1646, 97]
+pres lstm seed 2 eps 10%: tx [34, 23], inf [1646, 78]
+pres mlp seed 1 eps 2%: tx [525, 366], inf [1646, 374]
+pres mlp seed 1 eps 5%: tx [192, 99], inf [1646, 134]
+pres mlp seed 1 eps 10%: tx [81, 21], inf [1646, 80]
+pres cnn_lstm seed 3 eps 2%: tx [386, 193], inf [1646, 204]
+pres cnn_lstm seed 3 eps 5%: tx [147, 54], inf [1646, 98]
+pres cnn_lstm seed 3 eps 10%: tx [72, 17], inf [1646, 79]
+wind lstm seed 0 eps 2%: tx [981, 1000], inf [1646, 1000]
+wind lstm seed 0 eps 5%: tx [445, 468], inf [1646, 468]
+wind lstm seed 0 eps 10%: tx [150, 151], inf [1646, 174]
+wind mlp seed 3 eps 2%: tx [1220, 1215], inf [1646, 1215]
+wind mlp seed 3 eps 5%: tx [692, 634], inf [1646, 634]
+wind mlp seed 3 eps 10%: tx [261, 196], inf [1646, 221]
+wind cnn_lstm seed 0 eps 2%: tx [1031, 1038], inf [1646, 1038]
+wind cnn_lstm seed 0 eps 5%: tx [492, 487], inf [1646, 488]
+wind cnn_lstm seed 0 eps 10%: tx [166, 161], inf [1646, 182]
+ghi lstm seed 1 eps 2%: tx [913, 891], inf [1646, 892]
+ghi lstm seed 1 eps 5%: tx [519, 543], inf [1646, 544]
+ghi lstm seed 1 eps 10%: tx [290, 287], inf [1646, 290]
+ghi mlp seed 3 eps 2%: tx [873, 904], inf [1646, 905]
+ghi mlp seed 3 eps 5%: tx [520, 515], inf [1646, 516]
+ghi mlp seed 3 eps 10%: tx [297, 279], inf [1646, 281]
+ghi cnn_lstm seed 2 eps 2%: tx [889, 866], inf [1646, 867]
+ghi cnn_lstm seed 2 eps 5%: tx [502, 523], inf [1646, 524]
+ghi cnn_lstm seed 2 eps 10%: tx [281, 279], inf [1646, 281]
+node4 lstm eps 2% hourly: packets 1578 values 3381 inf 6584
+node4 lstm eps 2% independent: packets 1564 values 3147 inf 3160
+node4 lstm eps 2% piggyback: packets 1527 values 6108 inf 6108
+node4 lstm eps 5% hourly: packets 1152 values 1754 inf 6584
+node4 lstm eps 5% independent: packets 1106 values 1588 inf 1641
+node4 lstm eps 5% piggyback: packets 1041 values 4164 inf 4164
+node4 lstm eps 10% hourly: packets 635 values 801 inf 6584
+node4 lstm eps 10% independent: packets 575 values 692 inf 783
+node4 lstm eps 10% piggyback: packets 520 values 2080 inf 2080
+node4 mlp eps 2% hourly: packets 1603 values 3676 inf 6584
+node4 mlp eps 2% independent: packets 1594 values 3510 inf 3519
+node4 mlp eps 2% piggyback: packets 1597 values 6388 inf 6388
+node4 mlp eps 5% hourly: packets 1290 values 2014 inf 6584
+node4 mlp eps 5% independent: packets 1217 values 1828 inf 1874
+node4 mlp eps 5% piggyback: packets 1194 values 4776 inf 4776
+node4 mlp eps 10% hourly: packets 771 values 973 inf 6584
+node4 mlp eps 10% independent: packets 642 values 800 inf 887
+node4 mlp eps 10% piggyback: packets 584 values 2336 inf 2336
+node5 lstm eps 2% hourly: packets 1616 values 4362 inf 8230
+node5 lstm eps 2% independent: packets 1600 values 4147 inf 4160
+node5 lstm eps 2% piggyback: packets 1581 values 7905 inf 7905
+node5 lstm eps 5% hourly: packets 1264 values 2199 inf 8230
+node5 lstm eps 5% independent: packets 1246 values 2056 inf 2109
+node5 lstm eps 5% piggyback: packets 1150 values 5750 inf 5750
+node5 lstm eps 10% hourly: packets 712 values 951 inf 8230
+node5 lstm eps 10% independent: packets 654 values 843 inf 957
+node5 lstm eps 10% piggyback: packets 593 values 2965 inf 2965
+node5 mlp eps 2% hourly: packets 1630 values 4896 inf 8230
+node5 mlp eps 2% independent: packets 1624 values 4725 inf 4734
+node5 mlp eps 2% piggyback: packets 1629 values 8145 inf 8145
+node5 mlp eps 5% hourly: packets 1416 values 2706 inf 8230
+node5 mlp eps 5% independent: packets 1355 values 2462 inf 2508
+node5 mlp eps 5% piggyback: packets 1317 values 6585 inf 6585
+node5 mlp eps 10% hourly: packets 896 values 1234 inf 8230
+node5 mlp eps 10% independent: packets 750 values 996 inf 1108
+node5 mlp eps 10% piggyback: packets 683 values 3415 inf 3415
+wrote D:\school\MLP_LSTM\firmware\main\dps_bench.cc: 15 models, 36 node scenarios

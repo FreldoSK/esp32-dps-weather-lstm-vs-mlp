@@ -1,0 +1,22 @@
+[solete 10min temp] persistence done: MAE 1.336 degC
+[solete 10min hum] persistence done: MAE 0.063 %
+[solete 10min temp] linear done: MAE 0.889 degC
+[solete 10min hum] linear done: MAE 0.051 %
+[solete 10min temp] mlp done: MAE 0.916 degC
+[solete 10min hum] mlp done: MAE 0.050 %
+[solete 10min temp] lstm done: MAE 0.834 degC
+[solete 10min temp] cnn_lstm done: MAE 0.864 degC
+[solete 10min pres] persistence done: MAE 0.420 mbar
+[solete 10min pres] linear done: MAE 0.331 mbar
+[solete 10min pres] mlp done: MAE 0.494 mbar
+[solete 10min pres] lstm done: MAE 0.422 mbar
+[solete 10min hum] lstm done: MAE 0.048 %
+[solete 10min pres] cnn_lstm done: MAE 0.461 mbar
+[solete 10min wind] persistence done: MAE 0.746 m/s
+[solete 10min wind] linear done: MAE 0.666 m/s
+[solete 10min wind] mlp done: MAE 0.674 m/s
+[solete 10min hum] cnn_lstm done: MAE 0.048 %
+[solete 10min wind] lstm done: MAE 0.661 m/s
+[solete 10min wind] cnn_lstm done: MAE 0.653 m/s
+-> D:\school\MLP_LSTM\out\dps_energy_10min.json
+-> D:\school\MLP_LSTM\out\dps_energy.md

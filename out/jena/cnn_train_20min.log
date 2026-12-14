@@ -1,0 +1,956 @@
+
+>>> target=TEMPERATURE[degC] rows=32976 train/val/test=23083/4946/4947  lo=-12.123 range=44.465 degC
+[seed 0] [cnn_lstm] epochs=106 best val loss=0.00144 (cuda, 30 s)
+2026-11-27 01:08:19.084267: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:08:20.100164: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:08:25.483665: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738108.583062   14644 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738108.583155   14644 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:08:28.584448: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpz2_7d5dy
+2026-11-27 01:08:28.593139: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:08:28.593169: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpz2_7d5dy
+I0000 00:00:1795738108.639167   14644 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:08:28.644769: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:08:28.688813: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpz2_7d5dy
+2026-11-27 01:08:28.719591: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 135145 microseconds.
+2026-11-27 01:08:28.793269: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:08:28.873074: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738112.420127   14644 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738112.420172   14644 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:08:32.420682: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp2epc8bz4
+2026-11-27 01:08:32.431249: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:08:32.431275: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp2epc8bz4
+2026-11-27 01:08:32.483489: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:08:32.534972: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp2epc8bz4
+2026-11-27 01:08:32.573781: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 153100 microseconds.
+2026-11-27 01:08:32.763853: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:08:32.808847: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating cnn_lstm ...
+[seed 1] [cnn_lstm] epochs=118 best val loss=0.00150 (cuda, 36 s)
+2026-11-27 01:09:03.341421: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:09:04.349679: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:09:09.805596: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738152.822705   12928 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738152.822783   12928 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:09:12.823524: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpbbfoye0m
+2026-11-27 01:09:12.829958: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:09:12.829983: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpbbfoye0m
+I0000 00:00:1795738152.864294   12928 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:09:12.867756: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:09:12.914849: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpbbfoye0m
+2026-11-27 01:09:12.951670: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 128148 microseconds.
+2026-11-27 01:09:13.039440: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:09:13.123145: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738156.613485   12928 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738156.613535   12928 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:09:16.613987: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp_j_xmxlp
+2026-11-27 01:09:16.621337: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:09:16.621358: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp_j_xmxlp
+2026-11-27 01:09:16.664116: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:09:16.716119: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp_j_xmxlp
+2026-11-27 01:09:16.755006: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 141020 microseconds.
+2026-11-27 01:09:16.945697: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:09:16.982328: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating cnn_lstm ...
+[seed 2] [cnn_lstm] epochs=105 best val loss=0.00150 (cuda, 33 s)
+2026-11-27 01:09:43.768753: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:09:44.785877: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:09:50.158929: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738193.101810   23112 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738193.101910   23112 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:09:53.102696: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp7tvvzkze
+2026-11-27 01:09:53.108829: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:09:53.108846: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp7tvvzkze
+I0000 00:00:1795738193.141484   23112 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:09:53.145802: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:09:53.184171: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp7tvvzkze
+2026-11-27 01:09:53.217990: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 115293 microseconds.
+2026-11-27 01:09:53.302404: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:09:53.382903: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738196.868293   23112 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738196.868349   23112 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:09:56.868925: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp_izc9e2l
+2026-11-27 01:09:56.879556: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:09:56.879581: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp_izc9e2l
+2026-11-27 01:09:56.921394: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:09:56.969762: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp_izc9e2l
+2026-11-27 01:09:57.008375: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 139450 microseconds.
+2026-11-27 01:09:57.197032: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:09:57.241630: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating cnn_lstm ...
+[seed 3] [cnn_lstm] epochs=74 best val loss=0.00164 (cuda, 24 s)
+2026-11-27 01:10:15.358818: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:10:16.364804: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:10:21.772667: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738224.793530   26504 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738224.793605   26504 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:10:24.794285: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpah01sosk
+2026-11-27 01:10:24.801669: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:10:24.801691: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpah01sosk
+I0000 00:00:1795738224.830665   26504 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:10:24.834541: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:10:24.875993: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpah01sosk
+2026-11-27 01:10:24.907040: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 112754 microseconds.
+2026-11-27 01:10:24.997056: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:10:25.088244: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738228.483994   26504 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738228.484044   26504 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:10:28.484569: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpjo_3isji
+2026-11-27 01:10:28.493875: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:10:28.493899: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpjo_3isji
+2026-11-27 01:10:28.542306: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:10:28.596219: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpjo_3isji
+2026-11-27 01:10:28.633954: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 149385 microseconds.
+2026-11-27 01:10:28.816801: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:10:28.861975: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating cnn_lstm ...
+[seed 4] [cnn_lstm] epochs=66 best val loss=0.00172 (cuda, 21 s)
+2026-11-27 01:10:44.613631: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+>>> target=HUMIDITY[%] rows=32976 train/val/test=23083/4946/4947  lo=0.302 range=0.690 %
+2026-11-27 01:10:45.625109: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:10:51.032260: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738254.068463   31036 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738254.068564   31036 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:10:54.069610: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpj2k39gqa
+2026-11-27 01:10:54.078189: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:10:54.078221: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpj2k39gqa
+I0000 00:00:1795738254.114720   31036 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:10:54.118008: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:10:54.164544: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpj2k39gqa
+2026-11-27 01:10:54.204202: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 134594 microseconds.
+2026-11-27 01:10:54.290650: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:10:54.370269: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738257.812778   31036 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738257.812834   31036 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:10:57.813411: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpj_23kats
+2026-11-27 01:10:57.823442: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:10:57.823473: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpj_23kats
+2026-11-27 01:10:57.863596: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:10:57.914365: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpj_23kats
+2026-11-27 01:10:57.955128: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 141716 microseconds.
+2026-11-27 01:10:58.152498: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:10:58.188319: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating cnn_lstm ...
+[seed 0] [cnn_lstm] epochs=50 best val loss=0.01070 (cuda, 16 s)
+2026-11-27 01:11:09.439294: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:11:10.446811: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:11:15.826643: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738278.761070   44864 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738278.761159   44864 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:11:18.762021: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp5ztt3eha
+2026-11-27 01:11:18.770316: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:11:18.770339: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp5ztt3eha
+I0000 00:00:1795738278.802091   44864 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:11:18.804960: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:11:18.845558: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp5ztt3eha
+2026-11-27 01:11:18.873353: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 111334 microseconds.
+2026-11-27 01:11:18.956746: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:11:19.037235: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738282.430465   44864 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738282.430510   44864 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:11:22.431022: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpk0_8_v30
+2026-11-27 01:11:22.441473: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:11:22.441496: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpk0_8_v30
+2026-11-27 01:11:22.489739: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:11:22.539175: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpk0_8_v30
+2026-11-27 01:11:22.575915: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 144892 microseconds.
+2026-11-27 01:11:22.779415: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:11:22.819296: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating cnn_lstm ...
+[seed 1] [cnn_lstm] epochs=59 best val loss=0.01060 (cuda, 19 s)
+2026-11-27 01:11:36.405358: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:11:37.418904: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:11:42.826641: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738305.775826   12516 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738305.775933   12516 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:11:45.777053: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpas_t4oqs
+2026-11-27 01:11:45.786482: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:11:45.786510: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpas_t4oqs
+I0000 00:00:1795738305.843453   12516 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:11:45.849417: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:11:45.907052: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpas_t4oqs
+2026-11-27 01:11:45.945075: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 168022 microseconds.
+2026-11-27 01:11:46.032539: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:11:46.116774: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738309.587004   12516 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738309.587059   12516 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:11:49.587779: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpxryhvc8d
+2026-11-27 01:11:49.597415: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:11:49.597443: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpxryhvc8d
+2026-11-27 01:11:49.648665: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:11:49.698968: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpxryhvc8d
+2026-11-27 01:11:49.735937: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 148160 microseconds.
+2026-11-27 01:11:49.938987: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:11:49.980261: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating cnn_lstm ...
+[seed 2] [cnn_lstm] epochs=58 best val loss=0.01009 (cuda, 19 s)
+2026-11-27 01:12:04.073827: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:12:05.095194: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:12:10.666860: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738333.604907   29876 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738333.604989   29876 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:12:13.606163: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmphrbht4hu
+2026-11-27 01:12:13.615839: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:12:13.615871: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmphrbht4hu
+I0000 00:00:1795738333.658421   29876 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:12:13.662517: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:12:13.711514: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmphrbht4hu
+2026-11-27 01:12:13.750483: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 144323 microseconds.
+2026-11-27 01:12:13.835118: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:12:13.922787: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738337.345070   29876 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738337.345112   29876 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:12:17.345502: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpfe7rt4xq
+2026-11-27 01:12:17.353647: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:12:17.353677: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpfe7rt4xq
+2026-11-27 01:12:17.407263: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:12:17.459410: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpfe7rt4xq
+2026-11-27 01:12:17.496877: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 151374 microseconds.
+2026-11-27 01:12:17.705298: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:12:17.747256: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating cnn_lstm ...
+[seed 3] [cnn_lstm] epochs=56 best val loss=0.01004 (cuda, 18 s)
+2026-11-27 01:12:30.514890: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:12:31.519329: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:12:36.911045: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738359.881560   28476 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738359.881654   28476 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:12:39.882864: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp_zvycl3v
+2026-11-27 01:12:39.891776: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:12:39.891799: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp_zvycl3v
+I0000 00:00:1795738359.928832   28476 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:12:39.932359: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:12:39.974873: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp_zvycl3v
+2026-11-27 01:12:40.007146: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 124284 microseconds.
+2026-11-27 01:12:40.101874: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:12:40.187911: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738363.651433   28476 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738363.651494   28476 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:12:43.652090: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpubyvf7ow
+2026-11-27 01:12:43.662655: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:12:43.662681: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpubyvf7ow
+2026-11-27 01:12:43.717523: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:12:43.772078: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpubyvf7ow
+2026-11-27 01:12:43.811489: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 159401 microseconds.
+2026-11-27 01:12:44.009328: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:12:44.050542: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating cnn_lstm ...
+[seed 4] [cnn_lstm] epochs=55 best val loss=0.01049 (cuda, 18 s)
+2026-11-27 01:12:56.541999: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+>>> target=Pressure[mbar] rows=32976 train/val/test=23083/4946/4947  lo=958.702 range=52.054 mbar
+2026-11-27 01:12:57.538516: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:13:03.038888: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738386.009086   17928 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738386.009232   17928 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:13:06.010254: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpkre3oqsq
+2026-11-27 01:13:06.020477: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:13:06.020516: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpkre3oqsq
+I0000 00:00:1795738386.060274   17928 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:13:06.064500: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:13:06.108228: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpkre3oqsq
+2026-11-27 01:13:06.145890: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 135637 microseconds.
+2026-11-27 01:13:06.235597: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:13:06.322301: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738389.806163   17928 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738389.806224   17928 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:13:09.806781: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp057wvu6m
+2026-11-27 01:13:09.815160: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:13:09.815180: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp057wvu6m
+2026-11-27 01:13:09.864184: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:13:09.914817: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp057wvu6m
+2026-11-27 01:13:09.955986: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 149206 microseconds.
+2026-11-27 01:13:10.148266: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:13:10.187129: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating cnn_lstm ...
+[seed 0] [cnn_lstm] epochs=72 best val loss=0.00023 (cuda, 23 s)
+2026-11-27 01:13:27.956890: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:13:28.977208: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:13:34.356865: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738417.284906   39268 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738417.284984   39268 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:13:37.285708: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp3nkuvi9a
+2026-11-27 01:13:37.291881: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:13:37.291898: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp3nkuvi9a
+I0000 00:00:1795738417.327948   39268 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:13:37.331437: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:13:37.374471: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp3nkuvi9a
+2026-11-27 01:13:37.402708: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 117001 microseconds.
+2026-11-27 01:13:37.484849: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:13:37.564368: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738421.058958   39268 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738421.059002   39268 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:13:41.059588: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp3b88nez_
+2026-11-27 01:13:41.069927: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:13:41.069954: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp3b88nez_
+2026-11-27 01:13:41.114759: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:13:41.163770: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp3b88nez_
+2026-11-27 01:13:41.195498: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 135912 microseconds.
+2026-11-27 01:13:41.397287: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:13:41.434893: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating cnn_lstm ...
+[seed 1] [cnn_lstm] epochs=106 best val loss=0.00023 (cuda, 33 s)
+2026-11-27 01:14:08.586094: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:14:09.627847: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:14:15.082490: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738458.078061   39192 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738458.078140   39192 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:14:18.078846: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmps3rkxx_e
+2026-11-27 01:14:18.085110: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:14:18.085130: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmps3rkxx_e
+I0000 00:00:1795738458.112908   39192 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:14:18.116164: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:14:18.157639: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmps3rkxx_e
+2026-11-27 01:14:18.194432: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 115585 microseconds.
+2026-11-27 01:14:18.286248: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:14:18.371825: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738461.793203   39192 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738461.793260   39192 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:14:21.793944: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp0t0ke6dn
+2026-11-27 01:14:21.803074: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:14:21.803100: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp0t0ke6dn
+2026-11-27 01:14:21.849903: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:14:21.911683: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp0t0ke6dn
+2026-11-27 01:14:21.959424: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 165480 microseconds.
+2026-11-27 01:14:22.154946: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:14:22.195223: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating cnn_lstm ...
+[seed 2] [cnn_lstm] epochs=122 best val loss=0.00022 (cuda, 38 s)
+2026-11-27 01:14:54.257916: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:14:55.260060: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:15:00.575054: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738503.558193   29524 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738503.558271   29524 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:15:03.559072: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpkdirikq4
+2026-11-27 01:15:03.565264: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:15:03.565282: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpkdirikq4
+I0000 00:00:1795738503.594583   29524 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:15:03.597922: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:15:03.638466: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpkdirikq4
+2026-11-27 01:15:03.673103: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 114031 microseconds.
+2026-11-27 01:15:03.770115: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:15:03.854068: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738507.308893   29524 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738507.308948   29524 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:15:07.309548: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp15z7t1ww
+2026-11-27 01:15:07.319002: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:15:07.319032: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp15z7t1ww
+2026-11-27 01:15:07.363884: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:15:07.417864: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp15z7t1ww
+2026-11-27 01:15:07.455823: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 146275 microseconds.
+2026-11-27 01:15:07.645234: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:15:07.689825: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating cnn_lstm ...
+[seed 3] [cnn_lstm] epochs=122 best val loss=0.00021 (cuda, 37 s)
+2026-11-27 01:15:39.503806: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:15:40.502035: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:15:45.860037: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738548.748837     296 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738548.748914     296 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:15:48.750002: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp27z07xeb
+2026-11-27 01:15:48.758265: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:15:48.758284: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp27z07xeb
+I0000 00:00:1795738548.797485     296 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:15:48.801120: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:15:48.852650: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp27z07xeb
+2026-11-27 01:15:48.893227: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 143228 microseconds.
+2026-11-27 01:15:48.977123: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:15:49.053314: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738552.541846     296 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738552.541895     296 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:15:52.542328: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp13puu1j7
+2026-11-27 01:15:52.550155: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:15:52.550180: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp13puu1j7
+2026-11-27 01:15:52.592329: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:15:52.632160: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp13puu1j7
+2026-11-27 01:15:52.667668: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 125340 microseconds.
+2026-11-27 01:15:52.871127: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:15:52.913828: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating cnn_lstm ...
+[seed 4] [cnn_lstm] epochs=113 best val loss=0.00022 (cuda, 35 s)
+2026-11-27 01:16:22.369249: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+>>> target=WIND_SPEED[m1s] rows=32976 train/val/test=23083/4946/4947  lo=0.195 range=9.622 m/s
+2026-11-27 01:16:23.384842: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:16:28.892847: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738591.877147   15144 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738591.877254   15144 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:16:31.878454: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpyr3pfjy9
+2026-11-27 01:16:31.886886: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:16:31.886915: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpyr3pfjy9
+I0000 00:00:1795738591.926140   15144 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:16:31.930552: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:16:31.978748: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpyr3pfjy9
+2026-11-27 01:16:32.015154: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 136706 microseconds.
+2026-11-27 01:16:32.110257: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:16:32.193077: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+[seed 0] [cnn_lstm] epochs=34 best val loss=0.00832 (cuda, 11 s)
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738595.430294   15144 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738595.430348   15144 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:16:35.430983: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpedtil1t1
+2026-11-27 01:16:35.440170: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:16:35.440198: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpedtil1t1
+2026-11-27 01:16:35.483496: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:16:35.527638: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpedtil1t1
+2026-11-27 01:16:35.565175: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 134192 microseconds.
+2026-11-27 01:16:35.749114: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:16:35.787386: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating cnn_lstm ...
+2026-11-27 01:16:42.267402: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:16:43.291843: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 0] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:16:48.805658: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738611.839796   33252 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738611.839894   33252 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:16:51.840887: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp27gjktyv
+2026-11-27 01:16:51.847002: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:16:51.847021: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp27gjktyv
+I0000 00:00:1795738611.878124   33252 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:16:51.881821: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:16:51.925924: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp27gjktyv
+2026-11-27 01:16:51.961638: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 120752 microseconds.
+2026-11-27 01:16:52.053849: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:16:52.140898: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738615.585855   33252 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738615.585910   33252 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:16:55.586394: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmprycrs3h7
+2026-11-27 01:16:55.595367: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:16:55.595394: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmprycrs3h7
+2026-11-27 01:16:55.641794: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:16:55.690455: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmprycrs3h7
+2026-11-27 01:16:55.732739: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 146347 microseconds.
+2026-11-27 01:16:55.934040: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:16:55.976267: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 0] [tf] evaluating cnn_lstm ...
+[seed 1] [cnn_lstm] epochs=42 best val loss=0.00827 (cuda, 14 s)
+2026-11-27 01:17:04.398742: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:17:05.413346: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 1] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:17:10.851635: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738633.824386   33704 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738633.824498   33704 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:17:13.825601: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpf15sbaol
+2026-11-27 01:17:13.833828: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:17:13.833849: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpf15sbaol
+I0000 00:00:1795738633.872959   33704 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:17:13.877166: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:17:13.927014: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpf15sbaol
+2026-11-27 01:17:13.960189: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 134591 microseconds.
+2026-11-27 01:17:14.046246: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:17:14.136283: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738637.641185   33704 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738637.641234   33704 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:17:17.641824: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpyxl9s4s8
+2026-11-27 01:17:17.652414: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:17:17.652442: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpyxl9s4s8
+2026-11-27 01:17:17.703317: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:17:17.754365: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpyxl9s4s8
+2026-11-27 01:17:17.793888: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 152066 microseconds.
+2026-11-27 01:17:17.977540: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:17:18.015739: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 1] [tf] evaluating cnn_lstm ...
+[seed 2] [cnn_lstm] epochs=42 best val loss=0.00836 (cuda, 14 s)
+2026-11-27 01:17:26.434584: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:17:27.444126: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 2] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:17:32.871719: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738655.836806   21824 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738655.836888   21824 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:17:35.837622: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpxh6inof5
+2026-11-27 01:17:35.843694: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:17:35.843710: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpxh6inof5
+I0000 00:00:1795738655.871473   21824 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:17:35.874324: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:17:35.915769: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpxh6inof5
+2026-11-27 01:17:35.949002: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 111381 microseconds.
+2026-11-27 01:17:36.031704: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:17:36.115594: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738659.587799   21824 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738659.587854   21824 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:17:39.588357: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp_phvxpri
+2026-11-27 01:17:39.596049: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:17:39.596071: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp_phvxpri
+2026-11-27 01:17:39.646278: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:17:39.697801: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp_phvxpri
+2026-11-27 01:17:39.738806: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 150449 microseconds.
+2026-11-27 01:17:39.940572: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:17:39.984088: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 2] [tf] evaluating cnn_lstm ...
+[seed 3] [cnn_lstm] epochs=74 best val loss=0.00828 (cuda, 26 s)
+2026-11-27 01:18:01.323438: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:18:02.489986: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 3] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:18:09.102316: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738692.817432    9196 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738692.817549    9196 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:18:12.818584: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmp3z71ugti
+2026-11-27 01:18:12.826325: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:18:12.826356: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmp3z71ugti
+I0000 00:00:1795738692.866308    9196 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:18:12.870697: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:18:12.923564: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmp3z71ugti
+2026-11-27 01:18:12.963934: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 145352 microseconds.
+2026-11-27 01:18:13.075844: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:18:13.177364: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738696.880569    9196 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738696.880634    9196 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:18:16.881247: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpts12n3tn
+2026-11-27 01:18:16.892673: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:18:16.892703: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpts12n3tn
+2026-11-27 01:18:16.947612: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:18:17.008695: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpts12n3tn
+2026-11-27 01:18:17.050270: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 169023 microseconds.
+2026-11-27 01:18:17.265485: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:18:17.311585: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 3] [tf] evaluating cnn_lstm ...
+[seed 4] [cnn_lstm] epochs=42 best val loss=0.00830 (cuda, 17 s)
+2026-11-27 01:18:27.214765: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-27 01:18:28.217514: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[seed 4] [tf] converting ...
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From D:\school\MLP_LSTM\.venv\Lib\site-packages\tf_keras\src\backend.py:1400: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+2026-11-27 01:18:33.668240: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795738716.969196   28352 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738716.969274   28352 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:18:36.970060: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpdrtjzucb
+2026-11-27 01:18:36.976555: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:18:36.976572: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpdrtjzucb
+I0000 00:00:1795738717.017190   28352 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-11-27 01:18:37.020299: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:18:37.061070: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpdrtjzucb
+2026-11-27 01:18:37.087397: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 117336 microseconds.
+2026-11-27 01:18:37.178241: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+2026-11-27 01:18:37.263751: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1795738720.320632   28352 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1795738720.320679   28352 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-11-27 01:18:40.321093: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Desktop\AppData\Local\Temp\tmpw3lc5q9b
+2026-11-27 01:18:40.328116: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-11-27 01:18:40.328161: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Desktop\AppData\Local\Temp\tmpw3lc5q9b
+2026-11-27 01:18:40.378125: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-11-27 01:18:40.422997: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Desktop\AppData\Local\Temp\tmpw3lc5q9b
+2026-11-27 01:18:40.466146: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 145052 microseconds.
+2026-11-27 01:18:40.646621: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+fully_quantize: 0, inference_type: 6, input_inference_type: FLOAT32, output_inference_type: FLOAT32
+2026-11-27 01:18:40.681806: I tensorflow/compiler/mlir/lite/flatbuffer_export.cc:4061] Estimated count of arithmetic ops: 7512  ops, equivalently 3756  MACs
+D:\school\MLP_LSTM\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+[seed 4] [tf] evaluating cnn_lstm ...
+
+##### TEMPERATURE[degC]  range = 44.465 degC (eps unit)  clock=True  L=24 h
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                  MAE 24h degC      MAE h=1 degC    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            2.775+-0.000      0.302+-0.000     20.3+-0.0      7.9+-0.0      3.3+-0.0
+seasonal24             4.755+-0.000      4.760+-0.000     85.4+-0.0     65.0+-0.0     44.3+-0.0
+climatology            5.103+-0.000      5.101+-0.000     85.9+-0.0     68.2+-0.0     45.9+-0.0
+cnn_lstm torch         1.250+-0.044      0.343+-0.043     23.1+-4.3      9.2+-2.3      4.7+-1.4
+cnn_lstm f32           1.250+-0.044      0.343+-0.043     23.1+-4.4      9.2+-2.3      4.6+-1.3
+cnn_lstm i8            1.270+-0.039      0.393+-0.023     26.0+-2.4     10.6+-1.1      5.3+-1.0
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                  MAE 24h degC      MAE h=1 degC    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            1.434+-0.000      0.191+-0.000     11.8+-0.0      3.9+-0.0      1.6+-0.0
+seasonal24             2.325+-0.000      2.317+-0.000     70.4+-0.0     44.9+-0.0     18.1+-0.0
+climatology            4.618+-0.000      4.601+-0.000     86.4+-0.0     70.5+-0.0     44.7+-0.0
+cnn_lstm torch         1.146+-0.048      0.301+-0.031     22.0+-3.0      9.3+-1.5      4.7+-1.0
+cnn_lstm f32           1.146+-0.048      0.301+-0.031     22.0+-3.0      9.2+-1.5      4.8+-1.0
+cnn_lstm i8            1.155+-0.047      0.339+-0.026     23.1+-2.3      9.6+-1.3      5.0+-1.2
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+cnn_lstm  params=7448 MACs=77376 f32=32.8 kB int8=14.4 kB ops=CONV_2D,DEQUANTIZE,FULLY_CONNECTED,PAD,QUANTIZE,RESHAPE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### HUMIDITY[%]  range = 0.690 % (eps unit)  clock=True  L=24 h
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                     MAE 24h %         MAE h=1 %    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            0.105+-0.000      0.013+-0.000     42.2+-0.0     20.0+-0.0     10.1+-0.0
+seasonal24             0.177+-0.000      0.178+-0.000     92.8+-0.0     84.3+-0.0     73.5+-0.0
+climatology            0.097+-0.000      0.098+-0.000     91.4+-0.0     77.6+-0.0     55.6+-0.0
+cnn_lstm torch         0.049+-0.001      0.016+-0.002     53.3+-6.3     26.5+-5.4     13.0+-3.5
+cnn_lstm f32           0.049+-0.001      0.016+-0.002     53.3+-6.3     26.5+-5.4     13.0+-3.5
+cnn_lstm i8            0.050+-0.001      0.017+-0.003     53.5+-7.0     26.7+-6.3     13.1+-4.1
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 1, 1] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                     MAE 24h %         MAE h=1 %    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            0.056+-0.000      0.009+-0.000     29.0+-0.0     12.6+-0.0      5.3+-0.0
+seasonal24             0.087+-0.000      0.087+-0.000     88.1+-0.0     69.2+-0.0     48.8+-0.0
+climatology            0.084+-0.000      0.084+-0.000     91.2+-0.0     77.7+-0.0     53.7+-0.0
+cnn_lstm torch         0.046+-0.001      0.014+-0.002     51.6+-6.6     24.4+-4.7     12.1+-3.0
+cnn_lstm f32           0.046+-0.001      0.014+-0.002     51.6+-6.6     24.4+-4.7     12.1+-3.0
+cnn_lstm i8            0.046+-0.001      0.014+-0.003     50.7+-8.5     23.8+-6.7     12.0+-4.1
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+cnn_lstm  params=7448 MACs=77376 f32=32.8 kB int8=14.4 kB ops=CONV_2D,DEQUANTIZE,FULLY_CONNECTED,PAD,QUANTIZE,RESHAPE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### Pressure[mbar]  range = 52.054 mbar (eps unit)  clock=True  L=24 h
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                  MAE 24h mbar      MAE h=1 mbar    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            0.873+-0.000      0.097+-0.000      5.3+-0.0      1.8+-0.0      0.6+-0.0
+seasonal24             1.516+-0.000      1.524+-0.000     58.9+-0.0     28.7+-0.0     12.5+-0.0
+climatology            4.330+-0.000      4.325+-0.000     85.5+-0.0     64.9+-0.0     35.0+-0.0
+cnn_lstm torch         0.549+-0.011      0.179+-0.018     13.3+-2.0      5.7+-1.3      3.4+-1.2
+cnn_lstm f32           0.549+-0.011      0.179+-0.018     13.3+-2.0      5.7+-1.2      3.4+-1.1
+cnn_lstm i8            0.618+-0.007      0.258+-0.037     16.4+-4.2      7.1+-2.3      4.1+-1.5
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                  MAE 24h mbar      MAE h=1 mbar    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            1.089+-0.000      0.120+-0.000      7.0+-0.0      2.6+-0.0      1.0+-0.0
+seasonal24             1.947+-0.000      1.942+-0.000     69.0+-0.0     40.1+-0.0     19.5+-0.0
+climatology            6.844+-0.000      6.848+-0.000     91.8+-0.0     78.2+-0.0     55.8+-0.0
+cnn_lstm torch         0.808+-0.014      0.235+-0.047     17.4+-4.0      7.9+-1.8      4.6+-1.3
+cnn_lstm f32           0.808+-0.014      0.235+-0.047     17.4+-4.0      7.9+-1.8      4.7+-1.2
+cnn_lstm i8            0.943+-0.018      0.359+-0.052     21.0+-6.5      9.6+-2.6      4.8+-1.2
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 0] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+cnn_lstm  params=7448 MACs=77376 f32=32.8 kB int8=14.4 kB ops=CONV_2D,DEQUANTIZE,FULLY_CONNECTED,PAD,QUANTIZE,RESHAPE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM
+
+##### WIND_SPEED[m1s]  range = 9.622 m/s (eps unit)  clock=True  L=24 h
+
+=== VAL: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                   MAE 24h m/s       MAE h=1 m/s    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            0.873+-0.000      0.366+-0.000     62.1+-0.0     30.4+-0.0     11.6+-0.0
+seasonal24             1.181+-0.000      1.183+-0.000     86.8+-0.0     68.5+-0.0     47.1+-0.0
+climatology            0.919+-0.000      0.920+-0.000     89.0+-0.0     70.6+-0.0     40.6+-0.0
+cnn_lstm torch         0.632+-0.003      0.386+-0.026     66.9+-3.5     34.1+-4.2     12.3+-2.9
+cnn_lstm f32           0.632+-0.003      0.386+-0.026     66.9+-3.5     34.1+-4.2     12.3+-2.9
+cnn_lstm i8            0.633+-0.003      0.385+-0.023     66.8+-3.1     33.9+-3.8     12.2+-2.7
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 0, 4] of 5 seeds (eps 2/5/10 %)
+
+=== TEST: mean +- std over seeds [0, 1, 2, 3, 4] ===
+model                   MAE 24h m/s       MAE h=1 m/s    tx% eps=2%    tx% eps=5%   tx% eps=10%
+persistence            0.733+-0.000      0.347+-0.000     59.8+-0.0     28.8+-0.0      9.6+-0.0
+seasonal24             0.909+-0.000      0.910+-0.000     80.2+-0.0     59.3+-0.0     36.5+-0.0
+climatology            1.142+-0.000      1.140+-0.000     91.0+-0.0     77.2+-0.0     55.3+-0.0
+cnn_lstm torch         0.698+-0.014      0.374+-0.026     64.9+-3.4     32.8+-4.8     13.6+-4.2
+cnn_lstm f32           0.698+-0.014      0.374+-0.026     64.9+-3.4     32.8+-4.8     13.6+-4.2
+cnn_lstm i8            0.699+-0.014      0.374+-0.022     65.0+-3.1     32.6+-4.4     13.4+-3.8
+best baseline in DPS (seed 0): persistence, persistence, persistence
+CNN_LSTM int8 lower tx than best baseline: [0, 1, 0] of 5 seeds (eps 2/5/10 %)
+
+=== Size / compute ===
+cnn_lstm  params=7448 MACs=77376 f32=32.8 kB int8=14.4 kB ops=CONV_2D,DEQUANTIZE,FULLY_CONNECTED,PAD,QUANTIZE,RESHAPE,STRIDED_SLICE,UNIDIRECTIONAL_SEQUENCE_LSTM

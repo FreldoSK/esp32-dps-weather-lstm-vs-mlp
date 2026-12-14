@@ -1,0 +1,56 @@
+downloading NREL SRRL BMS 2019-2022 -> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\data\nrel_bms_hourly.csv
+  NREL BMS 2019-01: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-02: 40320 rows, 672/672 complete hours
+  NREL BMS 2019-03: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-04: 43200 rows, 720/720 complete hours
+  NREL BMS 2019-05: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-06: 43200 rows, 720/720 complete hours
+  NREL BMS 2019-07: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-08: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-09: 43200 rows, 720/720 complete hours
+  NREL BMS 2019-10: 44640 rows, 744/744 complete hours
+  NREL BMS 2019-11: 43200 rows, 720/720 complete hours
+  NREL BMS 2019-12: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-01: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-02: 41760 rows, 696/696 complete hours
+  NREL BMS 2020-03: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-04: 43200 rows, 720/720 complete hours
+  NREL BMS 2020-05: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-06: 43200 rows, 720/720 complete hours
+  NREL BMS 2020-07: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-08: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-09: 43200 rows, 720/720 complete hours
+  NREL BMS 2020-10: 44640 rows, 744/744 complete hours
+  NREL BMS 2020-11: 43200 rows, 720/720 complete hours
+  NREL BMS 2020-12: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-01: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-02: 40320 rows, 672/672 complete hours
+  NREL BMS 2021-03: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-04: 43200 rows, 720/720 complete hours
+  NREL BMS 2021-05: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-06: 43200 rows, 720/720 complete hours
+  NREL BMS 2021-07: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-08: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-09: 43200 rows, 720/720 complete hours
+  NREL BMS 2021-10: 44640 rows, 744/744 complete hours
+  NREL BMS 2021-11: 43200 rows, 720/720 complete hours
+  NREL BMS 2021-12: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-01: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-02: 40320 rows, 672/672 complete hours
+  NREL BMS 2022-03: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-04: 43200 rows, 720/720 complete hours
+  NREL BMS 2022-05: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-06: 43200 rows, 720/720 complete hours
+  NREL BMS 2022-07: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-08: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-09: 43200 rows, 720/720 complete hours
+  NREL BMS 2022-10: 44640 rows, 744/744 complete hours
+  NREL BMS 2022-11: 43200 rows, 720/720 complete hours
+  NREL BMS 2022-12: 44640 rows, 744/744 complete hours
+35064
+TEMPERATURE[degC]    0.0
+HUMIDITY[%]          0.0
+Pressure[mbar]       0.0
+WIND_SPEED[m1s]      0.0
+GHI[kW1m2]           0.0
+dtype: float64
