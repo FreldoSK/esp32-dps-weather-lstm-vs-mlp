@@ -1,6 +1,6 @@
 """MLP vs LSTM vs CNN-LSTM multi-step forecasting of environmental variables (SOLETE weather station) for a
-Dual Prediction Scheme (DPS). Baselines: persistence, seasonal persistence (24 h) and, with --clock,
-climatology. --clock: the sensor node knows the timestamp -> inputs also get sin/cos hour and day-of-year.
+Dual Prediction Scheme (DPS). Baseline: persistence. --clock: the sensor node knows the timestamp -> inputs
+also get sin/cos hour and day-of-year.
 Without --clock the model sees only the last L samples of the variable (regular sampling assumed).
 
 This process: data prep, torch training, ONNX export, float evaluation.
@@ -46,7 +46,7 @@ MISSING = {"Pressure[mbar]": (1000.0, 2000.0, 3000.0)}
 SPIKE = {"Pressure[mbar]": 3.0}
 # (value, min hours): a run of exactly this value lasting >= min hours is a stuck sensor -> NaN -> interpolated
 STUCK = {}
-BASELINES = ("persistence", "seasonal24")
+BASELINES = ("persistence",)
 CLOCK = False
 MODELS = ("mlp", "lstm", "cnn_lstm")
 
@@ -116,10 +116,9 @@ def set_hist(n):
 
 def set_clock(on):
     """Switch between value-only inputs and value + time features (sensor node has a timestamp)."""
-    global CLOCK, NF, BASELINES
+    global CLOCK, NF
     CLOCK = on
     NF = 5 if on else 1
-    BASELINES = ("persistence", "seasonal24", "climatology") if on else ("persistence", "seasonal24")
 
 
 # ---------------------------------------------------------------- data
@@ -272,7 +271,7 @@ def prepare(path, col):
     hf = h + idx.minute.to_numpy() / 60.0      # == h on the hourly grid
     T = np.stack([np.sin(2 * np.pi * hf / 24), np.cos(2 * np.pi * hf / 24),
                   np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)], 1).astype(np.float32)
-    # climatology: mean z per (month, hour) on train; months missing in train -> hour mean
+    # climatology (used by long_horizon.py): mean z per (month, hour) on train; months missing in train -> hour mean
     cl = pd.DataFrame({"z": z[:n_tr], "m": mon[:n_tr], "h": h[:n_tr]})
     tab = cl.groupby(["m", "h"]).z.mean().unstack().reindex(range(1, 13)).fillna(cl.groupby("h").z.mean())
     clim = tab.to_numpy(np.float32)[mon - 1, h]
@@ -313,13 +312,8 @@ def mae(z_hat, ts, d):
 
 def baseline(name, d):
     """(batch predictor X, ts -> z_hat[N,H], one-step predictor x, t -> z_hat) for DPS."""
-    if name == "persistence":
-        return lambda X, ts: np.repeat(X[:, -1:, 0], H, 1), lambda x, t: x[-1, 0]
-    if name == "seasonal24":     # y(t+h-24) = last 24 h of the history window (needs H == 24 <= L)
-        assert H == 24 <= L
-        return lambda X, ts: X[:, L - 24:, 0].copy(), lambda x, t: x[L - 24, 0]
-    c = d["clim"]                # needs the timestamp (month, hour) -> only with --clock
-    return lambda X, ts: c[ts[:, None] + np.arange(H)], lambda x, t: c[t]
+    assert name == "persistence", name
+    return lambda X, ts: np.repeat(X[:, -1:, 0], H, 1), lambda x, t: x[-1, 0]
 
 
 def dps(predict1, d, t_from, t_to, eps):
@@ -596,7 +590,7 @@ def main():
                                    "default: download from DTU Data into data/")
     ap.add_argument("--targets", nargs="+", default=TARGETS)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
-    ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features + climatology")
+    ap.add_argument("--clock", action="store_true", help="sensor knows the timestamp: time features")
     ap.add_argument("--hist", type=int, default=24, help="history length L [h] (default 24)")
     ap.add_argument("--models", nargs="+", choices=("mlp", "lstm", "cnn_lstm"),
                     help="train only these models; entries of the other models in the seed dirs are kept")
