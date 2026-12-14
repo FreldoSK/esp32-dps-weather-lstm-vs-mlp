@@ -62,7 +62,7 @@ je len čiastočne (časy z čipu × prúdy z datasheetov).
 - [x] Mosquitto 2.1.4 (služba na Manual, firewall TCP 1883 len LocalSubnet), `paho-mqtt` v `.venv`.
 - [x] ESP32-S3 na COM3, Wi-Fi + broker `mqtt://192.168.0.21:1883`, živý beh: 0 porušení ε, 69/69 CRC OK.
 - [x] Modely tlaku (`out/clock`, `out/noclock`) boli zastarané (tréning pred opravou v2 tlaku, rozsah 3.38
-      namiesto 64.55 mbar → 100 % tx). Pretrénované; ostatné veličiny a `clock_L48` overené.
+      namiesto 64.55 mbar → 100 % tx). Pretrénované; ostatné veličiny overené.
 - Pozn.: `out/` nie je v gite, modely sa medzi PC líšia (iné TF, iný tréning) → aj počty tx.
 - Pozn.: ESP-IDF 6.1 cez EIM: po `Microsoft.v6.1.PowerShell_profile.ps1` treba znova nastaviť PATH
   (profil ho prepíše, chýba `cmake`). **Server spúšťať skôr ako ESP32.**
