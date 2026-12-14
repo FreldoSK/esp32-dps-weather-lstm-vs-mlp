@@ -118,7 +118,6 @@ def load_tx(seeds):
         for e in cm.EPS_LIST:
             tx = lambda r, m, v: r[m][v]["test"]["dps"][str(e)][0] / 100
             rows = {"persistence": [tx(r, "persistence", "torch") for r in R],
-                    "best baseline": [min(tx(r, b, "torch") for b in cm.BASELINES) for r in R],
                     "mlp": [tx(r, "mlp", "i8") for r in R],
                     "lstm": [tx(r, "lstm", "i8") for r in R]}
             out[col][e] = {k: (float(np.mean(v)), float(np.std(v))) for k, v in rows.items()}
@@ -127,7 +126,6 @@ def load_tx(seeds):
 
 def per_variable(tx, R):
     print("\n=== Per variable: energy per hour [mJ] = E_inf + tx * E_tx (TEST, int8, mean over seeds) ===")
-    print("    'best baseline' = lowest tx of persistence / seasonal24 / climatology per seed (no inference)")
     res = {}
     for col, by_eps in tx.items():
         res[col] = {}
@@ -144,13 +142,13 @@ def per_variable(tx, R):
 
 
 def verdict(tx, R):
-    """LSTM vs persistence and vs best baseline: who wins in energy, per radio (base assumptions)."""
-    print("\n=== LSTM int8 vs zero-inference baselines in energy (base assumptions) ===")
+    """LSTM vs persistence (send-on-delta): who wins in energy, per radio (base assumptions)."""
+    print("\n=== LSTM int8 vs persistence (send-on-delta) in energy (base assumptions) ===")
     print("    '+' = LSTM uses less energy, '-' = baseline uses less; columns eps 2/5/10 %")
     print(f"{'variable':<20}{'vs':<15}" + "".join(f"{r:>14}" for r in R))
     out = {}
     for col, by_eps in tx.items():
-        for ref in ("persistence", "best baseline"):
+        for ref in ("persistence",):
             cells = []
             for r in R:
                 s = ""

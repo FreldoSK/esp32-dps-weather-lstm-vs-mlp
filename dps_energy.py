@@ -1,4 +1,4 @@
-"""DPS comparison with an energy estimate: persistence, linear AR-X, MLP, LSTM, CNN-LSTM.
+"""DPS comparison with an energy estimate: persistence (send-on-delta), MLP, LSTM, CNN-LSTM.
 
 For one dataset (DPS_DATASET = solete | jena | nrel) and sampling step (DPS_STEP = 1h | 10min), every variable,
 TEST split:
@@ -13,7 +13,7 @@ scheme and left out), with s = samples per hour (1 or 6):
     periodic (send every sample, no DPS)   E = s * E_tx
     DPS, model m                           E = s * (inf/sample * E_inf(m) + tx/sample * E_tx)
 E_inf(m) = 3.3 V * 87.9 mA * t_inf(m); t_inf = int8 LSTM time measured on the ESP32-S3 (11.0 ms) scaled by MACs
-(MLP, CNN-LSTM, AR-X). Saving = 1 - E / E_periodic.
+(MLP, CNN-LSTM). Saving = 1 - E / E_periodic.
 
   $env:DPS_DATASET="jena"; $env:DPS_STEP="10min"; .venv\\Scripts\\python dps_energy.py   # -> out/jena/dps_energy_10min.json
   .venv\\Scripts\\python dps_energy.py --report                                          # -> out/dps_energy.md
@@ -33,10 +33,10 @@ from dps_live import VARS
 OUT = Path(__file__).with_name("out")
 SEEDS = (0, 1, 2, 3, 4)
 NN = ("mlp", "lstm", "cnn_lstm")
-BASE = ("persistence", "linear")
+BASE = ("persistence",)
 MODELS = BASE + NN
 COMMON = ("temp", "hum", "pres", "wind")          # variables all three datasets have; dataset means use these
-LABEL = {"periodic": "Periodic (no DPS)", "persistence": "Persistence (send-on-delta)", "linear": "AR-X",
+LABEL = {"periodic": "Periodic (no DPS)", "persistence": "Persistence (send-on-delta)",
          "mlp": "MLP", "lstm": "LSTM", "cnn_lstm": "CNN-LSTM"}
 MODES = ("rebase", "anchored")
 RADIOS = ("Wi-Fi", "Wi-Fi fast", "BLE", "LoRa SF7", "LoRa SF12")
@@ -100,15 +100,12 @@ def measured_latency():
 
 
 def t_inf(name, macs):
-    """Inference time [s] on the ESP32-S3: measured per architecture (bench); AR-X (not on the chip) from its
-    MACs at the measured MLP rate (both dense int8-style matrix products); fallback: LSTM time scaled by MACs."""
+    """Inference time [s] on the ESP32-S3: measured per architecture (bench); fallback: LSTM time scaled by MACs."""
     if name == "persistence":
         return 0.0
     lat = measured_latency()
     if name in lat:
         return lat[name]
-    if name == "linear" and "mlp" in lat:
-        return lat["mlp"] * macs / cm.macs("mlp")
     return em.T_INF_LSTM * macs / cm.macs("lstm")
 
 
@@ -156,6 +153,8 @@ def energy(per_var, sph):
     summ = {}
     for var, v in per_var.items():
         for name, R in v["models"].items():
+            if name not in MODELS:            # baselines other than send-on-delta in older json files
+                continue
             for e in map(str, cm.EPS_LIST):
                 for mode in MODES:
                     x = R[e][mode]
@@ -267,8 +266,7 @@ def report():
           "humidity, pressure and wind speed (the variables all three datasets share). Energy per variable and hour "
           "without sensing / deep sleep (equal in all schemes): E = inferences * E_inf + messages * E_tx; E_inf from "
           "the int8 inference time measured on the ESP32-S3 per architecture (" + ", ".join(
-              f"{LABEL[k]} {1e3 * v:.2f} ms" for k, v in measured_latency().items()) + "; AR-X from its MACs at the MLP "
-          "rate) at 87.9 mA, 3.3 V; E_tx from datasheet currents (energy_model.py). Saving = 1 - E / E_periodic, where periodic "
+              f"{LABEL[k]} {1e3 * v:.2f} ms" for k, v in measured_latency().items()) + ") at 87.9 mA, 3.3 V; E_tx from datasheet currents (energy_model.py). Saving = 1 - E / E_periodic, where periodic "
           "sends every sample (1 / h hourly, 3 / h at 20 min, 6 / h at 10 min). At 20 / 10 min the model window is 24 steps = 8 / 4 h and every "
           "dataset is cut to its last 15 months (= all of SOLETE).", ""]
     best_rows = []
@@ -343,12 +341,7 @@ def main():
     ap.add_argument("--vars", nargs="+", default=avail, choices=avail)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--report", action="store_true", help="only build out/dps_energy.md from the json files")
-    ap.add_argument("--no-arx", action="store_true", help="leave the AR-X baseline out (persistence is the only baseline)")
     args = ap.parse_args()
-    if args.no_arx:
-        global BASE, MODELS
-        BASE = ("persistence",)
-        MODELS = BASE + NN
     if args.report:
         return report()
     with Pool(min(args.jobs, len(args.vars))) as p:

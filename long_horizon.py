@@ -23,10 +23,7 @@ Node level (several variables on one node, one packet per hour):
 
 Everything here is bit-exact with TFLite Micro on the ESP32-S3: int8 LSTM and MLP run through tflm_int8.py
 with the same int8 buffer / lookup tables as dps_live.py (the hourly LSTM run reproduces the ESP32 tx counts).
-Baselines (float): persistence (in DPS = send-on-delta), send-on-delta with linear extrapolation (linex),
-NLMS adaptive filter (Santini & Roemer 2006; order and step size chosen on val), seasonal persistence 24 h,
-climatology, linear AR-X (ridge, direct multi-output, same inputs as the networks, fitted on train, alpha
-chosen on val).
+Baseline (float): persistence (in DPS = send-on-delta).
 
   .venv\\Scripts\\python long_horizon.py              # all variables, 5 seeds, eps 2/5/10 %  -> out/long_horizon.json
   .venv\\Scripts\\python long_horizon.py --quick      # deployed seeds only
@@ -48,11 +45,10 @@ L, H = cm.L, cm.H
 SEEDS = (0, 1, 2, 3, 4)
 EPS = cm.EPS_LIST
 NN = ("lstm", "mlp")
-BASE = ("persistence", "linex", "nlms", "seasonal24", "climatology", "linear")
+BASE = ("persistence",)
 MODEL_FILE = {"lstm": "lstm_native_integer_quant.tflite", "mlp": "mlp_tf/mlp_integer_quant.tflite"}
 NODE4 = ("temp", "hum", "pres", "ghi")      # reference node (SHT40, LPS22HB, BH1750): no anemometer
 _DATA = {}
-_NLMS_HP = {}                                  # var -> (p, mu) chosen on val
 
 
 def data(var):
@@ -128,47 +124,19 @@ class Int8Net:
 
 
 class Baseline:
-    """Float baseline. Buffer domain = z (float64)."""
+    """Float persistence baseline (in DPS = send-on-delta). Buffer domain = z (float64)."""
 
     def __init__(self, var, name):
+        assert name == "persistence", name
         d = self.d = data(var)
         self.name, self.macs = name, 0
         self.meas = d["z"].astype(np.float64)
-        if name == "linear":
-            n_tr, n_va = d["split"]
-            Xtr, Ytr, _ = cm.windows(d, 0, n_tr)
-            Xva, Yva, _ = cm.windows(d, n_tr, n_va)
-            A = lambda X: np.hstack([X.reshape(len(X), -1), np.ones((len(X), 1))]).astype(np.float64)
-            best = None
-            for a in (1e-3, 1e-2, 1e-1, 1, 10, 100):
-                R = a * np.eye(A(Xtr).shape[1])
-                R[-1, -1] = 0
-                W = np.linalg.solve(A(Xtr).T @ A(Xtr) + R, A(Xtr).T @ Ytr)
-                mse = float(((A(Xva) @ W - Yva) ** 2).mean())
-                best = min(best or (mse, a, W), (mse, a, W), key=lambda r: r[0])
-            self.alpha, self.W = best[1], best[2]
-            self.macs = self.W.size
 
     def new_buffer(self):
         return self.meas.copy()
 
     def zplan(self, buf, ts):
-        d = self.d
-        ts = np.asarray(ts)
-        if self.name == "persistence":
-            return np.repeat(np.stack([buf[t - 1] for t in ts])[:, None], H, 1)
-        if self.name == "linex":                  # send-on-delta with linear extrapolation of the last 2 h
-            last = np.stack([buf[t - 1] for t in ts])
-            slope = last - np.stack([buf[t - 2] for t in ts])
-            return last[:, None] + slope[:, None] * np.arange(1, H + 1)
-        if self.name == "seasonal24":
-            return np.stack([buf[t - 24:t] for t in ts])
-        if self.name == "climatology":
-            c = d["clim"]                         # plan entries past the end of the series are never used
-            return c[np.minimum(ts[:, None] + np.arange(H), len(c) - 1)]
-        F = d["F"]
-        X = np.stack([np.column_stack([buf[t - L:t], F[t - L:t, 1:]]).reshape(-1) for t in ts])
-        return np.hstack([X, np.ones((len(ts), 1))]) @ self.W
+        return np.repeat(np.stack([buf[t - 1] for t in ts])[:, None], H, 1)
 
     def plan(self, buf, t):
         z = self.zplan(buf, [t])[0]
@@ -178,94 +146,10 @@ class Baseline:
         return self.d["lo"] + self.d["scale"] * self.zplan(self.meas, ts)
 
 
-class NLMS:
-    """NLMS adaptive filter, the classic DPS predictor (Santini & Roemer 2006). Buffer domain = z (float64).
-
-    Input = the last p buffer values + bias. Both sides learn deterministically from the shared buffer: before
-    each plan the weights are updated over the hours since the previous plan (one-step NLMS update
-    w += mu * e * x / (delta + |x|^2)); the plan is the recursive H-step forecast with the current weights.
-    Silent hours hold the plan values, which the same weights predict exactly (e = 0), so in effect only
-    transmitted measurements (and re-based hours) teach the filter, as in the original scheme. The filter
-    starts from w = 0 at hour p and learns online over the true history up to the start of the evaluated
-    period. Order p and step size mu are chosen on val (open-loop 24 h MAE), like alpha of the AR-X."""
-
-    P_GRID, MU_GRID, DELTA = (2, 4, 8, 24), (0.005, 0.02, 0.1, 0.5), 1e-6
-
-    def __init__(self, var, p=None, mu=None):
-        d = self.d = data(var)
-        self.name = "nlms"
-        self.meas = d["z"].astype(np.float64)
-        if p is None and var in _NLMS_HP:
-            p, mu = _NLMS_HP[var]
-        if p is None:
-            n_tr, n_va = d["split"]
-            _, _, ts = cm.windows(d, n_tr, n_va)
-            yv = self.meas[ts[:, None] + np.arange(H)]
-            best = None
-            for pp in self.P_GRID:
-                for m in self.MU_GRID:
-                    self.p, self.mu = pp, m
-                    mae = float(np.nan_to_num(np.abs(self.zforecast(ts) - yv).mean(), nan=np.inf))
-                    if best is None or mae < best[0]:
-                        best = (mae, pp, m)
-            p, mu = _NLMS_HP[var] = best[1], best[2]
-        self.p, self.mu = p, mu
-        self.macs = (p + 1) * (H + 1)            # one update + H recursive steps per plan (order of magnitude)
-        self._warm = {}
-
-    def _learn(self, s, w, t0, t1, keep=None):
-        """NLMS updates on s for hours t0 .. t1-1 (in place on w). keep: dict t -> copy of w before hour t."""
-        p, mu, dl = self.p, self.mu, self.DELTA
-        for t in range(max(t0, p), t1):
-            if keep is not None and t in keep:
-                keep[t] = w.copy()
-            x = np.append(s[t - p:t], 1.0)
-            e = s[t] - x @ w
-            w += (mu * e / (dl + x @ x)) * x
-            if not np.isfinite(w).all():
-                w[:] = 0.0                        # diverged (large mu): restart, deterministic on both sides
-        return w
-
-    def _rollout(self, hist, W):
-        """Recursive H-step forecasts. hist [B, p], W [B, p+1] -> [B, H]."""
-        hist = hist.copy()
-        out = np.empty((len(hist), H))
-        with np.errstate(all="ignore"):
-            for k in range(H):
-                out[:, k] = (hist * W[:, :-1]).sum(1) + W[:, -1]
-                hist = np.concatenate([hist[:, 1:], out[:, k:k + 1]], 1)
-        return out
-
-    def zforecast(self, ts):
-        ts = np.asarray(ts)
-        keep = dict.fromkeys(ts.tolist())
-        w = self._learn(self.meas, np.zeros(self.p + 1), 0, int(ts.max()) + 1, keep)
-        W = np.stack([keep[t] for t in ts.tolist()])
-        hist = np.stack([self.meas[t - self.p:t] for t in ts])
-        return self._rollout(hist, W)
-
-    def forecast(self, ts):
-        return self.d["lo"] + self.d["scale"] * self.zforecast(ts)
-
-    def new_buffer(self):
-        self._w, self._t = None, None
-        return self.meas.copy()
-
-    def plan(self, buf, t):
-        if self._w is None:                       # first plan of a run: buffer before t == true history
-            if t not in self._warm:
-                self._warm[t] = self._learn(self.meas, np.zeros(self.p + 1), 0, t)
-            self._w, self._t = self._warm[t].copy(), t
-        self._learn(buf, self._w, self._t, t)
-        self._t = t
-        z = self._rollout(buf[None, t - self.p:t], self._w[None])[0]
-        return self.d["lo"] + self.d["scale"] * z, z, None
-
-
 def make(var, name, seed=None):
     if name in NN:
         return Int8Net(var, name, seed)
-    return NLMS(var) if name == "nlms" else Baseline(var, name)
+    return Baseline(var, name)
 
 
 # ------------------------------------------------------------------ DPS
@@ -462,7 +346,7 @@ def run_node(names_by_var, label, seeds_by_var, split="test"):
     out = {}
     for e in EPS:
         out[str(e)] = {}
-        for model in ("persistence", "linex", "nlms", "linear") + NN:
+        for model in BASE + NN:
             fs = [make(v, model, seeds_by_var[v][model] if model in NN else None) for v in vs]
             out[str(e)][model] = {}
             for mode in ("hourly", "independent", "piggyback", "independent+rb", "piggyback+rb"):
