@@ -6,7 +6,7 @@ This chapter evaluated quantised long-horizon forecasters in a dual prediction s
 
 The networks reduce the 24-step RMSE of persistence by about 70\,\% for irradiance and by 38--44\,\% for temperature, but by only 7--15\,\% for pressure. At $\varepsilon = 10\,\%$ of the range, the four-sensor node with the anchored LSTM sends a message in 31.6\,\% of the hours instead of 57.3\,\% and saves an estimated 57.6\,\% of the energy compared with periodic reporting and 33.4\,\% compared with send-on-delta. The models run in 0.8--10.7\,ms with models of at most 20\,kB in flash and less than 4\,kB of tensor arena.
 
-A learned anchored DPS pays off at moderate and loose tolerances, at the hourly step and for daily-cycle variables with long history (Sect.~\ref{sec:res_guidelines}). In the other cases send-on-delta is competitive.
+A learned anchored DPS pays off at moderate and loose tolerances, at the hourly step and for daily-cycle variables with long history (Section~\ref{sec:res_guidelines}). In the other cases send-on-delta is competitive.
 
 The study has several limitations. The energy is estimated from times measured on the ESP32-S3 and datasheet currents, without a direct power measurement. All messages and accuracies come from public datasets replayed on the chip and over the air, not from live monitoring, and the BH1750 measures illuminance, only a proxy for GHI. The message time depends on the network (0.23--1.95\,s), lost messages are only detected by a CRC of the shared buffers, and the window and the horizon were fixed at 24 samples, with one variable per model and no exogenous inputs.
 

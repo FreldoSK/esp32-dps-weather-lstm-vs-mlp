@@ -187,7 +187,7 @@ where $\bar{y}$ is the mean of the measured values in the test part. The RMSE we
 \subsection{Energy Model}
 \label{sec:energy}
 
-The energy values in this chapter are estimates, not direct measurements. They combine times measured on the ESP32-S3 (Sect.~\ref{sec:embedded}) with the currents given in the ESP32-S3 datasheet~\cite{espressif_esp32s3}. The supply current itself was not measured, because the USB-to-UART bridge, power LED and regulator of the development board would dominate a direct measurement in deep sleep. The estimates are therefore more reliable for comparing the schemes, which differ mainly in the number of messages, than for the absolute battery lifetime. For a single variable sampled $s_h$ times per hour, the energy per hour of a scheme with message ratio $\rho$ and inference rate $\nu$ is
+The energy values in this chapter are estimates, not direct measurements. They combine times measured on the ESP32-S3 (Section~\ref{sec:embedded}) with the currents given in the ESP32-S3 datasheet~\cite{espressif_esp32s3}. The supply current itself was not measured, because the USB-to-UART bridge, power LED and regulator of the development board would dominate a direct measurement in deep sleep. The estimates are therefore more reliable for comparing the schemes, which differ mainly in the number of messages, than for the absolute battery lifetime. For a single variable sampled $s_h$ times per hour, the energy per hour of a scheme with message ratio $\rho$ and inference rate $\nu$ is
 \begin{equation}
 E = s_h\left(\nu\,E_{\mathrm{inf}} + \rho\,E_{\mathrm{tx}}\right), \qquad E_{\mathrm{inf}} = V\, I_{\mathrm{cpu}}\, t_{\mathrm{inf}},
 \label{eq:energy}
