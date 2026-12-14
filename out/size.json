@@ -1,0 +1,87 @@
+{
+    "version": "1.2",
+    "total_size": 1124741,
+    "layout": [
+        {
+            "name": "Flash Code",
+            "total": 0,
+            "used": 705008,
+            "free": 0,
+            "parts": {
+                ".text": {
+                    "size": 705008
+                }
+            }
+        },
+        {
+            "name": "Flash Data",
+            "total": 0,
+            "used": 322576,
+            "free": 0,
+            "parts": {
+                ".rodata": {
+                    "size": 322304
+                },
+                ".appdesc": {
+                    "size": 256
+                },
+                ".tdata": {
+                    "size": 16
+                }
+            }
+        },
+        {
+            "name": "DIRAM",
+            "total": 341760,
+            "used": 106913,
+            "free": 234847,
+            "parts": {
+                ".text": {
+                    "size": 60419
+                },
+                ".bss": {
+                    "size": 26176
+                },
+                ".data": {
+                    "size": 20318
+                }
+            }
+        },
+        {
+            "name": "IRAM",
+            "total": 16384,
+            "used": 16384,
+            "free": 0,
+            "parts": {
+                ".text": {
+                    "size": 15356
+                },
+                ".vectors": {
+                    "size": 1028
+                }
+            }
+        },
+        {
+            "name": "RTC SLOW",
+            "total": 8192,
+            "used": 36,
+            "free": 8156,
+            "parts": {
+                ".force_slow": {
+                    "size": 36
+                }
+            }
+        },
+        {
+            "name": "RTC FAST",
+            "total": 8192,
+            "used": 24,
+            "free": 8168,
+            "parts": {
+                ".rtc_reserved": {
+                    "size": 24
+                }
+            }
+        }
+    ]
+}

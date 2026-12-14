@@ -1,0 +1,22 @@
+[jena 20min pres] persistence done: MAE 1.089 mbar
+[jena 20min temp] persistence done: MAE 1.434 degC
+[jena 20min hum] persistence done: MAE 0.056 %
+[jena 20min wind] persistence done: MAE 0.733 m/s
+[jena 20min pres] linear done: MAE 0.802 mbar
+[jena 20min temp] linear done: MAE 1.294 degC
+[jena 20min hum] linear done: MAE 0.051 %
+[jena 20min wind] linear done: MAE 0.746 m/s
+[jena 20min pres] mlp done: MAE 1.048 mbar
+[jena 20min temp] mlp done: MAE 1.460 degC
+[jena 20min hum] mlp done: MAE 0.049 %
+[jena 20min wind] mlp done: MAE 0.738 m/s
+[jena 20min pres] lstm done: MAE 0.953 mbar
+[jena 20min temp] lstm done: MAE 1.182 degC
+[jena 20min pres] cnn_lstm done: MAE 0.944 mbar
+[jena 20min temp] cnn_lstm done: MAE 1.156 degC
+[jena 20min hum] lstm done: MAE 0.047 %
+[jena 20min hum] cnn_lstm done: MAE 0.046 %
+[jena 20min wind] lstm done: MAE 0.708 m/s
+[jena 20min wind] cnn_lstm done: MAE 0.699 m/s
+-> D:\school\MLP_LSTM\out\jena\dps_energy_20min.json
+-> D:\school\MLP_LSTM\out\dps_energy.md

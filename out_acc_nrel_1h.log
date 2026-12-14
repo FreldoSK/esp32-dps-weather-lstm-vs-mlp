@@ -1,0 +1,21 @@
+﻿[nrel 1h temp] persistence: RMSE 6.0463 R2 0.683
+[nrel 1h hum] persistence: RMSE 0.2030 R2 0.068
+[nrel 1h pres] persistence: RMSE 3.1303 R2 0.700
+[nrel 1h temp] mlp: RMSE 3.8950 R2 0.868
+[nrel 1h hum] mlp: RMSE 0.1587 R2 0.430
+[nrel 1h pres] mlp: RMSE 2.8115 R2 0.758
+[nrel 1h hum] lstm: RMSE 0.1596 R2 0.424
+[nrel 1h temp] lstm: RMSE 3.7682 R2 0.877
+[nrel 1h pres] lstm: RMSE 2.6824 R2 0.779
+[nrel 1h hum] cnn_lstm: RMSE 0.1583 R2 0.433
+[nrel 1h wind] persistence: RMSE 2.5365 R2 -0.579
+[nrel 1h temp] cnn_lstm: RMSE 3.7730 R2 0.877
+[nrel 1h pres] cnn_lstm: RMSE 2.6629 R2 0.783
+[nrel 1h ghi] persistence: RMSE 0.3840 R2 -0.860
+[nrel 1h wind] mlp: RMSE 1.9182 R2 0.097
+[nrel 1h ghi] mlp: RMSE 0.1131 R2 0.839
+[nrel 1h wind] lstm: RMSE 1.9163 R2 0.099
+[nrel 1h ghi] lstm: RMSE 0.1120 R2 0.842
+[nrel 1h wind] cnn_lstm: RMSE 1.9189 R2 0.096
+[nrel 1h ghi] cnn_lstm: RMSE 0.1124 R2 0.841
+-> C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\out\accuracy\nrel_1h.json

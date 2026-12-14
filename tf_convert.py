@@ -50,10 +50,14 @@ def onnx2tf(name, out):
     exe = str(Path(sys.executable).with_name("onnx2tf.exe"))
     cmd = [exe, "-i", str(out / f"{name}.onnx"), "-o", str(o), "-tb", "tf_converter",
            "-oiqt", "-cind", "input", str(out / f"calib_{name}.npy"), "[0.0]", "[1.0]", "-kat", "input", "-n"]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode:
-        print(r.stderr[-3000:])
-        raise SystemExit(f"onnx2tf failed for {name}")
+    for attempt in range(2):     # under heavy load onnx2tf occasionally exits 0 without writing the .tflite
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            print(r.stderr[-3000:])
+            raise SystemExit(f"onnx2tf failed for {name}")
+        if (o / f"{name}_integer_quant.tflite").exists() and (o / f"{name}_float32.tflite").exists():
+            break
+        print(f"onnx2tf wrote no .tflite for {name} (attempt {attempt + 1}); stderr tail:\n{r.stderr[-1500:]}", flush=True)
     return TFLite(o / f"{name}_float32.tflite"), TFLite(o / f"{name}_integer_quant.tflite")
 
 
@@ -98,7 +102,10 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--clock", action="store_true")
     ap.add_argument("--hist", type=int, default=24)
+    ap.add_argument("--models", nargs="+", default=None)
     args = ap.parse_args()
+    if args.models:
+        cm.MODELS = tuple(args.models)
     cm.set_clock(args.clock)
     cm.set_hist(args.hist)
     out = out_dir(args.target, args.seed)
@@ -108,12 +115,20 @@ def main():
     sets = eval_sets(d)
 
     print(f"[seed {args.seed}] [tf] converting ...", flush=True)
-    tfl = {"mlp": onnx2tf("mlp", out), "lstm": native_lstm(out), "cnn_lstm": native_lstm(out, "cnn_lstm")}
+    conv = {"mlp": lambda: onnx2tf("mlp", out), "lstm": lambda: native_lstm(out),
+            "cnn_lstm": lambda: native_lstm(out, "cnn_lstm")}
+    tfl = {name: conv[name]() for name in cm.MODELS}
     for name, models in tfl.items():
         print(f"[seed {args.seed}] [tf] evaluating {name} ...", flush=True)
         for kind, m in zip(("f32", "i8"), models):
-            res[name][kind] = {s: score(np.stack([m(x) for x in X]), lambda x, t: m(x)[0], d, ts, a, b)
+            res[name][kind] = {s: score(np.stack([m(x) for x in X]) + cm.last_z(X), lambda x, t: m(x)[0] + float(cm.last_z(x)[0]),
+                                        d, ts, a, b)
                                for s, (X, ts, a, b) in sets.items()} | {"kb": m.kb, "ops": m.ops}
+    prev = out / "results.json"               # keep converted results of models not in this run
+    if prev.exists():
+        for k, v in json.loads(prev.read_text()).items():
+            if k in ("mlp", "lstm", "cnn_lstm") and k not in tfl:
+                res[k] = v
     (out / "results.json").write_text(json.dumps(res, indent=1))
 
 

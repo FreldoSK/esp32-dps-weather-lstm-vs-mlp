@@ -1,0 +1,21 @@
+
+>>> target=HUMIDITY[%] rows=35064 train/val/test=24544/5259/5261  lo=0.069 range=0.931 %
+[seed 0] [mlp] epochs=32 best val loss=0.03971 (cpu, 17 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py:438: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.tensor(model_input(name, Xtr[:1])), onnx_path, input_names=["input"],
+[seed 0] [lstm] epochs=41 best val loss=0.03878 (cpu, 118 s)
+C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4496: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with LSTM can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795690441.676001   28220 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Traceback (most recent call last):
+  File "C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py", line 508, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Peter Kolok\Desktop\DP\esp32-dps-weather-lstm-vs-mlp\compare_models.py", line 502, in main
+    subprocess.run(tf_cmd + ["--seed", str(seed)], check=True)   # TF in its own process
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Peter Kolok\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\Peter Kolok\\Desktop\\DP\\esp32-dps-weather-lstm-vs-mlp\\.venv\\Scripts\\python.exe', 'C:\\Users\\Peter Kolok\\Desktop\\DP\\esp32-dps-weather-lstm-vs-mlp\\tf_convert.py', '--data', 'C:\\Users\\Peter Kolok\\Desktop\\DP\\esp32-dps-weather-lstm-vs-mlp\\data\\nrel_bms_hourly.csv', '--target', 'HUMIDITY[%]', '--clock', '--hist', '24', '--seed', '0']' returned non-zero exit status 1.
