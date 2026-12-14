@@ -75,8 +75,6 @@ je len čiastočne (časy z čipu × prúdy z datasheetov).
       s `tflm_int8.py`, aj so zapnutým ESP-NN.
 - [x] Rozhodnutie o prenose ide na senzore aj na serveri vo float64 cez rovnakú tabuľku `val[256]`
       (predtým `float` na ESP32 a float32 v Pythone kvôli NEP 50).
-- [x] História 48 h, MLP vs LSTM vs CNN-LSTM, 5 seedov, GPU (`out_L48_clock.log`, README sekcia „48 h history“).
-      48 h nepomohla, LSTM je stále najlepšia sieť, CNN-LSTM je zväčša medzi LSTM a MLP.
 
 ## Pred pokračovaním doma (setup)
 
@@ -117,7 +115,6 @@ je len čiastočne (časy z čipu × prúdy z datasheetov).
       senzora, žiadny mechanizmus na resynchronizáciu po strate správy (len detekcia cez CRC).
 - [ ] Budúca práca: resync protokol (server si pri CRC chybe vyžiada buffer), reálny senzor (BME280),
       viac staníc / sezón.
-- [x] `out_L48_clock.log` (história 48 h) je v README. Do textu ešte treba doplniť porovnanie 24 vs 48 h.
 
 ## Druhý dataset: Jena Climate (hotové 2026-11-26)
 - [x] 5 seedov × 4 premenné + `long_horizon.py` (~1 h tréning + ~75 min long_horizon na 4 jadrách; test 10 520 h).
