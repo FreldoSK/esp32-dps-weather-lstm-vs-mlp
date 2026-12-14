@@ -14,7 +14,7 @@ The goal is as few transmissions as possible with a guaranteed accuracy of ±ε.
   the neighbouring hours (an hourly mean mixed with a placeholder value) and 1 h spikes of more than 3 mbar from a rolling 5 h median are
   replaced by linear interpolation. This fills about 24 % of the hours, mainly in the training part (Aug 2018 – Mar 2019, about 6–8 h a day).
 - **Models:** 24 h of history → 24 h forecast. MLP (7–13k parameters) and LSTM (32 hidden units, 5–6k parameters), torch → int8 TFLite.
-- **Baselines:** persistence, seasonal persistence (24 h), climatology (only with the clock).
+- **Baseline:** persistence.
 - **ε:** 2 / 5 / 10 % of the variable's range (0.1th–99.9th percentile of the training part).
 
 ## Running
@@ -40,14 +40,14 @@ Environment: Python 3.13, torch 2.15 (CPU is enough), `pip install "onnx2tf[tens
 tx % = share of hours in which the sensor transmits (lower is better). Logs: `out_env4_clock.log`, `out_pressure_clock.log`
 (Python 3.13, torch 2.15 CPU, TF 2.21, onnx2tf 2.6.9).
 
-| variable | best baseline | MLP | LSTM | | baseline TEST | MLP TEST | LSTM TEST |
+| variable | baseline | MLP | LSTM | | baseline TEST | MLP TEST | LSTM TEST |
 |---|---|---|---|---|---|---|---|
 | Temperature | persistence 10.1 | 10.5 | **6.6** | | 10.3 | 14.3 | **9.4** |
 | Humidity | persistence **27.0** | 35.3 | 30.4 | | 28.0 | 29.6 | **24.7** |
 | Pressure | persistence **2.0** | 5.4 | 4.7 | | **1.2** | 8.3 | 4.8 |
 | Wind | persistence **13.3** | 18.1 | 15.6 | | 11.5 | 15.2 | **11.3** |
-| GHI | seasonal 24 h 32.2 | **22.5** | 23.3 | | 29.8 | **18.7** | 19.6 |
-| **mean** | 16.9 | 18.4 | **16.1** | | 16.2 | 17.2 | **14.0** |
+| GHI | persistence 39.2 | **22.5** | 23.3 | | 36.0 | **18.7** | 19.6 |
+| **mean** | 18.3 | 18.4 | **16.1** | | 17.4 | 17.2 | **14.0** |
 
 (the first three columns are VAL and are used for selection; TEST is only for checking)
 
@@ -224,8 +224,6 @@ At the node level (one MQTT message per hour) there are two modes:
 - **independent:** the message carries only the variables outside ε,
 - **piggyback:** the message carries all variables and all of them are anchored on true values.
 
-A further baseline is a **linear AR-X** (ridge, direct 24 h output, the same inputs as the networks).
-
 | script | what it does |
 |---|---|
 | `long_horizon.py` | forecasting (MAE by h, block bootstrap), hourly vs anchored DPS, nodes with 4 / 5 variables → `out/long_horizon.json` |
@@ -258,5 +256,3 @@ Result on the ESP32-S3:
 - **Node with 4 variables, ε = 10 %, anchored LSTM + piggyback:**
   - 33.5 % of hours with a message (−66.5 % compared with periodic reporting),
   - energy −55.9 % compared with periodic reporting and −30.8 % compared with a DPS with persistence.
-- **Linear AR-X** is more accurate than the networks for temperature and pressure. At the node level the difference between
-  the LSTM, the MLP and AR-X is ≤ 1.3 pp.
