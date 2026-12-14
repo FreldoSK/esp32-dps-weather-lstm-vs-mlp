@@ -4,12 +4,12 @@ Everything here re-uses the trained int8 models, the bit-exact TFLM port and the
 ESP32-S3; it only re-runs the DPS simulation and aggregates stored results.
 
   sv      single-variable DPS (anchored + re-basing) for one dataset / step (DPS_DATASET, DPS_STEP):
-          send-on-delta, seasonal naive (hourly step only), MLP, LSTM, CNN-LSTM (5 seeds), eps 2 / 5 / 10 %;
+          send-on-delta, MLP, LSTM, CNN-LSTM (5 seeds), eps 2 / 5 / 10 %;
           messages, inferences, 24 h blocks without any message (one heartbeat / sync message each, for every
           event-driven scheme incl. send-on-delta), per-sample DPS of the deployed seeds, and a moving-block
           bootstrap (daily blocks) of the message difference best network - send-on-delta
           -> out/review/sv_<dataset>_<step>.json
-  node    SOLETE four-sensor node (temperature, humidity, pressure, GHI), all eps: send-on-delta, seasonal naive,
+  node    SOLETE four-sensor node (temperature, humidity, pressure, GHI), all eps: send-on-delta,
           MLP, LSTM, CNN-LSTM (deployed seeds), independent / piggyback, heartbeat blocks, energy for the
           measured message time over the hotspot (1.79 s) and with fast reconnect (0.23 s), plus daily batching
           -> out/review/node_solete.json
@@ -43,8 +43,8 @@ STEPS = ("1h", "20min", "10min")
 
 
 def base_names():
-    """Seasonal naive y(t+k-24h) needs the value 24 h back inside the 24-sample window: hourly step only."""
-    return ("persistence", "seasonal24") if cm.STEP == "1h" else ("persistence",)
+    """The only baseline: send-on-delta (persistence)."""
+    return ("persistence",)
 
 
 def blocks_without(mask, block):
@@ -149,9 +149,6 @@ def summarise_sv(R):
             best = min(NN, key=lambda m: S[m][e]["tx"])
             B[e] = {"best_network": best,
                     "best_minus_sod": boot_blocks(masks[(best, e)] - masks[("persistence", e)], day)}
-            if ("seasonal24", e) in masks:
-                B[e]["seasonal_minus_sod"] = boot_blocks(masks[("seasonal24", e)] - masks[("persistence", e)], day)
-                B[e]["best_minus_seasonal"] = boot_blocks(masks[(best, e)] - masks[("seasonal24", e)], day)
 
 
 # ------------------------------------------------------------------ node
@@ -197,7 +194,6 @@ def run_node(jobs):
     tasks = []
     for e in EPS:
         tasks += [("persistence", m, {}, e) for m in ("independent", "piggyback")]
-        tasks += [("seasonal24", m, {}, e) for m in ("independent", "piggyback")]
         tasks += [(m, mode, seeds[m], e) for m in NN for mode in ("independent", "piggyback")]
         tasks += [("lstm", "hourly", seeds["lstm"], e)]
     with Pool(jobs) as p:
@@ -279,25 +275,6 @@ def run_static():
     print(f"-> {p}")
 
 
-def run_seasonal_accuracy():
-    """RMSE / R^2 of seasonal naive on the test part (same evaluation as accuracy_metrics.py), one dataset."""
-    import accuracy_metrics as am
-    avail = [v for v in VARS if VARS[v] in cm.TARGETS]
-    res = {}
-    for var in avail:
-        d = lh.data(var)
-        n_tr, n_va = d["split"]
-        _, _, ts = cm.windows(d, n_va, len(d["y"]))
-        y = d["y"][ts[:, None] + np.arange(lh.H)].astype(np.float64)
-        m = am.metrics(lh.make(var, "seasonal24").forecast(ts), y)
-        res[var] = {"rmse_all": m["all"]["rmse"], "r2_all": m["all"]["r2"], "mae_all": m["all"]["mae"],
-                    "rmse_h": m["rmse_h"], "r2_h": m["r2_h"]}
-    OUT.mkdir(parents=True, exist_ok=True)
-    p = OUT / f"seasonal_acc_{cm.DATASET}.json"
-    p.write_text(json.dumps(res, indent=1))
-    print(f"-> {p}")
-
-
 def raw_series(path, col):
     """compare_models.load() up to the resampling, without the interpolation: NaN = interpolated later."""
     df = pd.read_hdf(path) if str(path).endswith(".h5") else pd.read_csv(path, index_col=0, parse_dates=True)
@@ -329,16 +306,15 @@ def report():
                 continue
             R = json.loads(p.read_text())
             md += [f"## Single variable, {ds} {step}", "",
-                   "| Variable | eps | SoD | SoD+hb | Seasonal | MLP | LSTM | CNN-LSTM | best NN+hb | best-SoD [95% CI] pp |",
-                   "|---|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+                   "| Variable | eps | SoD | SoD+hb | MLP | LSTM | CNN-LSTM | best NN+hb | best-SoD [95% CI] pp |",
+                   "|---|---|---:|---:|---:|---:|---:|---:|---|"]
             for var, V in R["per_var"].items():
                 S = V["summary"]
                 for e in map(str, EPS):
                     best = V["bootstrap"][e]["best_network"]
                     m, lo, hi = V["bootstrap"][e]["best_minus_sod"]
-                    sea = f"{100 * S['seasonal24'][e]['tx']:.1f}" if "seasonal24" in S else "--"
                     md.append(f"| {var} | {e} | {100 * S['persistence'][e]['tx']:.1f} | {100 * S['persistence'][e]['tx_hb']:.1f} | "
-                              f"{sea} | " + " | ".join(f"{100 * S[k][e]['tx']:.1f} ± {100 * S[k][e]['tx_std']:.1f}" for k in NN) +
+                              + " | ".join(f"{100 * S[k][e]['tx']:.1f} ± {100 * S[k][e]['tx_std']:.1f}" for k in NN) +
                               f" | {100 * S[best][e]['tx_hb']:.1f} | {100 * m:+.1f} [{100 * lo:+.1f}, {100 * hi:+.1f}] |")
             md.append("")
     p = OUT / "node_solete.json"
@@ -350,6 +326,8 @@ def report():
                    "| eps | scheme | msg % | inf/h | mJ/h hotspot | mJ/h LAN fast |", "|---|---|---:|---:|---:|---:|"]
             for e, rows in E.items():
                 for k, x in rows.items():
+                    if k.startswith("seasonal24"):     # older node_solete.json
+                        continue
                     md.append(f"| {e} | {k} | {100 * x['msg']:.1f} | {x['inf_h']:.2f} | {x['mJ_h']['hotspot']:.1f} | "
                               f"{x['mJ_h']['lan_fast']:.1f} |")
             md.append("")
@@ -360,12 +338,11 @@ def report():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("sv", "node", "static", "seasacc", "report"))
+    ap.add_argument("what", choices=("sv", "node", "static", "report"))
     ap.add_argument("--jobs", type=int, default=4)
     args = ap.parse_args()
     cm.set_clock(True)
     {"sv": lambda: run_sv(args.jobs), "node": lambda: run_node(args.jobs), "static": run_static,
-     "seasacc": run_seasonal_accuracy,
      "report": report}[args.what]()
 
 

@@ -106,8 +106,6 @@ def fig_horizon():
         print("skip fig_horizon (no out/accuracy/solete_1h.json)")
         return
     J = json.loads(p.read_text())["per_var"]
-    ps = OUT / "review" / "seasonal_acc_solete.json"        # review_extra.py seasacc
-    SEA = json.loads(ps.read_text()) if ps.exists() else {}
     names = {"temp": "Temperature [°C]", "hum": "Rel. humidity [–]", "pres": "Pressure [hPa]",
              "wind": "Wind speed [m/s]", "ghi": "GHI [kW/m²]"}
     vs = [v for v in names if v in J]
@@ -124,10 +122,6 @@ def fig_horizon():
                       **style[m])
             axs[0, c].plot(h, R["rmse_h"], **kw)
             axs[1, c].plot(h, R["r2_h"], **kw)
-        if v in SEA:
-            kw = dict(color="#7b5ea7", label="Seasonal naive", lw=1.2, ls=(0, (1, 1)))
-            axs[0, c].plot(h, SEA[v]["rmse_h"], **kw)
-            axs[1, c].plot(h, SEA[v]["r2_h"], **kw)
         axs[0, c].set_title(names[v], fontsize=8)
         axs[1, c].set_xlabel("horizon k [h]")
         axs[1, c].set_ylim(-2.5, 1)

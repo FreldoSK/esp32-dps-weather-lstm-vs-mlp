@@ -17,14 +17,12 @@ import numpy as np
 OUT = Path(__file__).with_name("out")
 NAMES = {"temp": "Temperature", "hum": "Humidity", "pres": "Pressure", "wind": "Wind speed", "ghi": "GHI"}
 UNITS = {"temp": "°C", "hum": "–", "pres": "hPa", "wind": "m/s", "ghi": "kW/m²"}
-BASE = ("persistence", "linex", "nlms", "seasonal24", "climatology", "linear")
-BNAME = {"persistence": "Send-on-delta (persistence)", "linex": "Send-on-delta + lin. extrap.", "nlms": "NLMS",
-         "seasonal24": "Seasonal (24 h)", "climatology": "Climatology", "linear": "Linear AR-X",
-         "mlp": "MLP", "lstm": "LSTM"}
+BASE = ("persistence",)          # the only baseline: send-on-delta; older JSON files may hold more, they are ignored
+BNAME = {"persistence": "Send-on-delta (persistence)", "mlp": "MLP", "lstm": "LSTM"}
 
 
 def bases(LH):
-    """Baselines present in this long_horizon.json (older files lack linex / nlms)."""
+    """Baselines of BASE present in this long_horizon.json."""
     r = next(iter(LH["per_var"].values()))
     return tuple(b for b in BASE if b in r["forecast"]["val"])
 
@@ -79,9 +77,9 @@ def t_forecast(LH, md, tag=""):
     seeds, BS = LH["seeds"], bases(LH)
     md.append(f"### Table A{tag}. Forecasting accuracy, 24 h horizon (TEST, MAE over h = 1…24)\n")
     md.append("int8 networks: mean ± std over 5 seeds. Best model per target chosen on VAL. "
-              "Δ = network − best baseline (block bootstrap, 168 h blocks, 95 % CI).\n")
+              "Δ = network − send-on-delta (block bootstrap, 168 h blocks, 95 % CI).\n")
     md.append("| Target | " + " | ".join(BNAME[b] for b in BS) + " | MLP (int8) | LSTM (int8) | best (VAL) | "
-              "Δ best net vs best baseline [95 % CI] |")
+              "Δ best net vs send-on-delta [95 % CI] |")
     md.append("|" + "---|" * (len(BS) + 5))
     best = {}
     for v, r in LH["per_var"].items():
@@ -91,12 +89,13 @@ def t_forecast(LH, md, tag=""):
                                               for m in ("mlp", "lstm")}
         bv = min(cand, key=cand.get)
         bnet = min(("mlp", "lstm"), key=lambda m: cand[m])
-        bb = r["best_baseline_forecast"]
-        mu, lo, hi, p = r["forecast_stats"][f"{bnet}_vs_{bb}"]
+        bb = "persistence"
+        st = r["forecast_stats"].get(f"{bnet}_vs_{bb}")   # older files: stats only vs their best baseline
+        mu, lo, hi = st[:3] if st else (float("nan"),) * 3
         best[v] = (bv, bnet, bb, mu, lo, hi)
         cells = [fmt(T[b]["mae"]) for b in BS] + [f"{np.mean(nn[m]):.3f} ± {np.std(nn[m]):.3f}" for m in ("mlp", "lstm")]
-        md.append(f"| {NAMES[v]} [{UNITS[v]}] | " + " | ".join(cells) + f" | {bv} | {bnet.upper()} vs {BNAME[bb]}: "
-                  f"{mu:+.3f} [{lo:+.3f}, {hi:+.3f}] |")
+        delta = f"{mu:+.3f} [{lo:+.3f}, {hi:+.3f}]" if st else "n/a (rerun long_horizon.py)"
+        md.append(f"| {NAMES[v]} [{UNITS[v]}] | " + " | ".join(cells) + f" | {bv} | {bnet.upper()}: {delta} |")
     md.append("")
     md.append(f"### Table B{tag}. MAE by forecast horizon (TEST, deployed seeds)\n")
     md.append("| Target | Model | h = 1 | h = 6 | h = 12 | h = 24 |")
@@ -104,7 +103,7 @@ def t_forecast(LH, md, tag=""):
     for v, r in LH["per_var"].items():
         T = r["forecast"]["test"]
         dep = r["deployed_seed"]
-        for name, key in [(BNAME[r["best_baseline_forecast"]], r["best_baseline_forecast"]),
+        for name, key in [(BNAME["persistence"], "persistence"),
                           ("MLP", f"mlp/{dep['mlp']}"), ("LSTM", f"lstm/{dep['lstm']}")]:
             h = T[key]["mae_h"]
             md.append(f"| {NAMES[v]} | {name} | " + " | ".join(fmt(h[i]) for i in (0, 5, 11, 23)) + " |")
@@ -118,13 +117,13 @@ def t_dps(LH, md, tag=""):
     md.append(f"### Table C{tag}. Transmitted messages per variable (TEST replay, {x0['hours']} h, "
               "deployed int8 models)\n")
     md.append("Messages in % of hours (reduction vs periodic sending = 100 % − value). Inferences per day in "
-              "parentheses. Best baseline chosen on VAL (anchored = same protocol, no inference)."
+              "parentheses. Baseline = send-on-delta (anchored = same protocol, no inference)."
               + (" Re-based = anchored + re-basing of the silent hours after a transmission (long_horizon.rebase); "
-                 "its baseline is the best baseline with re-basing." if "rebase" in base_modes(LH) else "") + "\n")
+                 "its baseline is send-on-delta with re-basing." if "rebase" in base_modes(LH) else "") + "\n")
     bm = base_modes(LH)
     for e in map(str, LH["eps"]):
         md.append(f"**ε level: {eps_head(LH, e)}**\n")
-        md.append("| Target | ε | " + " | ".join(f"best baseline {MNAME[b]}" for b in bm) + " | " +
+        md.append("| Target | ε | " + " | ".join(f"send-on-delta {MNAME[b]}" for b in bm) + " | " +
                   " | ".join(f"{m.upper()} {MNAME[mode]}" for m in ("mlp", "lstm") for mode in ("hourly",) + bm) + " |")
         md.append("|---|---|" + "---|" * (len(bm) + 2 * (len(bm) + 1)))
         for v, r in LH["per_var"].items():
@@ -163,8 +162,10 @@ def t_node(LH, md, tag=""):
         md.append("|---|---|---|---|---|---|---|")
         for e, by_m in LH["node"][lbl].items():
             for m, by_mode in by_m.items():
+                if m not in BNAME:            # baselines other than send-on-delta in older files
+                    continue
                 for mode, x in by_mode.items():
-                    md.append(f"| {eps_head(LH, e)} | {BNAME.get(m, m)} | {mode} | {100 * x['packets']:.1f} | "
+                    md.append(f"| {eps_head(LH, e)} | {BNAME[m]} | {mode} | {100 * x['packets']:.1f} | "
                               f"{100 * (1 - x['packets']):.1f} % | {x['values']:.2f} | {x['inf_per_h']:.2f} |")
         md.append("")
 
@@ -267,7 +268,7 @@ def t_datasets(sets, md, mode="anchored", tag=""):
     """Table G: the same pipeline on every dataset, variables present in at least two of them."""
     md.append(f"### Table G{tag}. Generalisation: {', '.join(sets)} (TEST, {MNAME[mode]} DPS)\n")
     md.append(f"Best 24 h forecaster chosen on VAL; {MNAME[mode]} DPS messages in % of hours, mean over 5 seeds for "
-              f"the networks; best baseline ({MNAME[mode]}, no inference) chosen on VAL per ε.\n")
+              f"the networks; baseline = send-on-delta ({MNAME[mode]}, no inference).\n")
     L0 = next(iter(sets.values()))
     eps = L0["eps"]
     md.append("| Target | Dataset | ε | best forecaster (VAL) | " +
@@ -289,75 +290,6 @@ def t_datasets(sets, md, mode="anchored", tag=""):
             et = " / ".join(eps_txt(LH, v, e) for e in LH["eps"])
             md.append(f"| {NAMES[v]} | {ds} | {et} | {best_on_val(r, LH['seeds'])} | " + " | ".join(cells) + " |")
     md.append("")
-
-
-TRAIN_H = {"SOLETE": 7678, "Jena": 49089, "NREL": 24544}     # training hours (70 % split, compare_models logs)
-
-
-def h_ranges(hs):
-    """[1,2,3,7,8] -> '1–3, 7–8'."""
-    out, start = [], None
-    for i, h in enumerate(hs):
-        if start is None:
-            start = h
-        if i == len(hs) - 1 or hs[i + 1] != h + 1:
-            out.append(f"{start}" if start == h else f"{start}–{h}")
-            start = None
-    return ", ".join(out) if out else "none"
-
-
-def dps_verdict(D, e, mode, seeds):
-    """Network vs linear AR-X in DPS messages at eps e: the better network if all 5 seeds beat AR-X, AR-X if
-    no seed of either network does, otherwise a tie. -> (cell text, 'net' | 'arx' | 'tie')."""
-    a = D["linear"][e][mode]["tx"]
-    k = {m: sum(D[f"{m}/{s}"][e][mode]["tx"] < a for s in seeds) for m in ("lstm", "mlp")}
-    mean = {m: np.mean([D[f"{m}/{s}"][e][mode]["tx"] for s in seeds]) for m in ("lstm", "mlp")}
-    best = min(("lstm", "mlp"), key=lambda m: mean[m])
-    d = 100 * (mean[best] - a)
-    if k[best] == len(seeds):
-        return f"**{best.upper()}** {d:+.1f} pp (5/5)", "net"
-    if max(k.values()) == 0:
-        return f"AR-X ({best.upper()} {d:+.1f} pp)", "arx"
-    return f"≈ ({best.upper()} {d:+.1f} pp, {k[best]}/5)", "tie"
-
-
-def t_vs_arx(sets, md, mode="anchored", tag=""):
-    """Table H: when does a network beat the strongest baseline (linear AR-X)?"""
-    L0 = next(iter(sets.values()))
-    eps = [str(e) for e in L0["eps"]]
-    md.append(f"### Table H{tag}. When does a network beat linear AR-X? (TEST, {MNAME[mode]} DPS)\n")
-    md.append("Forecast: best network − AR-X, MAE over 24 h, block bootstrap 95 % CI (168 h blocks); NET / AR-X = "
-              "significant, ≈ = CI contains 0. Horizons: h where the better network (mean over seeds) has lower MAE "
-              "than AR-X. DPS: messages, seed-mean difference of the better network vs AR-X in percentage points; "
-              "**network** only if all 5 seeds send fewer messages than AR-X, AR-X if no seed does.\n")
-    md.append("| Dataset (train h) | Target | ε | Forecast 24 h | Network better at h | " +
-              " | ".join(f"DPS {eps_head(L0, e)}" for e in eps) + " |")
-    md.append("|---|---|---|---|---|" + "---|" * len(eps))
-    count = {i: {"net": 0, "tie": 0, "arx": 0} for i in range(len(eps))}
-    for ds, LH in sets.items():
-        S = LH["seeds"]
-        for v, r in LH["per_var"].items():
-            T, D = r["forecast"]["test"], r["dps"]["test"]
-            st = {m: r["forecast_stats"][f"{m}_vs_linear"] for m in ("lstm", "mlp")}
-            m = min(st, key=lambda k: st[k][0])
-            mu, lo, hi, _ = st[m]
-            fc = (f"**{m.upper()}** {mu:+.3f} [{lo:+.3f}, {hi:+.3f}]" if hi < 0 else
-                  f"AR-X ({m.upper()} {mu:+.3f} [{lo:+.3f}, {hi:+.3f}])" if lo > 0 else
-                  f"≈ ({m.upper()} {mu:+.3f} [{lo:+.3f}, {hi:+.3f}])")
-            lin = np.array(T["linear"]["mae_h"])
-            net = np.minimum(*[np.mean([T[f"{k}/{s}"]["mae_h"] for s in S], 0) for k in ("lstm", "mlp")])
-            hs = [h + 1 for h in range(len(lin)) if net[h] < lin[h]]
-            cells = []
-            for i, e in enumerate(map(str, LH["eps"])):
-                txt, w = dps_verdict(D, e, mode, S)
-                count[i][w] += 1
-                cells.append(txt)
-            et = " / ".join(eps_txt(LH, v, e) for e in LH["eps"])
-            md.append(f"| {ds} ({TRAIN_H.get(ds, '?')}) | {NAMES[v]} [{UNITS[v]}] | {et} | {fc} | {h_ranges(hs)} | " +
-                      " | ".join(cells) + " |")
-    md.append("")
-    md.append("Summary over all dataset × target pairs (network / tie / AR-X): " + "; ".join(
-        f"ε {eps_head(L0, eps[i])}: {c['net']} / {c['tie']} / {c['arx']}" for i, c in count.items()) + "\n")
 
 
 def main():
@@ -385,10 +317,6 @@ def main():
         modes = [m for m in ("anchored", "rebase") if all(m in base_modes(x) for x in sets.values())]
         for i, mode in enumerate(modes):
             t_datasets(sets, md, mode, str(i + 1) if len(modes) > 1 else "")
-    if sets:
-        modes = [m for m in ("anchored", "rebase") if all(m in base_modes(x) for x in sets.values())]
-        for i, mode in enumerate(modes):
-            t_vs_arx(sets, md, mode, str(i + 1) if len(modes) > 1 else "")
     p = OUT / "chapter_tables.md"
     p.write_text("\n".join(md), encoding="utf-8")
     print(f"-> {p}")
