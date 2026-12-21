@@ -199,6 +199,26 @@ Wi-Fi/MQTT message (1.79\,s to PUBACK) & 594 mJ \\
 \end{tabular*}
 \end{table}
 
+The last three columns of Table~\ref{tab:node} combine these energies with the node results. The anchored LSTM with piggybacking needs an estimated 296.2 instead of 698.3\,mJ per hour, a saving of 57.6\,\% compared with periodic reporting and 33.4\,\% compared with send-on-delta, which itself saves 36.4\,\%. Anchoring reduces the inference energy of the LSTM node from 14.3 to 4.5\,mJ per hour. At $\varepsilon = 5\,\%$ the saving is 30.0\,\% with respect to periodic reporting and 11.5\,\% with respect to send-on-delta.
+
+Fig.~\ref{fig:energy} extends the comparison of single variables to all datasets and steps. At the hourly step the LSTM and the CNN-LSTM save 77.7--77.8\,\% of the radio and inference energy at $\varepsilon = 5\,\%$ and 90.7--90.8\,\% at 10\,\%, compared with 75.3 and 87.8\,\% for send-on-delta. At $\varepsilon = 2\,\%$ send-on-delta is as good as the best network at 1~h (54.2 vs 54.1\,\%) and better at 20 and 10~min (71.1 vs 66.6\,\% and 77.1 vs 73.9\,\%).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_energy_saving.pdf}
+\caption{Estimated energy saving of single variables with respect to periodic reporting (radio and inference energy over Wi-Fi), mean over the three datasets and over temperature, humidity, pressure and wind speed, anchored DPS with re-basing, without synchronisation messages}
+\label{fig:energy}
+\end{figure}
+
+These values do not include the periodic CRC messages (Section~\ref{sec:mqtt}). In the worst case, with a separate \texttt{sync} message every day, the node needs $594/24 = 24.8$\,mJ per hour more. At $\varepsilon = 10\,\%$ the anchored LSTM with piggybacking then needs 321.0\,mJ per hour, and its saving drops from 57.6 to 54.0\,\% compared with periodic reporting and from 33.4 to 27.8\,\% compared with send-on-delta without such a message. At $\varepsilon = 5\,\%$ the savings drop from 30.0 to 26.4\,\% and from 11.5 to 7.0\,\%. The node sends 7.6 data messages per day on average at $\varepsilon = 10\,\%$, so the checksum can usually be appended to one of them and the real overhead is smaller.
+
+The impact is larger for a node with a single variable that rarely transmits. A separate message every 24 samples adds up to 4.2 percentage points to the message ratio at every sampling step. This is more than the average advantage of the networks over send-on-delta at $\varepsilon = 10\,\%$ (3.1 points at 1~h, 0.7 at 20~min and 0.5 at 10~min, Table~\ref{tab:messages_all}). A single-variable DPS therefore keeps this average advantage only if the checksum is appended to data messages or sent less often, or if send-on-delta also sends a periodic message to show that the node is alive.
+
+A fast reconnect with a static IP address and the stored channel and BSSID shortened a message in the local network from 1.95 to 0.23\,s. This narrows the differences but does not change the order of the schemes. One percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most 2.8\,mJ per hour and variable on inference, so, without separate synchronisation messages, a network saves energy as soon as it removes a fraction of a percentage point of messages.
+
+\subsection{Latency and Memory on the ESP32-S3}
+\label{sec:res_mcu}
+
 \begin{table}[!htb]
 \caption{int8 models on the ESP32-S3 (240\,MHz, TFLM, ESP-NN)}
 \label{tab:mcu}
@@ -216,26 +236,6 @@ Energy/inference, estimated [mJ] & 0.24 & 3.11 & 1.96 \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\textwidth]{fig/fig_energy_saving.pdf}
-\caption{Estimated energy saving of single variables with respect to periodic reporting (radio and inference energy over Wi-Fi), mean over the three datasets and over temperature, humidity, pressure and wind speed, anchored DPS with re-basing, without synchronisation messages}
-\label{fig:energy}
-\end{figure}
-
-The last three columns of Table~\ref{tab:node} combine these energies with the node results. The anchored LSTM with piggybacking needs an estimated 296.2 instead of 698.3\,mJ per hour, a saving of 57.6\,\% compared with periodic reporting and 33.4\,\% compared with send-on-delta, which itself saves 36.4\,\%. Anchoring reduces the inference energy of the LSTM node from 14.3 to 4.5\,mJ per hour. At $\varepsilon = 5\,\%$ the saving is 30.0\,\% with respect to periodic reporting and 11.5\,\% with respect to send-on-delta.
-
-Fig.~\ref{fig:energy} extends the comparison of single variables to all datasets and steps. At the hourly step the LSTM and the CNN-LSTM save 77.7--77.8\,\% of the radio and inference energy at $\varepsilon = 5\,\%$ and 90.7--90.8\,\% at 10\,\%, compared with 75.3 and 87.8\,\% for send-on-delta. At $\varepsilon = 2\,\%$ send-on-delta is as good as the best network at 1~h (54.2 vs 54.1\,\%) and better at 20 and 10~min (71.1 vs 66.6\,\% and 77.1 vs 73.9\,\%).
-
-These values do not include the periodic CRC messages (Section~\ref{sec:mqtt}). In the worst case, with a separate \texttt{sync} message every day, the node needs $594/24 = 24.8$\,mJ per hour more. At $\varepsilon = 10\,\%$ the anchored LSTM with piggybacking then needs 321.0\,mJ per hour, and its saving drops from 57.6 to 54.0\,\% compared with periodic reporting and from 33.4 to 27.8\,\% compared with send-on-delta without such a message. At $\varepsilon = 5\,\%$ the savings drop from 30.0 to 26.4\,\% and from 11.5 to 7.0\,\%. The node sends 7.6 data messages per day on average at $\varepsilon = 10\,\%$, so the checksum can usually be appended to one of them and the real overhead is smaller.
-
-The impact is larger for a node with a single variable that rarely transmits. A separate message every 24 samples adds up to 4.2 percentage points to the message ratio at every sampling step. This is more than the average advantage of the networks over send-on-delta at $\varepsilon = 10\,\%$ (3.1 points at 1~h, 0.7 at 20~min and 0.5 at 10~min, Table~\ref{tab:messages_all}). A single-variable DPS therefore keeps this average advantage only if the checksum is appended to data messages or sent less often, or if send-on-delta also sends a periodic message to show that the node is alive.
-
-A fast reconnect with a static IP address and the stored channel and BSSID shortened a message in the local network from 1.95 to 0.23\,s. This narrows the differences but does not change the order of the schemes. One percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most 2.8\,mJ per hour and variable on inference, so, without separate synchronisation messages, a network saves energy as soon as it removes a fraction of a percentage point of messages.
-
-\subsection{Latency and Memory on the ESP32-S3}
-\label{sec:res_mcu}
 
 Table~\ref{tab:mcu} summarises the resources measured on the ESP32-S3. The CNN-LSTM is faster than the LSTM (6.77 vs 10.72\,ms), because the strided convolution halves the number of recurrent steps. The MLP is the largest model in flash, because its first layer connects all 120 inputs to 64 units, but also the fastest. All models need less than 4\,kB of tensor arena. A silent hour of the four-variable anchored node keeps the processor awake for 0.13\,ms, a re-plan hour with four LSTM inferences for 53.7\,ms.
 
@@ -274,7 +274,6 @@ NREL & Temperature & CNN-LSTM & LSTM & CNN-LSTM & LSTM \\
 \noalign{\smallskip}\hline\noalign{\smallskip}
 \end{tabular*}
 \end{table}
-
 
 \subsection{Deployment Guidelines}
 \label{sec:res_guidelines}
