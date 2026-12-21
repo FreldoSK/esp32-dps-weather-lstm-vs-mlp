@@ -34,7 +34,7 @@ Fig.~\ref{fig:system} gives an overview of the system. A battery-powered sensor 
   \draw[arr] (modG) -- (rec);
   \draw[arr] (rec.east) -| (bufG.north);
 \end{tikzpicture}}
-\caption{Dual prediction scheme on the reference node. The node and the gateway keep identical history buffers and run the same int8 model. The node transmits a measurement only when it leaves the tolerance band $\pm\varepsilon s$ around the shared forecast, so the gateway knows every value with an error of at most $\varepsilon s$}
+\caption{Dual prediction scheme on the reference node. The node and the gateway keep identical history buffers and run the same int8 model. The node transmits a measurement only when it leaves the tolerance band $\pm\varepsilon s$ around the shared forecast, so the gateway knows every value with an error of at most $\varepsilon s$ as long as all messages are delivered and the buffers stay synchronised}
 \label{fig:system}
 \end{figure}
 
@@ -118,18 +118,20 @@ y_t & \text{if transmitted,}\\
 \qquad\Rightarrow\qquad \left| y_t - \tilde{y}_t \right| \le \varepsilon\, s \quad \forall t ,
 \label{eq:bound}
 \end{equation}
-so the reconstruction error is bounded by $\varepsilon s$ by construction, for any forecaster. Three tolerances were evaluated: $\varepsilon = 2$, 5 and 10\,\% of the range.
+so the reconstruction error is bounded by $\varepsilon s$ for any forecaster. The bound is conditional. It holds only if every transmitted message is delivered to the gateway and both sides hold identical buffers and compute identical forecasts. After a lost message or any other loss of synchronisation the two forecasts may differ, and the error at the gateway is no longer bounded until the buffers are identical again. Section~\ref{sec:mqtt} describes how such a loss is detected.
+
+Three tolerances were evaluated: $\varepsilon = 2$, 5 and 10\,\% of the range.
 
 Three ways of using a forecaster were compared. In send-on-delta, the forecast is the last transmitted value. In the per-sample DPS, the model runs at every sample and only its first output is used, so in silent periods the direct model is in effect applied recursively and 23 of its 24 outputs are discarded.
 
-The proposed anchored DPS uses the model as the direct multi-step forecaster it was trained to be. After every transmission at time $\tau$, both sides compute one 24-step forecast from the same buffer, the plan $P^{(\tau)} = [\hat{y}_{\tau+1}, \dots, \hat{y}_{\tau+H}]$. At $t = \tau + k$ the node only compares $y_t$ with $P^{(\tau)}_k$, which is the direct $k$-step forecast of the model. On a violation of~\eqref{eq:dps} the node transmits and both sides compute a new plan. If the plan is exhausted after $H$ silent samples, both sides re-plan deterministically without any transmission. Inference therefore runs only on events, not at every sample, and the error bound~\eqref{eq:bound} is unchanged.
+The proposed anchored DPS uses the model as the direct multi-step forecaster it was trained to be. After every transmission at time $\tau$, both sides compute one 24-step forecast from the same buffer, the plan $P^{(\tau)} = [\hat{y}_{\tau+1}, \dots, \hat{y}_{\tau+H}]$. At $t = \tau + k$ the node only compares $y_t$ with $P^{(\tau)}_k$, which is the direct $k$-step forecast of the model. On a violation of~\eqref{eq:dps} the node transmits and both sides compute a new plan. If the plan is exhausted after $H$ silent samples, both sides re-plan deterministically without any transmission. Inference therefore runs only on events, not at every sample, and the error bound~\eqref{eq:bound} holds under the same conditions.
 
 After a silent period, the transmitted value differs from the plan by $\delta = y_t - P^{(\tau)}_k$ with $|\delta| > \varepsilon s$. Without correction, the model input would contain a jump of at least $\varepsilon$, which the next plan would extrapolate as a steep trend. Both sides know $\delta$, so both spread it linearly over the silent samples since the last real measurement at time $\ell$,
 \begin{equation}
 b_j \leftarrow b_j + \frac{j - \ell}{t - \ell}\,\delta, \qquad j = \ell+1, \dots, t-1 ,
 \label{eq:rebase}
 \end{equation}
-using integer arithmetic on the int8 buffer so that the microcontroller and the gateway obtain identical values. This re-basing changes only the model input, not the values already reported, so it costs no extra bytes and keeps the guarantee.
+using integer arithmetic on the int8 buffer so that the microcontroller and the gateway obtain identical values. This re-basing changes only the model input, not the values already reported, so it costs no extra bytes and does not affect the conditional bound.
 
 A real node carries several sensors and sends at most one MQTT message per sample. In the independent mode the message carries only the variables outside their tolerance. In the piggyback mode it carries all of them whenever any variable is outside, at practically the same radio cost, so all variables re-anchor on true values.
 
@@ -170,19 +172,21 @@ end & t & End of a run \\
 
 A silent sample produces no traffic, and the gateway stores the shared forecast as the reconstructed value. For example, on 26 June 2019 the air temperature rose from 17.6\,$^\circ$C at 03:00 to 20.6\,$^\circ$C at 05:00. The forecast of the gateway (16.5 and 17.7\,$^\circ$C) stayed within $\pm 3.83$\,$^\circ$C of these values, so no message was sent. At 06:00 the measured 23.40\,$^\circ$C left the tolerance band, and the node published the payload \texttt{\char123"t":9366,"y":23.40467,"q":78\char125} on the topic \texttt{dps/esp32s3/temp/tx}, where 9366 is the absolute hour index and 78 the int8 code of the value. Both sides then continued from the same buffer, and once a day the \texttt{sync} message confirmed that the buffers were identical.
 
-Over 1\,646 hours per variable there was no violation of the tolerance at the gateway, the number of messages equalled the offline simulation for all five variables (162, 315, 34, 150 and 290), and all 69 CRC checks of the shared buffers per variable matched.
+The \texttt{sync} messages are not included in the reported results. All message counts and ratios contain only the data messages (\texttt{tx}), and the energy estimates are based on these ratios. The \texttt{sync} message only detects a divergence. The current firmware does not repair it, so the bound~\eqref{eq:bound} is not guaranteed between a loss of synchronisation and a restart with empty buffers. Quality of service 1 makes such a loss unlikely, because an unacknowledged message is repeated, but does not exclude it. The four-byte checksum can be appended to a regular data message, and a separate message is needed only in a 24-sample period without any transmission. One separate message in every period is therefore an upper limit of the overhead, and its impact is quantified in Section~\ref{sec:res_energy}.
+
+In this replay, over 1\,646 hours per variable, there was no violation of the tolerance at the gateway, the number of messages equalled the offline simulation for all five variables (162, 315, 34, 150 and 290), and all 69 CRC checks of the shared buffers per variable matched.
 
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
 
 Forecasting accuracy is evaluated open-loop on the test part. For every test window $i = 1,\dots,N$ the model forecasts the next $H$ samples from the true history, and the error $e_{i,k} = y_{i,k}-\hat{y}_{i,k}$ is computed in the physical unit of the variable for every horizon $k = 1,\dots,H$. We report
 \begin{equation}
-\mathrm{MAE} = \frac{1}{NH}\sum_{i,k}\left|e_{i,k}\right|, \quad
+\mathrm{MAE} = \frac{1}{NH}\sum_{i,k}\lvert e_{i,k}\rvert, \quad
 \mathrm{RMSE} = \sqrt{\frac{1}{NH}\sum_{i,k}e_{i,k}^2}, \quad
 R^2 = 1 - \frac{\sum_{i,k}e_{i,k}^2}{\sum_{i,k}\left(y_{i,k}-\bar{y}\right)^2},
 \label{eq:metrics}
 \end{equation}
-where $\bar{y}$ is the mean of the measured values in the test part. The RMSE weighs large misses more than the MAE, and $R^2$ has no unit, so it can be compared across variables. A negative $R^2$ means a forecast worse than the mean. All three are also computed for each horizon $k$ separately. The communication metric is the message ratio $\rho = N_{\mathrm{tx}}/N$, the share of samples at which a message is sent. The message reduction with respect to periodic reporting is $1-\rho$. The computational metric is the number of inferences per sample $\nu$.
+where $\lvert e_{i,k}\rvert$ is the absolute value of the prediction error, so positive and negative errors do not cancel in the MAE, and $\bar{y}$ is the mean of the measured values in the test part. The RMSE weighs large misses more than the MAE, and $R^2$ has no unit, so it can be compared across variables. A negative $R^2$ means a forecast worse than the mean. All three are also computed for each horizon $k$ separately. The communication metric is the message ratio $\rho = N_{\mathrm{tx}}/N$, the share of samples at which a data message is sent, without the \texttt{sync} messages. The message reduction with respect to periodic reporting is $1-\rho$. The computational metric is the number of inferences per sample $\nu$.
 
 \subsection{Energy Model}
 \label{sec:energy}
@@ -197,4 +201,4 @@ and periodic reporting costs $E_{\mathrm{p}} = s_h E_{\mathrm{tx}}$, so the savi
 E_{\mathrm{node}} = E_{\mathrm{sleep}} + E_{\mathrm{wake}} + E_{\mathrm{meas}} + \nu_{\mathrm{node}}\,E_{\mathrm{inf}} + \rho_{\mathrm{node}}\,E_{\mathrm{tx}} ,
 \label{eq:enode}
 \end{equation}
-where $\rho_{\mathrm{node}}$ is the share of hours with a message and $\nu_{\mathrm{node}}$ the number of inference events per hour.
+where $\rho_{\mathrm{node}}$ is the share of hours with a message and $\nu_{\mathrm{node}}$ the number of inference events per hour. Both equations count data messages only. One separate synchronisation message per 24 samples would add at most $E_{\mathrm{tx}}/24$ per sample.

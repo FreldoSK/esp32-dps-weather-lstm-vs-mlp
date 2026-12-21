@@ -158,7 +158,7 @@ Table~\ref{tab:messages_all} extends the comparison to three datasets and three 
 The reference node carries four sensors (temperature, humidity, pressure, GHI) and sends at most one MQTT message per hour. Table~\ref{tab:node} shows the results on SOLETE at $\varepsilon = 10\,\%$. All 36 node scenarios reproduced the offline results exactly on the ESP32-S3. Send-on-delta needs a message in 57.3\,\% of the hours, the anchored LSTM with piggybacking in 31.6\,\%, a reduction of 68.4\,\% with respect to periodic reporting at 1.26 inference events per hour. Piggybacking saves 3.3 percentage points over independent anchoring, because every message re-anchors all four plans at no extra radio cost. At $\varepsilon = 5$ and 2\,\% the reduction is only 36.8 and 7.2\,\%, because some variable then leaves its band in almost every hour.
 
 \begin{table}[!htb]
-\caption{Four-sensor node (temperature, humidity, pressure, GHI) on SOLETE at $\varepsilon = 10\,\%$ with at most one MQTT message per hour. Deployed int8 models (one seed per variable and architecture, chosen on validation data), message counts reproduced on the ESP32-S3, estimated energy according to~\eqref{eq:enode}}
+\caption{Four-sensor node (temperature, humidity, pressure, GHI) on SOLETE at $\varepsilon = 10\,\%$ with at most one MQTT message per hour. Deployed int8 models (one seed per variable and architecture, chosen on validation data), message counts reproduced on the ESP32-S3, estimated energy according to~\eqref{eq:enode}, without synchronisation messages}
 \label{tab:node}
 \tablestyle
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.3cm}rrrrrr@{}}
@@ -220,7 +220,7 @@ Energy/inference, estimated [mJ] & 0.24 & 3.11 & 1.96 \\
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_energy_saving.pdf}
-\caption{Estimated energy saving of single variables with respect to periodic reporting (radio and inference energy over Wi-Fi), mean over the three datasets and over temperature, humidity, pressure and wind speed, anchored DPS with re-basing}
+\caption{Estimated energy saving of single variables with respect to periodic reporting (radio and inference energy over Wi-Fi), mean over the three datasets and over temperature, humidity, pressure and wind speed, anchored DPS with re-basing, without synchronisation messages}
 \label{fig:energy}
 \end{figure}
 
@@ -228,7 +228,11 @@ The last three columns of Table~\ref{tab:node} combine these energies with the n
 
 Fig.~\ref{fig:energy} extends the comparison of single variables to all datasets and steps. At the hourly step the LSTM and the CNN-LSTM save 77.7--77.8\,\% of the radio and inference energy at $\varepsilon = 5\,\%$ and 90.7--90.8\,\% at 10\,\%, compared with 75.3 and 87.8\,\% for send-on-delta. At $\varepsilon = 2\,\%$ send-on-delta is as good as the best network at 1~h (54.2 vs 54.1\,\%) and better at 20 and 10~min (71.1 vs 66.6\,\% and 77.1 vs 73.9\,\%).
 
-A fast reconnect with a static IP address and the stored channel and BSSID shortened a message in the local network from 1.95 to 0.23\,s. This narrows the differences but does not change the order of the schemes. One percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most 2.8\,mJ per hour and variable on inference, so a network saves energy as soon as it removes a fraction of a percentage point of messages.
+These values do not include the periodic CRC messages (Section~\ref{sec:mqtt}). In the worst case, with a separate \texttt{sync} message every day, the node needs $594/24 = 24.8$\,mJ per hour more. At $\varepsilon = 10\,\%$ the anchored LSTM with piggybacking then needs 321.0\,mJ per hour, and its saving drops from 57.6 to 54.0\,\% compared with periodic reporting and from 33.4 to 27.8\,\% compared with send-on-delta without such a message. At $\varepsilon = 5\,\%$ the savings drop from 30.0 to 26.4\,\% and from 11.5 to 7.0\,\%. The node sends 7.6 data messages per day on average at $\varepsilon = 10\,\%$, so the checksum can usually be appended to one of them and the real overhead is smaller.
+
+The impact is larger for a node with a single variable that rarely transmits. A separate message every 24 samples adds up to 4.2 percentage points to the message ratio at every sampling step. This is more than the average advantage of the networks over send-on-delta at $\varepsilon = 10\,\%$ (3.1 points at 1~h, 0.7 at 20~min and 0.5 at 10~min, Table~\ref{tab:messages_all}). A single-variable DPS therefore keeps this average advantage only if the checksum is appended to data messages or sent less often, or if send-on-delta also sends a periodic message to show that the node is alive.
+
+A fast reconnect with a static IP address and the stored channel and BSSID shortened a message in the local network from 1.95 to 0.23\,s. This narrows the differences but does not change the order of the schemes. One percentage point of messages in an hourly DPS is worth 5.9\,mJ per hour, whereas the anchored LSTM spends at most 2.8\,mJ per hour and variable on inference, so, without separate synchronisation messages, a network saves energy as soon as it removes a fraction of a percentage point of messages.
 
 \subsection{Latency and Memory on the ESP32-S3}
 \label{sec:res_mcu}
@@ -275,7 +279,7 @@ NREL & Temperature & CNN-LSTM & LSTM & CNN-LSTM & LSTM \\
 \subsection{Deployment Guidelines}
 \label{sec:res_guidelines}
 
-Table~\ref{tab:guidelines} turns the results into guidance for new deployments. The tolerance should follow from the accuracy that the application needs at the gateway. As a share of the range, 2\,\% corresponds to 0.77\,$^\circ$C and 10\,\% to 3.83\,$^\circ$C for temperature on SOLETE, both well above the accuracy of the SHT40. It is the most important parameter, because send-on-delta wins for 7 of the 14 dataset--variable pairs at $\varepsilon = 2\,\%$ and a network for all 14 at 10\,\%. Climate logging, solar energy planning or frost warnings, which tolerate errors of several percent of the range, therefore profit from a learned forecaster, whereas control loops are better served by send-on-delta.
+Table~\ref{tab:guidelines} turns the results into guidance for new deployments. The tolerance should follow from the accuracy that the application needs at the gateway. As a share of the range, 2\,\% corresponds to 0.77\,$^\circ$C and 10\,\% to 3.83\,$^\circ$C for temperature on SOLETE, both well above the accuracy of the SHT40. It is the most important parameter, because send-on-delta wins for 7 of the 14 dataset--variable pairs at $\varepsilon = 2\,\%$ and a network for all 14 at 10\,\%. Climate logging and solar energy planning, where errors of several percent of the range are acceptable, can therefore profit from a learned forecaster, whereas control loops are better served by send-on-delta. The suitability of the evaluated tolerances for frost warnings has not been established. An error of up to 1.91\,$^\circ$C at $\varepsilon = 5\,\%$ or 3.83\,$^\circ$C at 10\,\% can hide a crossing of the freezing point, so this use would need a tighter tolerance near 0\,$^\circ$C and a separate evaluation of missed and false alarms.
 
 The sampling interval should be the longest interval that still resolves the process of interest. With a fixed window of 24 samples, the forecast covers 24~h at the hourly step but only 4~h at 10~min, and consecutive samples become so similar that send-on-delta rarely needs a message. At 20 and 10~min the networks reduced the messages only at $\varepsilon = 10\,\%$ and gained at most 0.7 percentage points of the estimated energy, so a short interval is a reason to keep send-on-delta unless the input window is lengthened.
 
