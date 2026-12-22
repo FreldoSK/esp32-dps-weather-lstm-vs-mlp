@@ -1,0 +1,12 @@
+# Python 3.13; onnx2tf pins TensorFlow 2.21, tf_keras, numpy and protobuf by itself
+torch
+onnx2tf[tensorflow]==2.6.9
+onnx
+onnxsim
+onnx_graphsurgeon
+pandas
+tables
+scipy
+matplotlib
+paho-mqtt
+pyserial

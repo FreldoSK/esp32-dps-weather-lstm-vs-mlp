@@ -17,11 +17,33 @@ The goal is as few transmissions as possible with a guaranteed accuracy of ±ε.
 - **Baseline:** persistence.
 - **ε:** 2 / 5 / 10 % of the variable's range (0.1th–99.9th percentile of the training part).
 
+## Repository layout
+
+```
+├── firmware/          ESP-IDF 6 project for the ESP32-S3 (TFLite Micro, Wi-Fi, MQTT, on-chip benchmark)
+├── src/               Python: training, conversion, DPS simulation, MQTT server, evaluation
+├── config/            Mosquitto broker configuration
+├── out/               tracked result summaries (JSON / MD); models and per-seed results are generated here
+└── requirements.txt
+```
+
+| scripts in `src/` | purpose |
+|---|---|
+| `compare_models.py`, `tf_convert.py` | datasets, training, conversion to int8 TFLite |
+| `dps_live.py`, `tflm_int8.py` | shared DPS core and bit-exact port of the TFLite Micro kernels |
+| `dps_server.py`, `sensor_sim.py` | MQTT server and sensor emulator |
+| `export_firmware.py`, `export_bench.py`, `bench_capture.py` | data for the firmware, capture of the on-chip benchmark |
+| `long_horizon.py`, `accuracy_metrics.py`, `review_extra.py` | forecasting and DPS evaluation |
+| `energy_model.py`, `dps_energy.py`, `node_energy_bench.py` | energy evaluation |
+| `make_tables.py`, `make_chapter_figures.py` | tables and figures |
+
+All commands below are run from the root of the repository.
+
 ## Running
 
 ```
-.venv\Scripts\python compare_models.py --seeds 0 1 2 3 4           # without the clock
-.venv\Scripts\python compare_models.py --seeds 0 1 2 3 4 --clock   # with the clock
+.venv\Scripts\python src\compare_models.py --seeds 0 1 2 3 4           # without the clock
+.venv\Scripts\python src\compare_models.py --seeds 0 1 2 3 4 --clock   # with the clock
 ```
 
 - `--data <file>`: optionally a local file instead of the download (used for all variables).
@@ -29,16 +51,16 @@ The goal is as few transmissions as possible with a guaranteed accuracy of ±ε.
 - `tf_convert.py`: runs as a separate process. Builds the f32/int8 TFLite models (MLP via onnx2tf, LSTM via tf_keras so that a fused
   `UNIDIRECTIONAL_SEQUENCE_LSTM` is produced) and evaluates them.
 - `--clock`: the input also contains sin/cos of the hour of day and the day of year. The sensor has to know the timestamp.
-- Outputs go to `out/{clock,noclock}/<VARIABLE>/seedN/` and the summary to the end of the log
-  (`out_env_clock.log`, `out_env_noclock.log`).
+- Outputs go to `out/{clock,noclock}/<VARIABLE>/seedN/` and the summary is printed
+  at the end of the run.
 
-Environment: Python 3.13, torch 2.15 (CPU is enough), `pip install "onnx2tf[tensorflow]==2.6.9" onnx_graphsurgeon pandas tables paho-mqtt`
+Environment: Python 3.13, torch 2.15 (CPU is enough), `pip install -r requirements.txt`
 (onnx2tf pins TF 2.21 + tf_keras, numpy 2.2.6, protobuf 7 by itself). Originally Python 3.12, torch 2.15 (cu132), TF 2.19.1.
 
 ## Results (with the clock, int8, mean of 5 seeds, ε = 10 %)
 
-tx % = share of hours in which the sensor transmits (lower is better). Logs: `out_env4_clock.log`, `out_pressure_clock.log`
-(Python 3.13, torch 2.15 CPU, TF 2.21, onnx2tf 2.6.9).
+tx % = share of hours in which the sensor transmits (lower is better). Environment:
+Python 3.13, torch 2.15 CPU, TF 2.21, onnx2tf 2.6.9.
 
 | variable | baseline | MLP | LSTM | | baseline TEST | MLP TEST | LSTM TEST |
 |---|---|---|---|---|---|---|---|
@@ -109,25 +131,25 @@ Arena 3448 B per model, model 11.1 kB. Output: `out/live.sqlite`.
 | `dps_server.py` | MQTT receiver, reconstruction, ε and CRC checks, output to `out/live.sqlite` |
 | `export_firmware.py` | generates `firmware/main/dps_data.{h,cc}` (models, tables, replay data, self-test vectors) |
 | `firmware/` | ESP-IDF 6 project (TFLite Micro, Wi-Fi, MQTT) |
-| `mosquitto.conf` | broker listening on the network (for the ESP32) |
+| `config/mosquitto.conf` | broker listening on the network (for the ESP32) |
 | `energy_model.py` | DPS energy model (ESP32-S3 / SX1262 datasheets): Wi-Fi, BLE, LoRa → `out/energy.json` |
 
 Procedure:
 
 ```
 # 1. models (with the clock) and data for the firmware
-.venv\Scripts\python compare_models.py --seeds 0 1 2 3 4 --clock
-.venv\Scripts\python export_firmware.py
+.venv\Scripts\python src\compare_models.py --seeds 0 1 2 3 4 --clock
+.venv\Scripts\python src\export_firmware.py
 
 # 2. broker (the Mosquitto service listens only on localhost -> stop it and start it with the network config,
 #    allow TCP 1883 in the Windows firewall)
-"C:\Program Files\mosquitto\mosquitto.exe" -c mosquitto.conf -v
+"C:\Program Files\mosquitto\mosquitto.exe" -c config\mosquitto.conf -v
 
 # 3. server
-.venv\Scripts\python dps_server.py
+.venv\Scripts\python src\dps_server.py
 
 # 4a. without hardware: sensor emulator
-.venv\Scripts\python sensor_sim.py --hour-ms 50
+.venv\Scripts\python src\sensor_sim.py --hour-ms 50
 
 # 4b. ESP32-S3 (ESP-IDF 6.0 PowerShell): Wi-Fi, broker IP and ε in menuconfig -> "DPS sensor"
 cd firmware
@@ -138,7 +160,7 @@ idf.py -p COM36 flash monitor
 
 ## Energy model: does inference on the sensor pay off?
 
-`energy_model.py` → `out/energy.json`, `out/energy_model.log`. The currents are **from datasheets**, not measured:
+`energy_model.py` → `out/energy.json`. The currents are **from datasheets**, not measured:
 ESP32-S3 Datasheet v2.2, Section 5.6, Tables 5-7 to 5-10 (3.3 V, 25 °C), and SX1261/2 Data Sheet Rev. 1.2,
 Tables 3-5 and 3-6, Time-on-Air according to Section 6.1.4. Only the duration of the int8 LSTM inference on the ESP32-S3 is measured
 (11.0 ms at 240 MHz with ESP-NN).
@@ -232,19 +254,18 @@ At the node level (one MQTT message per hour) there are two modes:
 | `bench_capture.py` | captures the benchmark output → `out/esp32_bench.json` |
 | `energy_model.py --reference-only` | energy of the reference node (SHT40, LPS22HB, BH1750, Wi-Fi + MQTT) from the measured times → `out/energy_reference.json` |
 | `make_tables.py` | all tables of the chapter → `out/chapter_tables.md` |
-| `chapter/experimental_validation.md` | chapter draft (EN) |
 
 ```
-.venv\Scripts\python long_horizon.py
-.venv\Scripts\python export_bench.py
+.venv\Scripts\python src\long_horizon.py
+.venv\Scripts\python src\export_bench.py
 cd firmware
 # sdkconfig.bench = sdkconfig + CONFIG_DPS_BENCH=y (task watchdog disabled);
 # sdkconfig.bench2 = fast boot (SKIP_VALIDATE_IN_DEEP_SLEEP, no logs) + CONFIG_DPS_BENCH_SKIP_REPLAY=y
 idf.py -B build_bench -D SDKCONFIG=sdkconfig.bench -p COM36 build flash
-C:\Espressif\tools\python\v6.0.2\venv\Scripts\python.exe ..\bench_capture.py --port COM36
+C:\Espressif\tools\python\v6.0.2\venv\Scripts\python.exe ..\src\bench_capture.py --port COM36
 cd ..
-.venv\Scripts\python energy_model.py --reference-only
-.venv\Scripts\python make_tables.py
+.venv\Scripts\python src\energy_model.py --reference-only
+.venv\Scripts\python src\make_tables.py
 ```
 
 Result on the ESP32-S3:
